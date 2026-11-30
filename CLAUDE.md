@@ -373,8 +373,9 @@ Every member documents their own part; the leader compiles.
 ---
 
 ## 15. Repo, branching and releases (adapted from the leader's Find-IT workflow) ✅
+- **Four repos (details and sync rules in §22):** `SPACE-FE` (front-end pair works here), `SPACE-BE` (back-end pair works here), `SPACE` (integration hub, leader writes; members pull), `SPACE-Private` (leader only).
 - **Two repos for every release:**
-  - **shared group repo** (private on GitHub; created by the project leader; the 4 members are collaborators; **no sensitive data**)
+  - **shared group repo** `SPACE` (created by the project leader; members can read/pull; **no sensitive data**)
   - **the leader's private repo**: same code **plus** `accounts.md` (tester sign-ins), `PRIVATE-NOTES.md`, `SYSTEM-AND-SECURITY-GUIDE.md` and private planning notes. Real API keys are **not** committed by default; the leader may force-add a private copy deliberately (see `PRIVATE-NOTES.md` in the private repo).
 - Changes flow **shared → private only**. Never merge a private branch into the shared repo.
 - **Branches on both repos:**
@@ -383,7 +384,7 @@ Every member documents their own part; the leader compiles.
   - `stable` (last known-good, for rollback)
   - `dev` (integration)
   - `feature/<fe|be|lead>-<name>`
-- PR flow: feature → dev → release → main/stable, merged by the leader. Tag releases.
+- Flow: team `feature/*` → team `dev` → team `main` (handover) → `SPACE` integration branch → `SPACE` `dev` → `release` → `main`/`stable`; the leader merges and tags releases in `SPACE`, then syncs `SPACE-Private`.
 - 🟡 Milestone tags toward v1.0.0 (confirm with the leader): `v1.0.0-alpha.1` (scaffold + auth), `alpha.2` (sections/offerings/joins/My Schedule), `beta.1` (rooms/reservations/queue/overwrite/attendance), `rc.1` (petitions, APIs, reports, polish), **`v1.0.0` (Dec 21)**.
 - **Every milestone/version ships with a report:** changes, **bug hunt**, **performance tests**, and **security guide updates** (for each new security feature: method name + file/function, in `SYSTEM-AND-SECURITY-GUIDE.md`, private repo only).
 - Members clone into `C:\xampp\htdocs\`.
@@ -408,14 +409,14 @@ Every member documents their own part; the leader compiles.
   /Adapters        Contracts/ (interfaces), Google*/Brevo*/Nager* (real), Fake/ (offline fakes)
   /Views
 /database          migrations/, seeds/ (generic placeholder data only)
-/docs              api/ (contracts + Postman collection), erd/, screenshots/, planning/, briefs/, reports/
+/docs              api/ (contracts + Postman collection), erd/, screenshots/, design/, planning/
 .env.example  .gitignore  composer.json  CLAUDE.md  README.md
 ```
 
 ---
 
 ## 17. How Claude chat and Claude Code work together ✅
-**Claude chat** (in the leader's Claude Project) is the **planner and reviewer**: it writes numbered **Briefs**. The **leader** pastes each brief into Claude Code and pastes Claude Code's **Report** back to Claude chat for review (accept → next brief, or a fix brief).
+**Claude chat** (in the leader's Claude Project) is the **planner and reviewer**: it writes numbered **Briefs** (stored with the reports in the leader's private repo). The **leader** pastes each brief into Claude Code and pastes Claude Code's **Report** back to Claude chat for review (accept → next brief, or a fix brief).
 
 **Brief format:** ID and title · target milestone · branch · context (sections of this file) · goal · scope (in/out) · step-by-step tasks · rules · acceptance criteria · tests · Git instructions · what to report.
 
@@ -493,13 +494,13 @@ These exist so that **integration never stalls**. Claude Code must follow them w
 2. It must be **impossible in production**: the route is not registered unless both conditions are true, it refuses any non-local request (`REMOTE_ADDR` not 127.0.0.1/::1), and the app refuses to boot if `APP_ENV=production` with `AUTH_DRIVER=dev`. Record this in the security guide.
 
 **D. One owner per shared thing (no edit wars)**
-| Shared thing | Owner | Everyone else |
+| Shared thing | Owner (repo) | Everyone else |
 |---|---|---|
-| Migrations, schema, seeds | **BE-1** | Request changes via a PR comment or an issue; BE-1 writes the migration |
-| Router core, middleware, API key system | **BE-2** | Add routes only in their module's routes file |
-| Base layout, design system, theme | **FE-1** | Use the components; propose changes to FE-1 |
-| `api.js`, shared JS components, mocks folder structure | **FE-2** | Add mocks for their pages |
-| Adapters, `.env.example`, `CLAUDE.md`, `composer.json` | **L** | Ask L |
+| Migrations, schema, seeds | **BE-1** (SPACE-BE) | Request changes via a PR comment or an issue; BE-1 writes the migration |
+| Router core, middleware, API key system | **BE-2** (SPACE-BE) | Add routes only in their module's routes file |
+| Base layout, design system, theme | **FE-1** (SPACE-FE) | Use the components; propose changes to FE-1 |
+| `api.js`, shared JS components, mocks folder structure | **FE-2** (SPACE-FE) | Add mocks for their pages |
+| Adapters, `.env.example`, `CLAUDE.md`, `composer.json`, root files, `public/index.php` | **L** (SPACE) | Ask L |
 Migrations are **numbered and append-only** (`database/migrations/NNNN_description.sql`); never edit a migration that is already on `dev`; write a new one.
 
 **E. Seed data early**
@@ -507,8 +508,8 @@ BE-1's first PR ships seed data (generic placeholders only): one term, a few sec
 
 **F. Small PRs, fast reviews**
 1. One feature per branch; PRs should be small (ideally under ~400 changed lines). Rebase/merge `dev` into your branch before opening a PR.
-2. **Peer review first:** BE-1 ↔ BE-2 review each other; FE-1 ↔ FE-2 review each other. Then L merges.
-3. L reviews/merges at least **twice a day** during the build; a PR waiting more than 24 hours is escalated in the group chat.
+2. **Peer review first, inside the team repo:** BE-1 ↔ BE-2 review each other's PRs in SPACE-BE; FE-1 ↔ FE-2 in SPACE-FE. The pair merges into its own `dev`, then into its own `main` when a piece is finished and tested (= **handover**).
+3. L integrates handovers into SPACE at least **once a day** during the build (§22); a handover waiting more than 24 hours is escalated in the group chat.
 4. A PR must pass the checklist: works locally on the seed data, no PHP warnings/console errors, role checks present, contract/mocks updated if the API changed, no secrets, no real section codes.
 
 **G. Module boundaries (to avoid merge conflicts)**
@@ -531,27 +532,65 @@ At the end of each milestone L runs the **minimum demo path** (§6) end to end o
 ## 21. Current status and next steps (update this section at every milestone)
 **As of Nov 30, 2026 (planning chat closed):**
 - ✅ Idea, name (**SPACE**), scope (IT Program), features, rules, stack, APIs, patterns, DB draft, API list, roles, team split, workflow: all in this file.
-- ✅ Repos created and baseline pushed: shared repo (this) and the leader's private repo; branches `main`, `release`, `stable`, `dev` on both. No application code yet.
+- ✅ Four repos set up with the same baseline and history: `SPACE` (hub) and `SPACE-Private` (branches `main`, `release`, `stable`, `dev`); `SPACE-FE` and `SPACE-BE` (branches `main`, `dev`). No application code yet.
 - ✅ `docs/planning/`: role assignments, member prompts, short master prompt.
+- 🔒 The leader's integration playbook, briefs, reports and planning-chat analysis are kept in the leader's private repo, not here.
 - ⏳ Waiting: instructor's OK on the proposal (defense **Dec 3, 6 PM**); member names per slot.
 
 **Next steps, in order:**
 1. **Proposal (before Dec 3):** L makes slides 1–5 with Claude chat (name/members, purpose/objectives, description/users, tech stack, APIs); FE pair makes the Figma key screens (login, My Schedule, Vacant Room Finder, reservation with overwrite, attendance, one admin screen); BE-1 gathers the room list + posted schedule and drafts the ERD; BE-2 does the interview and collects proof of the problem.
 2. **Accounts (L, in parallel):** Google Cloud project (External, Testing, test users; OAuth web client with `http://localhost/...` redirect URI; service account; Calendar + Sheets APIs; shared calendar shared with the service account), Brevo account with a verified sender, reCAPTCHA keys with `localhost`.
-3. **Brief 00 — Scaffold** (L runs it on `feature/lead-scaffold`), must include:
-   - folder structure (§16), Composer + autoload (PSR-4 `App\`), phpdotenv, front controller, router core
-   - `.env` drivers from §20-B with **Fake adapters** and adapter interfaces
-   - **dev-only login** per §20-C
-   - `Database` Singleton, `Session`, `Cookie`, `Csrf` helpers (minimal; BE-1 extends them)
-   - JSON response envelope (§20-A), base Bootstrap layout placeholder, `api.js` with `USE_MOCKS`
-   - `database/migrations/0001_init.sql` (users, roles, user_roles only; BE-1 continues) and a reset/seed script
-   - `docs/api/contracts/_template.md`, `docs/briefs/`, `docs/reports/` folders, PR template (`.github/pull_request_template.md`) with the §20-F checklist
-   - README setup steps verified on a clean XAMPP install
+3. **Brief 00 — Scaffold** (L, in `SPACE`): folder structure, router core, JSON envelope, adapter interfaces + Fake adapters, dev-only login, base helpers, first migration + seed script, PR template. Both teams pull it from `SPACE` `dev` afterwards (§22).
 4. **Contracts sprint:** each owner writes the API contracts for their module before coding (§20-A).
 5. Build per `docs/planning/SPACE-Role-Assignments.md` §7, milestone by milestone (§15), with an integration checkpoint after each (§20-K).
 
-**How a new Claude chat should continue:**
-- Act as **planner/reviewer** (§17): write numbered Briefs (`docs/briefs/BRIEF-NN-title.md`), review Claude Code Reports (`docs/reports/`), keep §21 updated.
-- Follow the two-repo release rules (§15) and the leader's report rule (changes, bug hunt, performance tests, security guide).
-- Do not re-ask decided questions; only the ❓ items in §19 are open, and each has a default.
+---
 
+## 22. Four-repo workflow (team repos → integration hub) ✅
+| Repo | Who writes | Purpose |
+|---|---|---|
+| **`SPACE-FE`** | FE-1, FE-2 | Front-end work (pages, assets, mocks) |
+| **`SPACE-BE`** | BE-1, BE-2 | Back-end work (schema, models, services, API) |
+| **`SPACE`** | **L only** (members read/pull) | **Integration hub** and source of truth: `CLAUDE.md`, scaffold, adapters, integrated code, releases |
+| **`SPACE-Private`** | L only | Same as `SPACE` + private files (§15) |
+
+**All four repos share the same history and folder structure** (the team repos were created from the `SPACE` baseline). This is what makes integration a clean merge instead of copy-pasting. **Never re-initialize, squash-rewrite or force-push a team repo's `main`/`dev`.**
+
+### Folder ownership (what each team repo may change)
+| Path | SPACE-FE | SPACE-BE | SPACE (L) |
+|---|---|---|---|
+| `public/assets/**` (css, js, img, `mock/`) | ✅ | ❌ | ✅ |
+| `app/Views/**` | ✅ | ❌ (BE may add a minimal view only to test an endpoint, in `app/Views/_dev/`) | ✅ |
+| `app/Core/**`, `app/Middleware/**`, `app/Controllers/**`, `app/Routes/**`, `app/Models/**`, `app/Services/**`, `app/Patterns/**` | ❌ | ✅ | ✅ |
+| `database/**` (migrations, seeds) | ❌ | ✅ (BE-1) | ✅ |
+| `docs/api/**` (contracts, Postman) | comment/request only | ✅ | ✅ |
+| `docs/erd/**` | ❌ | ✅ | ✅ |
+| `docs/screenshots/**`, Figma links in `docs/design/` | ✅ | ❌ | ✅ |
+| `app/Adapters/**`, `public/index.php`, `composer.json`, `.env.example`, `.gitignore`, `.github/**`, `CLAUDE.md`, `README.md`, `docs/planning/**` | ❌ | ❌ | ✅ **L only** |
+
+If a team needs a change in an L-only file (a new Composer package, an `.env` key, a rule change), it asks L; L changes it in `SPACE` and the team pulls it. Edits to L-only files inside a team repo are **dropped at integration**.
+
+### Downstream: teams pull from SPACE (one-time setup, then often)
+```
+git remote add upstream https://github.com/jblloydg/SPACE.git
+git fetch upstream
+git checkout dev
+git merge upstream/dev      # at least daily, and whenever L announces an integration
+```
+This is how teams receive the scaffold, `CLAUDE.md` updates, adapters, contracts and the **other team's integrated work**.
+
+### Upstream: handover to L
+1. Work on `feature/<slot>-<name>` → PR into the team's `dev` → partner review → merge.
+2. When a piece is finished and tested on the seed data with fakes, merge team `dev` → team `main`.
+3. Post a **handover note** in the group chat: what is done, the commit hash, contracts touched, `// INTEGRATION:` points left.
+
+### Integration by L
+L integrates handovers into `SPACE` (back end first, then front end), runs the minimum demo path (§6) and announces when done; teams then merge `upstream/dev`. The detailed integration procedure is kept in the leader's private repo.
+
+### Contracts across repos (so the front end never waits)
+- The back-end owner writes the contract in `SPACE-BE` `docs/api/contracts/` and hands it over **as soon as it is agreed, before coding** (a contract-only handover is fine and encouraged).
+- L merges it into `SPACE` `dev` the same day; `SPACE-FE` pulls it and builds mocks from it.
+- The front end requests contract changes from the back-end owner (issue or group chat), never by editing the contract itself.
+
+### Branches in the team repos
+`main` (handed-over, tested work) · `dev` (team integration) · `feature/<fe|be>-<name>`. `release`/`stable` exist only in `SPACE` and `SPACE-Private`.

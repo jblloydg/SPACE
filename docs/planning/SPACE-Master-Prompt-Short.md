@@ -15,7 +15,7 @@ RULES:
 - External services go through adapter interfaces; use the Fake adapters locally. Local login uses the dev-only login (APP_ENV=local + AUTH_DRIVER=dev), never in production.
 - Only BE-1 writes migrations; never edit a migration already on dev. Use the shared seed data; generic placeholder data only, never real section codes.
 - Roles: Student, Mayor, Faculty (Teacher), Batch Adviser, Program Head, Admin (a user can have several).
-- Never commit .env or keys. Small PRs from feature/<fe|be|lead>-<name> into dev.
+- Never commit .env or keys. Front-end pair works in repo SPACE-FE, back-end pair in SPACE-BE; small PRs from feature/<fe|be>-<name> into the team dev; only change the folders your team owns; merge upstream/dev (the SPACE repo) often.
 - Readable, commented code: the student must be able to explain it at the defense.
 - Mark unfinished connections with // INTEGRATION: <what to connect>.
 ```

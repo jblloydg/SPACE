@@ -12,6 +12,8 @@
 PRIVATE-NOTES.md
 SYSTEM-AND-SECURITY-GUIDE.md
 accounts.md
+/.claude/
+/docs/private/
 
 # Dependencies
 /vendor/

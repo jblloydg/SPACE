@@ -23,6 +23,15 @@ PHP 8 (OOP, MVC, Composer) · MySQL 8 · HTML5 / CSS3 / JavaScript (ES6) · Boot
 3. Run `composer install`.
 4. Create the MySQL database `space` in phpMyAdmin and run the migrations.
 
+## Repositories
+| Repo | Who works here |
+|---|---|
+| `SPACE-FE` | Front-end pair |
+| `SPACE-BE` | Back-end pair |
+| `SPACE` | Integration hub (leader writes; everyone pulls `upstream/dev`) |
+
+Team repos hand finished work over through their `main`; the leader integrates it here. Full rules: `CLAUDE.md` §22.
+
 ## Branches
 | Branch | Purpose |
 |---|---|
@@ -30,11 +39,11 @@ PHP 8 (OOP, MVC, Composer) · MySQL 8 · HTML5 / CSS3 / JavaScript (ES6) · Boot
 | `release` | Release candidate |
 | `stable` | Last known-good build (rollback) |
 | `dev` | Integration of finished features |
-| `feature/<fe\|be\|lead>-<name>` | Your work; open a Pull Request into `dev` |
+| `feature/<fe\|be\|lead>-<name>` | Your work (in your team repo); Pull Request into your team's `dev` |
 
-Only the project leader merges into `dev`, `release`, `main` and `stable`.
+`release` and `stable` exist only in `SPACE`. Only the project leader writes to `SPACE`.
 
 ## Team rules
-- Work on your own `feature/` branch. Pull before you start, push when done, open a Pull Request.
+- Work in your **team repo** on your own `feature/` branch. Merge `upstream/dev` often, push when done, open a Pull Request; your partner reviews.
 - Never commit `.env`, keys, passwords or real personal data. Use placeholder data.
 - AI use is allowed and is declared in the documentation. You must understand and be able to explain your code.

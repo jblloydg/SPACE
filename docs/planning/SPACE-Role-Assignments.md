@@ -21,7 +21,7 @@ Team of 5: Project Leader (solo) · Front-end pair (FE-1, FE-2) · Back-end pair
 **Repositories and releases**
 - Creates the **shared group repo** (4 collaborators) and the **private repo** (real `.env`, `accounts.md`, `PRIVATE-NOTES.md`, `SYSTEM-AND-SECURITY-GUIDE.md`)
 - Branches `main` / `release` / `stable` / `dev` on both repos; members work on `feature/<fe|be|lead>-<name>`
-- Merges every Pull Request after the pair partner's peer review; reviews at least twice a day during the build (feature → dev → release → main/stable); changes flow **shared → private only**
+- Integrates team handovers (`SPACE-BE` main, then `SPACE-FE` main) into `SPACE` at least once a day during the build, runs the minimum demo path, then announces so teams merge `upstream/dev` (feature → dev → release → main/stable); changes flow **shared → private only**
 - Tags milestones (`v1.0.0-alpha.1` … `v1.0.0`) and writes each milestone report: changes, bug hunt, performance tests
 
 **Setup**
@@ -272,7 +272,8 @@ Proposal work comes **before** step 1: L (slides 1–5), FE pair (Figma prototyp
 - **Write the API contract before coding** a module (`docs/api/contracts/`); front end works on mock JSON until the endpoint exists.
 - Locally use **fake adapters** and the **dev-only login**; you don't need Google keys to work.
 - Peer review by your pair partner before L merges.
-- Work only on your own `feature/<fe|be|lead>-<name>` branch; open a Pull Request to `dev`; L merges.
+- Work in your **team repo** (`SPACE-FE` or `SPACE-BE`) on your own `feature/` branch; PR into your team `dev`; partner reviews; hand finished work over through your team `main` (CLAUDE.md §22).
+- Merge `upstream/dev` from `SPACE` often; never edit leader-only files (adapters, root files, `CLAUDE.md`).
 - `git pull` before you start; small, clear commits; push when done.
 - **Never commit `.env` or real keys.**
 - Use generic placeholder data; never real section codes from examples.
