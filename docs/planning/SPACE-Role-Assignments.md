@@ -268,7 +268,7 @@ Proposal work comes **before** step 1: L (slides 1–5), FE pair (Figma prototyp
 
 ---
 
-## 8. Rules for everyone (full version: CLAUDE.md §20)
+## 8. Rules for everyone (full version: CLAUDE.md §20; communication: docs/planning/COMMUNICATION.md)
 - **Write the API contract before coding** a module (`docs/api/contracts/`); front end works on mock JSON until the endpoint exists.
 - Locally use **fake adapters** and the **dev-only login**; you don't need Google keys to work.
 - Peer review by your pair partner before L merges.

@@ -15,6 +15,7 @@ PHP 8 (OOP, MVC, Composer) · MySQL 8 · HTML5 / CSS3 / JavaScript (ES6) · Boot
 - **`docs/planning/SPACE-Role-Assignments.md`**: who builds what.
 - **`docs/planning/SPACE-Member-Prompts.md`**: copy your own block into your AI assistant.
 - **`docs/planning/SPACE-Master-Prompt-Short.md`**: paste this first if your AI doesn't read `CLAUDE.md`.
+- **`docs/planning/COMMUNICATION.md`**: how we communicate (group chat templates, handovers, GitHub issues, working with AI).
 - **`CLAUDE.md` §20**: anti-bottleneck rules (contracts first, mocks, fake adapters, dev-only login, who owns what). **§21**: current status and next steps.
 
 ## Setup (once the scaffold is pushed)

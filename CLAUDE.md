@@ -527,6 +527,9 @@ Every AI session starts with this file (Claude Code loads it automatically). Mem
 **K. Integration checkpoints**
 At the end of each milestone L runs the **minimum demo path** (§6) end to end on a fresh seed with real drivers where available, then writes the milestone report (changes, bug hunt, performance tests, security guide entries). Anything blocking the path is fixed before new features start.
 
+**L. Communication**
+Messages, handovers, requests and AI Reports follow `docs/planning/COMMUNICATION.md` (templates for updates, blockers, handovers, contract/schema/leader requests; every AI session ends with a §17 Report pasted into the PR).
+
 ---
 
 ## 21. Current status and next steps (update this section at every milestone)
@@ -582,7 +585,7 @@ This is how teams receive the scaffold, `CLAUDE.md` updates, adapters, contracts
 ### Upstream: handover to L
 1. Work on `feature/<slot>-<name>` → PR into the team's `dev` → partner review → merge.
 2. When a piece is finished and tested on the seed data with fakes, merge team `dev` → team `main`.
-3. Post a **handover note** in the group chat: what is done, the commit hash, contracts touched, `// INTEGRATION:` points left.
+3. Post a **handover note** in the group chat using the `[HANDOVER]` template in `docs/planning/COMMUNICATION.md`.
 
 ### Integration by L
 L integrates handovers into `SPACE` (back end first, then front end), runs the minimum demo path (§6) and announces when done; teams then merge `upstream/dev`. The detailed integration procedure is kept in the leader's private repo.
