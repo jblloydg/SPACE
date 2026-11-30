@@ -1,0 +1,33 @@
+# Secrets — NEVER commit
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+/credentials/
+*service-account*.json
+*-credentials.json
+
+# Private-repo-only files (must never appear in the shared repo)
+PRIVATE-NOTES.md
+SYSTEM-AND-SECURITY-GUIDE.md
+accounts.md
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Uploads, cache, logs
+/public/uploads/*
+!/public/uploads/.gitkeep
+/storage/cache/*
+/storage/logs/*
+!/storage/**/.gitkeep
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp

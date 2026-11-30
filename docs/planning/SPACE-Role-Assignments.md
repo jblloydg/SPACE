@@ -1,0 +1,275 @@
+# SPACE — Role Assignments (v1.0.0)
+**SPACE: Scheduling Platform for Academic Classes and Events**
+Team of 5: Project Leader (solo) · Front-end pair (FE-1, FE-2) · Back-end pair (BE-1, BE-2)
+
+> Due dates are flexible. What matters is the **build order** (section 7), because some work depends on other work being done first.
+> Names: **L** = ______ · **FE-1** = ______ · **FE-2** = ______ · **BE-1** = ______ · **BE-2** = ______
+
+---
+
+## 1. L — Project Leader (all-rounder + integrator)
+
+**Mission:** keep all 5 people building the same system, connect the front end to the back end, own every outside service, and deliver the proposal, documentation and defense.
+
+### Responsibilities
+**Project management**
+- Final say on scope, priorities and the feature list (with the group's input)
+- Writes the Claude Code **Briefs** with Claude chat and reviews every Claude Code **Report**
+- Tracks progress and unblocks members; decides what gets cut if time runs short
+
+**Repositories and releases**
+- Creates the **shared group repo** (4 collaborators) and the **private repo** (real `.env`, `accounts.md`, `PRIVATE-NOTES.md`, `SYSTEM-AND-SECURITY-GUIDE.md`)
+- Branches `main` / `release` / `stable` / `dev` on both repos; members work on `feature/<fe|be|lead>-<name>`
+- Reviews and merges every Pull Request (feature → dev → release → main/stable); changes flow **shared → private only**
+- Tags milestones (`v1.0.0-alpha.1` … `v1.0.0`) and writes each milestone report: changes, bug hunt, performance tests
+
+**Setup**
+- Project scaffold (Brief 00): folder structure, Composer, `CLAUDE.md`, `.gitignore`, `.env.example`
+- Google Cloud project: OAuth client, **service account**, Calendar API, Sheets API, the shared "IT Reservations" calendar
+- Brevo account with a **verified sender**; reCAPTCHA keys
+
+**External API adapters** (`/app/Adapters`)
+- `GoogleAuthAdapter`: sign-in, ID-token verification, school-domain check (shared with BE-1's login flow)
+- `CalendarAdapter`: approved reservations and opened petition classes → the shared calendar
+- `SheetsAdapter`: import the master class schedule; export reports and petition demand
+- `MailAdapter` (Brevo): all emails
+- `HolidayAdapter` (Nager.Date): sync PH holidays into `blocked_dates`, with an offline fallback
+- reCAPTCHA verification helper
+- **Observer wiring:** status changes → email, in-app notification, calendar sync, audit log
+
+**Integration and quality**
+- Connects the front-end pages to the back-end endpoints and fixes mismatches
+- End-to-end testing of full flows (join → confirm → My Schedule; reserve → queue → overwrite; petition → open → claim → schedule)
+- Keeps `SYSTEM-AND-SECURITY-GUIDE.md` updated (method + file/function for each security feature)
+- Decides demo hosting (LAN IP / tunnel / free PHP hosting)
+
+**Proposal, documentation and defense**
+- Proposal slides 1–5: name and members, purpose and objectives, description and users, tech stack, APIs and purposes
+- Compiles the final documentation (PDF/DOCX), including the **AI Usage Disclosure**
+- Leads the rehearsal and the defense
+
+### Deliverables
+Scaffold · both repos · all adapters · integrated system · milestone reports · security guide · proposal slides · final documentation · `v1.0.0` release
+
+### Must be able to explain at the defense
+**Adapter** (every external API) · **Observer** (notifications) · overall architecture · API integration and authentication
+
+---
+
+## 2. FE-1 — UI/UX Lead (student-facing pages)
+
+**Mission:** own the look and feel of SPACE and build every page a student or mayor uses.
+
+### Responsibilities
+**Design**
+- Figma style guide: colors, fonts, spacing, buttons, cards, forms, tables, badges for statuses
+- Figma prototype of all **student** screens (shared with FE-2 for the rest)
+- Responsive layouts using **percentage-based / relative sizes** (phone and desktop)
+- Bootstrap 5 base layout: navbar, sidebar, footer, alerts, modals, empty states, error pages (403, 404, 500)
+- Light/dark **theme toggle** (stored in a cookie by the back end)
+
+**Student pages**
+- Google sign-in page
+- **First-login profile form**: Last, First, Middle name, suffix, "No middle name", Student ID
+- **My Schedule**: day and week views; badges for "Overwritten / Moved / No class this hour"; change highlights
+- **Download My Schedule** as an image (phone wallpaper size) and as a PDF
+- **Join requests**: regular (whole section) and irregular (pick subjects from several sections); "My Requests" status list
+- **Vacant Room Finder**: free now / chosen time and duration / minimum capacity
+- Room detail page: today's and this week's schedule
+- **Petitions**: browse petitions, sign one, pick available days and times
+- My Attendance (per subject)
+- Notifications page and bell, announcements
+- Settings: theme, preferred timetable view (day/week)
+
+**Mayor additions**
+- Pending join requests for their section (**confirm only, no remove**)
+
+### Deliverables
+Figma style guide and student prototype · all student and mayor pages · schedule download · screenshots of every student page
+
+### Must be able to explain at the defense
+The UI flow; how pages call the API; where sessions and cookies appear (login state, remember me, theme, last-viewed rooms, timetable view)
+
+---
+
+## 3. FE-2 — Front-end Developer (faculty, adviser, Program Head and admin pages)
+
+**Mission:** build every staff-facing page and the shared JavaScript that talks to the API.
+
+### Responsibilities
+**Shared front-end code**
+- `api.js`: one `fetch()` wrapper for all API calls (JSON, error handling, CSRF header)
+- Reusable components: data tables with search/filter, confirmation modals, toasts, calendar/timetable grid
+- **Live "who is claiming" indicator**: polls the lock status during claim/overwrite and shows "[Name] is claiming this room…"
+- Chart.js setup for all charts
+
+**Faculty (Teacher) pages**
+- Dashboard and **My Timetable**
+- **Claim subjects**: list of unclaimed offerings; "Claimed by [Teacher]" state
+- **Meeting slots editor**: lecture/lab, room, day, time (weekly default)
+- **Release this week's slot** (anonymous)
+- **Reservations**: create (by type), view conflicts and suggestions, **join the queue**, **overwrite** (shows the chain: original → overwritten by …)
+- **Attendance roll call**: open a session, mark Present / Absent / Late / Excused
+- Enrolled students list with **Remove**; pending join requests with **Confirm**
+
+**Batch Adviser pages**
+- **Section manager** with the code builder: year → pre-elective dropdown (3rd/4th year) → letter → editable generated code
+- **Assign subjects to sections**; reassign a claimed subject
+- Confirm or remove students
+
+**Program Head pages**
+- Approvals queue
+- Petitions: demand dashboard (count per subject, best time slot), **open a class**, confirm a teacher's claim
+- **Overwrite disputes**: view the chain, undo an overwrite
+- Reports and **anonymous** statistics (no names on released classes)
+
+**Admin pages**
+- Terms, pre-electives (BAN, MGD, MMD…), rooms (with photos), subjects
+- Users and role assignment (Student, Mayor, Faculty, Batch Adviser, Program Head, Admin)
+- **Blocked dates and class suspensions**
+- **Google Sheets import/export** screen
+- Settings (booking rules, petition minimum, lock timeout) and **API keys** management
+- Admin dashboard charts: room usage, peak hours, reservations per type, petition demand
+
+### Deliverables
+Figma screens for staff roles · all staff pages · `api.js` and shared components · charts · screenshots of every staff page
+
+### Must be able to explain at the defense
+How the front end calls the REST API; the claim/overwrite screens and the lock indicator; the charts
+
+---
+
+## 4. BE-1 — Database & Core Developer
+
+**Mission:** own the database and the "who belongs where" side of SPACE: accounts, sections, subjects, enrollment and attendance.
+
+### Responsibilities
+**Database**
+- Full MySQL schema (InnoDB), migrations and **seed data with generic placeholders only** (never real section codes from examples)
+- **ERD** in MySQL Workbench: draft for the proposal, final by the database deadline
+- Indexes and foreign keys; unique rules (section code per term, student ID, one active booking per slot with BE-2)
+
+**Core**
+- `Database` class (**Singleton**, PDO, prepared statements only)
+- `Session` helper: login state, active role, flash messages, form progress; `session_regenerate_id(true)` on login
+- `Cookie` helper: **remember-me** token (hashed in `remember_tokens`), theme, last-viewed rooms, preferred view; flags HttpOnly and SameSite
+- `Csrf` token generation and checking
+- Server-side **input validation** helpers
+
+**Accounts**
+- Login flow with L's `GoogleAuthAdapter`: create/find the user, enforce the school domain, start the session
+- Profile: name fields with **auto-formatting** ("Last, First M." and "First M. Last"), suffix, no-middle-name, **unique Student ID** with an admin-set format check
+- Roles and `user_roles` (a user can have several roles); **UserFactory** (Factory Method) builds the right role object
+
+**Sections and enrollment**
+- Terms, pre-electives, sections (code builder rules), subjects, offerings
+- **Claiming:** first claim wins; adviser/admin can reassign
+- **Join requests:** regular (whole section) or irregular (per offering); confirm by batch adviser, assigned teacher or mayor
+- **Enrollments:** remove by batch adviser or assigned teacher only (**not** the mayor)
+- **ScheduleBuilder** (Builder): assembles a student's My Schedule from enrollments, meeting slots, releases and overwrites (uses BE-2's slot data)
+
+**Attendance**
+- Attendance sessions and records; only the assigned teacher takes attendance (default)
+
+**Audit log**
+- `AuditLogger`: records joins, confirms, removals, claims, releases, overwrites, approvals
+
+**REST endpoints** (full CRUD): `terms`, `pre-electives`, `sections`, `subjects`, `offerings` (+ claim), `join-requests` (+ confirm/reject), `enrollments`, `users`, `attendance-sessions`, `attendance-records`, `students/{id}/schedule`
+
+### Deliverables
+Schema, migrations, seeds · ERD · core classes · login and profile · sections/offerings/claims/joins/enrollments · My Schedule data · attendance · audit log · DBMS and ERD sections of the documentation
+
+### Must be able to explain at the defense
+**Singleton** · **Factory Method** · **Builder** · sessions and cookies (set, store, retrieve) · the database design
+
+---
+
+## 5. BE-2 — Scheduling Engine & API Developer
+
+**Mission:** own everything about time and rooms, plus the API framework and petitions.
+
+### Responsibilities
+**API framework**
+- `Router`, `Request`, `Response` (JSON); `/api/v1/` routing
+- **Middleware as Decorators:** Auth, Role check, CSRF (using BE-1's token), Rate limit, Logger
+- **API key system:** create, hash, revoke; per-key permissions; key checked on every API call
+- **Postman collection** for every endpoint; API documentation section
+
+**Rooms and timetables**
+- Rooms; **Vacant Room Finder** query (free now / at a time / duration / capacity)
+- **Meeting slots** and **weekly recurrence** (default schedule repeats until changed or term ends); teacher timetable data
+
+**Reservations**
+- Reservation types (make-up, special class, defense, review session, org activity), each with its own rules (**Strategy**)
+- **Conflict checks** (Strategy): room, teacher and section must all be free; booking rules (hours, lead time, max duration); blocked dates
+- Status flow (**State**): Pending → Approved / Rejected → Completed, or Cancelled / Overwritten
+- Smart alternatives on a conflict (Should-have)
+- `ReservationService` (**Facade**): validate → lock → check conflicts → save → notify → log
+
+**Release, queue and overwrite**
+- **Anonymous release** of a weekly slot ("There's no class in this hour"; no name shown publicly; no notification)
+- **Queue:** first in line gets a released or cancelled slot
+- **Overwrite** as a **Command** (stored, undoable by the Program Head); "Overwritten by [Name]"; the original owner stays visible
+- **An overwrite can't be overwritten directly**: a new request on the overwritten slot is required; keep the full chain
+
+**Concurrency**
+- MySQL transaction + `SELECT … FOR UPDATE` on the slot, plus a `slot_locks` row with a **short expiry**
+- First come, first served; anyone else is cut off until the transaction ends; endpoint that reports **who holds the lock** (for FE-2's indicator)
+- **Performance and concurrency tests:** two simultaneous claims → exactly one wins
+
+**Petitions**
+- Petitions, signatures, availability; **clustering** (group by subject, then by overlapping times → best slot)
+- Status flow (**State**): Open → Threshold Reached → Opened → Faculty Assigned → Scheduled → Closed / Cancelled
+- `PetitionService` (**Facade**); an opened class is scheduled through the normal conflict check
+
+**REST endpoints** (full CRUD): `rooms` (+ vacant), `meeting-slots` (+ release), `reservations` (+ approve, cancel, queue, overwrite), `blocked-dates`, `petitions` (+ sign, open, claim), `notifications`, `announcements`, `api-keys`, `faculty/{id}/schedule`
+
+### Deliverables
+Router and middleware · API key system · rooms and timetables · reservations with conflicts, release, queue, overwrite and locking · petitions with clustering · Postman collection · design patterns and API sections of the documentation
+
+### Must be able to explain at the defense
+**Facade** · **Decorator** · **State** · **Strategy** · **Command** · the CRUD API and API keys · how simultaneous requests are handled
+
+---
+
+## 6. Requirement coverage (who makes sure each requirement is met)
+| Instructor requirement | Owner(s) |
+|---|---|
+| Creational patterns (Singleton, Factory Method, Builder) | BE-1 |
+| Structural patterns (Adapter, Facade, Decorator) | L (Adapter), BE-2 (Facade, Decorator) |
+| Behavioral patterns (State, Observer, Strategy, Command) | BE-2 (State, Strategy, Command), L (Observer) |
+| CRUD API endpoints | BE-1 + BE-2 (split by resource) |
+| API integration | L |
+| Authentication (OAuth + API keys) | L + BE-1 (OAuth login), BE-2 (API keys) |
+| Security best practices | Everyone; checklist kept by L |
+| PHP sessions and cookies | BE-1 (logic), FE-1 (visible in the UI) |
+| Documentation | L compiles; each owner writes their section |
+| ERD | BE-1 |
+| Screenshots of every page | FE-1 (student/mayor), FE-2 (staff) |
+| Proposal prototype | FE-1 + FE-2 |
+
+---
+
+## 7. Build order (flexible dates, fixed dependencies)
+1. **L:** scaffold, repos, `.env.example`, Google Cloud and Brevo setup → everyone can start
+2. **BE-1:** schema + Singleton + sessions/cookies + login/profile; **BE-2:** router + middleware + API keys; **FE-1/FE-2:** layouts and dashboard shells
+3. **BE-1:** terms/sections/subjects/offerings/claims/joins → **BE-2:** meeting slots and weekly recurrence → **BE-1:** ScheduleBuilder → **FE-1:** My Schedule
+4. **BE-2:** rooms, reservations, conflicts, release, queue, overwrite, locking → **FE-2:** reservation screens; **BE-1:** attendance → **FE-2:** roll call
+5. **L:** adapters (Holidays, Brevo, Calendar, Sheets) and Observer wiring
+6. **BE-2:** petitions and clustering → **FE-1/FE-2:** petition pages and dashboard
+7. **Everyone:** full CRUD check, Postman, bug hunt, performance tests, security review
+8. **FE pair:** screenshots · **BE-1:** final ERD · **L:** documentation, release tag, defense
+
+Proposal work comes **before** step 1: L (slides 1–5), FE pair (Figma prototype), BE-1 (room list + class schedule + ERD draft), BE-2 (interview + proof of the problem).
+
+---
+
+## 8. Rules for everyone
+- Work only on your own `feature/<fe|be|lead>-<name>` branch; open a Pull Request to `dev`; L merges.
+- `git pull` before you start; small, clear commits; push when done.
+- **Never commit `.env` or real keys.**
+- Use generic placeholder data; never real section codes from examples.
+- Follow `CLAUDE.md`. If you use Claude Code, big features go through L's Briefs so everyone builds the same way.
+- Keep code readable and commented: you must be able to explain what you present.
+- Blocked for more than half a day? Tell L.
+- **Done means:** it works, the acceptance checklist passes, there are no console or PHP errors, it is responsive, role checks are in place, and your documentation section is written.

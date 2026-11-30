@@ -1,0 +1,38 @@
+# SPACE
+**Scheduling Platform for Academic Classes and Events**
+
+A web-based class schedule tracking, attendance, room reservation and petition class management system for the IT Program of DOrSU.
+
+> Status: **v1.0.0 in planning.** Project scaffold comes next (Brief 00).
+
+## Stack
+PHP 8 (OOP, MVC, Composer) · MySQL 8 · HTML5 / CSS3 / JavaScript (ES6) · Bootstrap 5 · Chart.js · XAMPP
+
+**APIs:** Google OAuth 2.0 · Google Calendar · Google Sheets · Brevo · Nager.Date · Google reCAPTCHA
+
+## Start here
+- **`CLAUDE.md`**: the master project guide (requirements, features, rules, stack, database, API, workflow). Claude Code reads it automatically.
+- **`docs/planning/SPACE-Role-Assignments.md`**: who builds what.
+- **`docs/planning/SPACE-Member-Prompts.md`**: copy your own block into your AI assistant.
+
+## Setup (once the scaffold is pushed)
+1. Clone into `C:\xampp\htdocs\` (so the folder is `C:\xampp\htdocs\SPACE`).
+2. Copy `.env.example` to `.env` and fill in the values the leader gives you. **Never commit `.env`.**
+3. Run `composer install`.
+4. Create the MySQL database `space` in phpMyAdmin and run the migrations.
+
+## Branches
+| Branch | Purpose |
+|---|---|
+| `main` | Current approved release |
+| `release` | Release candidate |
+| `stable` | Last known-good build (rollback) |
+| `dev` | Integration of finished features |
+| `feature/<fe\|be\|lead>-<name>` | Your work; open a Pull Request into `dev` |
+
+Only the project leader merges into `dev`, `release`, `main` and `stable`.
+
+## Team rules
+- Work on your own `feature/` branch. Pull before you start, push when done, open a Pull Request.
+- Never commit `.env`, keys, passwords or real personal data. Use placeholder data.
+- AI use is allowed and is declared in the documentation. You must understand and be able to explain your code.
