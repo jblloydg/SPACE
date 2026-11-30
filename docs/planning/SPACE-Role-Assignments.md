@@ -2,6 +2,7 @@
 **SPACE: Scheduling Platform for Academic Classes and Events**
 Team of 5: Project Leader (solo) · Front-end pair (FE-1, FE-2) · Back-end pair (BE-1, BE-2)
 
+> **Anti-bottleneck rules (CLAUDE.md §20) apply to everyone:** contract first, mock data, Fake adapters, dev-only login, one owner per shared thing, seed data early, small PRs with peer review.
 > Due dates are flexible. What matters is the **build order** (section 7), because some work depends on other work being done first.
 > Names: **L** = ______ · **FE-1** = ______ · **FE-2** = ______ · **BE-1** = ______ · **BE-2** = ______
 
@@ -20,11 +21,11 @@ Team of 5: Project Leader (solo) · Front-end pair (FE-1, FE-2) · Back-end pair
 **Repositories and releases**
 - Creates the **shared group repo** (4 collaborators) and the **private repo** (real `.env`, `accounts.md`, `PRIVATE-NOTES.md`, `SYSTEM-AND-SECURITY-GUIDE.md`)
 - Branches `main` / `release` / `stable` / `dev` on both repos; members work on `feature/<fe|be|lead>-<name>`
-- Reviews and merges every Pull Request (feature → dev → release → main/stable); changes flow **shared → private only**
+- Merges every Pull Request after the pair partner's peer review; reviews at least twice a day during the build (feature → dev → release → main/stable); changes flow **shared → private only**
 - Tags milestones (`v1.0.0-alpha.1` … `v1.0.0`) and writes each milestone report: changes, bug hunt, performance tests
 
 **Setup**
-- Project scaffold (Brief 00): folder structure, Composer, `CLAUDE.md`, `.gitignore`, `.env.example`
+- Project scaffold (Brief 00): folder structure, Composer, router core, JSON envelope, **adapter interfaces + Fake adapters**, **dev-only login**, PR template, contracts template (see CLAUDE.md §21)
 - Google Cloud project: OAuth client, **service account**, Calendar API, Sheets API, the shared "IT Reservations" calendar
 - Brevo account with a **verified sender**; reCAPTCHA keys
 
@@ -62,6 +63,7 @@ Scaffold · both repos · all adapters · integrated system · milestone reports
 
 ### Responsibilities
 **Design**
+- Owner of the base layout, design system and theme (others use the components)
 - Figma style guide: colors, fonts, spacing, buttons, cards, forms, tables, badges for statuses
 - Figma prototype of all **student** screens (shared with FE-2 for the rest)
 - Responsive layouts using **percentage-based / relative sizes** (phone and desktop)
@@ -98,7 +100,7 @@ The UI flow; how pages call the API; where sessions and cookies appear (login st
 
 ### Responsibilities
 **Shared front-end code**
-- `api.js`: one `fetch()` wrapper for all API calls (JSON, error handling, CSRF header)
+- `api.js`: one `fetch()` wrapper for all API calls (JSON envelope, error handling, CSRF header) with a `USE_MOCKS` switch; owner of the `public/assets/mock/` structure
 - Reusable components: data tables with search/filter, confirmation modals, toasts, calendar/timetable grid
 - **Live "who is claiming" indicator**: polls the lock status during claim/overwrite and shows "[Name] is claiming this room…"
 - Chart.js setup for all charts
@@ -145,7 +147,8 @@ How the front end calls the REST API; the claim/overwrite screens and the lock i
 
 ### Responsibilities
 **Database**
-- Full MySQL schema (InnoDB), migrations and **seed data with generic placeholders only** (never real section codes from examples)
+- **Sole owner of migrations**: full MySQL schema (InnoDB), numbered append-only migrations; teammates request schema changes from you
+- **Seed data in your first PR** (generic placeholders only, never real section codes): one term, sections across year levels incl. pre-elective sections, subjects, offerings with meeting slots, rooms, one user per role, a regular and an irregular student; plus a reset script
 - **ERD** in MySQL Workbench: draft for the proposal, final by the database deadline
 - Indexes and foreign keys; unique rules (section code per term, student ID, one active booking per slot with BE-2)
 
@@ -190,7 +193,8 @@ Schema, migrations, seeds · ERD · core classes · login and profile · section
 
 ### Responsibilities
 **API framework**
-- `Router`, `Request`, `Response` (JSON); `/api/v1/` routing
+- `Router`, `Request`, `Response` (JSON envelope); `/api/v1/` routing; one routes file per module
+- Does **not** write migrations: sends schema needs to BE-1
 - **Middleware as Decorators:** Auth, Role check, CSRF (using BE-1's token), Rate limit, Logger
 - **API key system:** create, hash, revoke; per-key permissions; key checked on every API call
 - **Postman collection** for every endpoint; API documentation section
@@ -264,7 +268,10 @@ Proposal work comes **before** step 1: L (slides 1–5), FE pair (Figma prototyp
 
 ---
 
-## 8. Rules for everyone
+## 8. Rules for everyone (full version: CLAUDE.md §20)
+- **Write the API contract before coding** a module (`docs/api/contracts/`); front end works on mock JSON until the endpoint exists.
+- Locally use **fake adapters** and the **dev-only login**; you don't need Google keys to work.
+- Peer review by your pair partner before L merges.
 - Work only on your own `feature/<fe|be|lead>-<name>` branch; open a Pull Request to `dev`; L merges.
 - `git pull` before you start; small, clear commits; push when done.
 - **Never commit `.env` or real keys.**

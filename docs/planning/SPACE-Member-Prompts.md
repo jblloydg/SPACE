@@ -1,6 +1,6 @@
 # SPACE — Copy-paste prompts per member
 Each member copies **their own block** and pastes it into Claude Code, Claude, or any AI. Every block is self-contained.
-If the repo already has `CLAUDE.md`, add this line at the top: "Follow CLAUDE.md in this repo."
+Claude Code users: start with "Follow CLAUDE.md in this repo." Other AIs: paste `SPACE-Master-Prompt-Short.md` first, then your block.
 
 ---
 
@@ -38,6 +38,7 @@ Build these, responsive (percentage/relative sizes, phone + desktop):
 10. Mayor view: pending join requests for my section with Confirm only (mayors cannot remove students).
 
 Use placeholder data until the API is ready, and call the API with fetch() through a shared api.js. Keep the code readable and commented so I can explain it.
+Also follow the team rules: write/follow the API contract in docs/api/contracts first; use mock JSON / Fake adapters / the dev-only login locally; only BE-1 writes migrations; small PRs from my feature branch into dev; mark unfinished connections with // INTEGRATION:.
 ```
 
 ---
@@ -56,6 +57,7 @@ Build these, responsive:
 7. Admin: terms, pre-electives, rooms (with photos), subjects, users and role assignment, blocked dates and class suspensions, Google Sheets import/export screen, settings (booking rules, petition minimum, lock timeout), API key management, and dashboard charts (room usage, peak hours, reservations per type, petition demand).
 
 Use placeholder data until the endpoints exist. Keep the code readable and commented so I can explain it.
+Also follow the team rules: write/follow the API contract in docs/api/contracts first; use mock JSON / Fake adapters / the dev-only login locally; only BE-1 writes migrations; small PRs from my feature branch into dev; mark unfinished connections with // INTEGRATION:.
 ```
 
 ---
@@ -80,6 +82,7 @@ Build:
 13. Full CRUD REST endpoints under /api/v1 for: terms, pre-electives, sections, subjects, offerings (+ claim), join-requests (+ confirm/reject), enrollments, users, attendance-sessions, attendance-records, plus GET students/{id}/schedule.
 
 I must be able to explain Singleton, Factory Method, Builder, sessions/cookies and the database design. Keep the code readable and commented.
+Also follow the team rules: write/follow the API contract in docs/api/contracts first; use mock JSON / Fake adapters / the dev-only login locally; only BE-1 writes migrations; small PRs from my feature branch into dev; mark unfinished connections with // INTEGRATION:.
 ```
 
 ---
@@ -102,6 +105,7 @@ Build:
 11. Full CRUD REST endpoints under /api/v1 for: rooms (+ vacant), meeting-slots (+ release), reservations (+ approve, cancel, queue, overwrite), blocked-dates, petitions (+ sign, open, claim), notifications, announcements, api-keys, plus GET faculty/{id}/schedule.
 
 I must be able to explain Facade, Decorator, State, Strategy, Command, the CRUD API and API keys, and how simultaneous requests are handled. Keep the code readable and commented.
+Also follow the team rules: write/follow the API contract in docs/api/contracts first; use mock JSON / Fake adapters / the dev-only login locally; only BE-1 writes migrations; small PRs from my feature branch into dev; mark unfinished connections with // INTEGRATION:.
 ```
 
 ---
@@ -122,4 +126,5 @@ Build:
 3. Observer wiring: status changes trigger email, in-app notification, calendar sync and audit log.
 4. Integration: connect the front-end pages to the API endpoints; end-to-end tests of join → confirm → My Schedule; reserve → queue → overwrite; petition → open → claim → schedule.
 5. For every milestone, a report: changes, bug hunt, performance tests, security-guide entries (method + file/function).
+Also follow the team rules: write/follow the API contract in docs/api/contracts first; use mock JSON / Fake adapters / the dev-only login locally; only BE-1 writes migrations; small PRs from my feature branch into dev; mark unfinished connections with // INTEGRATION:.
 ```

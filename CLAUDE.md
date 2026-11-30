@@ -4,6 +4,8 @@
 > **Handoff from Claude chat (planner/reviewer) to Claude Code (builder).** Compiled Nov 30, 2026.
 > Save this file as `CLAUDE.md` at the repo root. Claude chat writes numbered **Briefs**; the project leader pastes them here; Claude Code builds and returns a **Report** (format in §17).
 > Markers: ✅ decided · 🟡 proposed/default (build it this way unless told otherwise) · ❓ open question (use the stated default until answered)
+>
+> **New chat or new session? Read §21 (Current status) and §20 (Anti-bottleneck rules) first.** Everything decided in the planning chat of Nov 30, 2026 is captured in this file; the leader should never have to re-explain it.
 
 ---
 
@@ -222,6 +224,21 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
 - "Now Showing" hallway display page
 - Exam-week mode; org event booking with adviser endorsement; installable web app (PWA)
 
+### Minimum demo path (must work end-to-end before anything else is polished)
+1. Sign in (dev-login locally; Google for the real demo) → complete profile
+2. Student requests to join a section → mayor/teacher/adviser confirms
+3. **My Schedule** shows the section's classes (day/week, "There's no class in this hour")
+4. Teacher reserves a room (conflict check) → another teacher queues / overwrites (chain visible)
+5. Teacher takes attendance (manual roll call)
+6. Admin sees a basic dashboard
+
+### Cut order (if time runs short, cut from the top; never cut the minimum demo path)
+1. "Should have" extras (heatmap, door QR, Now Showing, iCal, PWA, exam-week mode, org endorsement)
+2. Smart alternative suggestions; change highlighting
+3. Google Sheets **export** (keep import, or fall back to CSV upload)
+4. Petition polish (keep petition → demand count → open → claim; drop the best-slot clustering UI last)
+5. Google Calendar sync (keep the adapter + fake; show it in the defense only if it works)
+
 ### Future versions (not v1.0.0)
 - Account-level student QR + attendance scanning by teacher and mayor
 - Live updates (Pusher); room-condition reports; clickable floor map; FaCET-wide scope
@@ -342,12 +359,15 @@ Plus `GET /students/{id}/schedule` and `GET /faculty/{id}/schedule`. Each resour
 ---
 
 ## 14. Team split ✅
-| Who | Owns |
-|---|---|
-| **Front-end pair** | Figma prototype/wireframes; Bootstrap pages for every role (responsive, percentage-based sizing); My Schedule views and download; timetable views; vacant room finder; reservation/queue/overwrite UI (shows who is claiming); attendance roll-call UI; petition and demand dashboard; charts; JS `fetch()` to the API; theme; screenshots of every page |
-| **Back-end pair** | MySQL schema/migrations/seed data (generic placeholders), ERD draft; MVC models/controllers; auth, roles, sessions/cookies, CSRF; sections/offerings/claims/joins; scheduling engine, conflict checks, locking, queue, overwrite chain; attendance; petitions and clustering; REST API + API keys; audit log; design patterns |
-| **Project leader (solo)** | Architecture and `CLAUDE.md`; both repos, branches, PR reviews/merges, release tags; Claude Code briefs (with Claude chat); **external API adapters** (Google OAuth/Calendar/Sheets, Brevo, Nager.Date + blocked dates, reCAPTCHA) 🟡; front-to-back integration; filling gaps; security guide and private repo; documentation compilation; proposal and defense lead |
+| Slot | Pair | Owns |
+|---|---|---|
+| **L** (project leader) | Solo | Architecture, `CLAUDE.md`, both repos, PR merges, release tags, Claude Code briefs (with Claude chat), **scaffold**, **external API adapters** (Google OAuth/Calendar/Sheets, Brevo, Nager.Date + blocked dates, reCAPTCHA) and Observer wiring, integration, security guide, documentation compilation, proposal and defense lead |
+| **FE-1** | Front end | UI/UX lead: Figma, design system, base layout and theme, **student and mayor pages**, My Schedule download |
+| **FE-2** | Front end | **Faculty, batch adviser, Program Head and admin pages**, `api.js` and shared JS components, lock indicator, charts |
+| **BE-1** | Back end | **All migrations/schema** and seed data, ERD, Database (Singleton), sessions/cookies/CSRF, login + profile, UserFactory, terms/sections/subjects/offerings/claims/joins/enrollments, ScheduleBuilder, attendance, audit log |
+| **BE-2** | Back end | Router, middleware (Decorators), API keys, rooms + Vacant Room Finder, meeting slots + weekly recurrence, reservations (Strategy/State/Facade), release, queue, overwrite (Command), locking, petitions + clustering, Postman collection |
 
+Details per slot: `docs/planning/SPACE-Role-Assignments.md`. Paste-ready prompts per slot: `docs/planning/SPACE-Member-Prompts.md`.
 Every member documents their own part; the leader compiles.
 
 ---
@@ -355,7 +375,7 @@ Every member documents their own part; the leader compiles.
 ## 15. Repo, branching and releases (adapted from the leader's Find-IT workflow) ✅
 - **Two repos for every release:**
   - **shared group repo** (private on GitHub; created by the project leader; the 4 members are collaborators; **no sensitive data**)
-  - **the leader's private repo**: same code **plus** real `.env`, `accounts.md` (tester sign-ins), `PRIVATE-NOTES.md`, `SYSTEM-AND-SECURITY-GUIDE.md`
+  - **the leader's private repo**: same code **plus** `accounts.md` (tester sign-ins), `PRIVATE-NOTES.md`, `SYSTEM-AND-SECURITY-GUIDE.md` and private planning notes. Real API keys are **not** committed by default; the leader may force-add a private copy deliberately (see `PRIVATE-NOTES.md` in the private repo).
 - Changes flow **shared → private only**. Never merge a private branch into the shared repo.
 - **Branches on both repos:**
   - `main` (current approved release)
@@ -367,6 +387,8 @@ Every member documents their own part; the leader compiles.
 - 🟡 Milestone tags toward v1.0.0 (confirm with the leader): `v1.0.0-alpha.1` (scaffold + auth), `alpha.2` (sections/offerings/joins/My Schedule), `beta.1` (rooms/reservations/queue/overwrite/attendance), `rc.1` (petitions, APIs, reports, polish), **`v1.0.0` (Dec 21)**.
 - **Every milestone/version ships with a report:** changes, **bug hunt**, **performance tests**, and **security guide updates** (for each new security feature: method name + file/function, in `SYSTEM-AND-SECURITY-GUIDE.md`, private repo only).
 - Members clone into `C:\xampp\htdocs\`.
+- **Local development is fully supported:** Google OAuth allows `http://localhost` redirect URIs; Calendar, Sheets, Brevo and Nager.Date are outgoing calls (internet needed, no public URL); reCAPTCHA needs `localhost` added as a domain. **Private LAN IPs (e.g., 192.168.x.x) are NOT allowed as OAuth redirect URIs**, so phones on Wi-Fi can't use Google sign-in via the laptop's IP; use a tunnel with an https URL (e.g., ngrok) or online hosting for a phone demo.
+- OAuth consent screen: **External**, **Testing** mode, with all members and demo accounts listed as test users. Basic scopes only (openid, email, profile). Redirect URIs must match exactly.
 - **Hosting for the demo:** phones must reach the site for Google sign-in callbacks, the shared links and any QR. Use one of: the laptop's LAN IP on the same Wi-Fi, a tunnel (e.g., ngrok), or online PHP hosting. ❓ Decide before Dec 21.
 - **The database is MySQL everywhere, locally (XAMPP) and if hosted online.** The instructor requires MySQL, so pick a host that offers PHP 8 + MySQL. Do not switch to PostgreSQL or another DBMS. All DB settings come from `.env`, so moving from local to hosted only changes `.env` values, not code.
 
@@ -378,14 +400,15 @@ Every member documents their own part; the leader compiles.
 /app
   /Core            Database (Singleton), Router, Request, Response, Session, Cookie, Csrf
   /Middleware      Auth, Role, Csrf, RateLimit, Logger (Decorators)
-  /Controllers     web + Api/V1
+  /Controllers     web + Api/V1 (one controller per module)
+  /Routes          one routes file per module (auth.php, sections.php, rooms.php, reservations.php, attendance.php, petitions.php, admin.php, api.php …)
   /Models
   /Services        ReservationService, EnrollmentService, ScheduleService, PetitionService (Facades)
   /Patterns        Factory/, Builder/, State/, Observer/, Strategy/, Command/
-  /Adapters        CalendarAdapter, SheetsAdapter, MailAdapter, HolidayAdapter
+  /Adapters        Contracts/ (interfaces), Google*/Brevo*/Nager* (real), Fake/ (offline fakes)
   /Views
 /database          migrations/, seeds/ (generic placeholder data only)
-/docs              api (Postman collection), erd, screenshots
+/docs              api/ (contracts + Postman collection), erd/, screenshots/, planning/, briefs/, reports/
 .env.example  .gitignore  composer.json  CLAUDE.md  README.md
 ```
 
@@ -447,3 +470,88 @@ Supporting evidence to gather:
 9. **Milestone tag naming** — default as in §15.
 10. **Demo hosting** method.
 11. **Instructor's OK** on the direction (pending).
+
+---
+
+## 20. Anti-bottleneck rules (binding for everyone, every brief, every AI session)
+These exist so that **integration never stalls**. Claude Code must follow them without being reminded.
+
+**A. Contract first (front end never waits for back end)**
+1. Before a module is coded, its **API contract** is written in `docs/api/contracts/<module>.md`: endpoint, method, request JSON, response JSON (success + error), status codes, required role. The Postman collection mirrors it.
+2. Standard JSON envelope for every endpoint: `{ "ok": true, "data": …, "meta": {…} }` or `{ "ok": false, "error": { "code": "STRING_CODE", "message": "…", "fields": {…} } }`.
+3. The front end builds against **mock JSON** in `public/assets/mock/<module>/*.json` (same shape as the contract) behind a single switch in `api.js` (`USE_MOCKS`). Switching to the real API must need no page changes.
+4. Contract changes go through a PR that updates the contract file, the mock and the Postman collection together.
+
+**B. Adapters always have a fake (nobody waits for Google, Brevo or the internet)**
+1. Every external service has an **interface** in `app/Adapters/Contracts/` and two implementations: the **real** one and a **Fake** in `app/Adapters/Fake/`.
+2. `.env` chooses per service: `CALENDAR_DRIVER=fake|google`, `SHEETS_DRIVER=fake|google`, `MAIL_DRIVER=fake|brevo`, `HOLIDAY_DRIVER=fake|nager`, `RECAPTCHA_DRIVER=fake|google`, `AUTH_DRIVER=dev|google`.
+3. Fakes log what they would have done (e.g., `storage/logs/mail.log`) so features can be demonstrated offline.
+4. Default for members' machines: **all fake**. Only the leader runs the real drivers until integration.
+
+**C. Dev-only login (nobody needs Google credentials to work)**
+1. When `APP_ENV=local` **and** `AUTH_DRIVER=dev`, the login page shows "Log in as a seeded test user" (one per role).
+2. It must be **impossible in production**: the route is not registered unless both conditions are true, it refuses any non-local request (`REMOTE_ADDR` not 127.0.0.1/::1), and the app refuses to boot if `APP_ENV=production` with `AUTH_DRIVER=dev`. Record this in the security guide.
+
+**D. One owner per shared thing (no edit wars)**
+| Shared thing | Owner | Everyone else |
+|---|---|---|
+| Migrations, schema, seeds | **BE-1** | Request changes via a PR comment or an issue; BE-1 writes the migration |
+| Router core, middleware, API key system | **BE-2** | Add routes only in their module's routes file |
+| Base layout, design system, theme | **FE-1** | Use the components; propose changes to FE-1 |
+| `api.js`, shared JS components, mocks folder structure | **FE-2** | Add mocks for their pages |
+| Adapters, `.env.example`, `CLAUDE.md`, `composer.json` | **L** | Ask L |
+Migrations are **numbered and append-only** (`database/migrations/NNNN_description.sql`); never edit a migration that is already on `dev`; write a new one.
+
+**E. Seed data early**
+BE-1's first PR ships seed data (generic placeholders only): one term, a few sections across year levels including 3rd/4th-year pre-elective sections, subjects, offerings with meeting slots, rooms, and **one user per role** plus a regular and an irregular student. Everyone tests against the same seed. A single command or SQL file resets the database to the seed state.
+
+**F. Small PRs, fast reviews**
+1. One feature per branch; PRs should be small (ideally under ~400 changed lines). Rebase/merge `dev` into your branch before opening a PR.
+2. **Peer review first:** BE-1 ↔ BE-2 review each other; FE-1 ↔ FE-2 review each other. Then L merges.
+3. L reviews/merges at least **twice a day** during the build; a PR waiting more than 24 hours is escalated in the group chat.
+4. A PR must pass the checklist: works locally on the seed data, no PHP warnings/console errors, role checks present, contract/mocks updated if the API changed, no secrets, no real section codes.
+
+**G. Module boundaries (to avoid merge conflicts)**
+Each module has its own controller(s), model(s), service, routes file, views folder and mocks folder. Cross-module calls go through **services**, never by reaching into another module's tables directly from a controller.
+
+**H. Build-order dependencies are explicit**
+Briefs state what they depend on. If a brief depends on unfinished work, it uses the contract + mock/fake and marks the integration point with `// INTEGRATION: <what to connect>` so L can find all of them (`grep -R "INTEGRATION:"`).
+
+**I. Proposal before features**
+No feature code is merged to `dev` before the instructor approves the proposal (Dec 3). Scaffold, setup, contracts, ERD and Figma are allowed before that.
+
+**J. AI consistency**
+Every AI session starts with this file (Claude Code loads it automatically). Members using another AI paste `docs/planning/SPACE-Master-Prompt-Short.md` **and** their block from `docs/planning/SPACE-Member-Prompts.md`. Code that ignores the folder structure, contracts or patterns is sent back in review.
+
+**K. Integration checkpoints**
+At the end of each milestone L runs the **minimum demo path** (§6) end to end on a fresh seed with real drivers where available, then writes the milestone report (changes, bug hunt, performance tests, security guide entries). Anything blocking the path is fixed before new features start.
+
+---
+
+## 21. Current status and next steps (update this section at every milestone)
+**As of Nov 30, 2026 (planning chat closed):**
+- ✅ Idea, name (**SPACE**), scope (IT Program), features, rules, stack, APIs, patterns, DB draft, API list, roles, team split, workflow: all in this file.
+- ✅ Repos created and baseline pushed: shared repo (this) and the leader's private repo; branches `main`, `release`, `stable`, `dev` on both. No application code yet.
+- ✅ `docs/planning/`: role assignments, member prompts, short master prompt.
+- ⏳ Waiting: instructor's OK on the proposal (defense **Dec 3, 6 PM**); member names per slot.
+
+**Next steps, in order:**
+1. **Proposal (before Dec 3):** L makes slides 1–5 with Claude chat (name/members, purpose/objectives, description/users, tech stack, APIs); FE pair makes the Figma key screens (login, My Schedule, Vacant Room Finder, reservation with overwrite, attendance, one admin screen); BE-1 gathers the room list + posted schedule and drafts the ERD; BE-2 does the interview and collects proof of the problem.
+2. **Accounts (L, in parallel):** Google Cloud project (External, Testing, test users; OAuth web client with `http://localhost/...` redirect URI; service account; Calendar + Sheets APIs; shared calendar shared with the service account), Brevo account with a verified sender, reCAPTCHA keys with `localhost`.
+3. **Brief 00 — Scaffold** (L runs it on `feature/lead-scaffold`), must include:
+   - folder structure (§16), Composer + autoload (PSR-4 `App\`), phpdotenv, front controller, router core
+   - `.env` drivers from §20-B with **Fake adapters** and adapter interfaces
+   - **dev-only login** per §20-C
+   - `Database` Singleton, `Session`, `Cookie`, `Csrf` helpers (minimal; BE-1 extends them)
+   - JSON response envelope (§20-A), base Bootstrap layout placeholder, `api.js` with `USE_MOCKS`
+   - `database/migrations/0001_init.sql` (users, roles, user_roles only; BE-1 continues) and a reset/seed script
+   - `docs/api/contracts/_template.md`, `docs/briefs/`, `docs/reports/` folders, PR template (`.github/pull_request_template.md`) with the §20-F checklist
+   - README setup steps verified on a clean XAMPP install
+4. **Contracts sprint:** each owner writes the API contracts for their module before coding (§20-A).
+5. Build per `docs/planning/SPACE-Role-Assignments.md` §7, milestone by milestone (§15), with an integration checkpoint after each (§20-K).
+
+**How a new Claude chat should continue:**
+- Act as **planner/reviewer** (§17): write numbered Briefs (`docs/briefs/BRIEF-NN-title.md`), review Claude Code Reports (`docs/reports/`), keep §21 updated.
+- Follow the two-repo release rules (§15) and the leader's report rule (changes, bug hunt, performance tests, security guide).
+- Do not re-ask decided questions; only the ❓ items in §19 are open, and each has a default.
+

@@ -14,10 +14,12 @@ PHP 8 (OOP, MVC, Composer) · MySQL 8 · HTML5 / CSS3 / JavaScript (ES6) · Boot
 - **`CLAUDE.md`**: the master project guide (requirements, features, rules, stack, database, API, workflow). Claude Code reads it automatically.
 - **`docs/planning/SPACE-Role-Assignments.md`**: who builds what.
 - **`docs/planning/SPACE-Member-Prompts.md`**: copy your own block into your AI assistant.
+- **`docs/planning/SPACE-Master-Prompt-Short.md`**: paste this first if your AI doesn't read `CLAUDE.md`.
+- **`CLAUDE.md` §20**: anti-bottleneck rules (contracts first, mocks, fake adapters, dev-only login, who owns what). **§21**: current status and next steps.
 
 ## Setup (once the scaffold is pushed)
 1. Clone into `C:\xampp\htdocs\` (so the folder is `C:\xampp\htdocs\SPACE`).
-2. Copy `.env.example` to `.env` and fill in the values the leader gives you. **Never commit `.env`.**
+2. Copy `.env.example` to `.env`. Keep all drivers on `fake`/`dev`: you can work without any Google or Brevo keys. **Never commit `.env`.**
 3. Run `composer install`.
 4. Create the MySQL database `space` in phpMyAdmin and run the migrations.
 
