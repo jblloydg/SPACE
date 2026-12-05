@@ -84,7 +84,13 @@ final class OfferingController extends Controller
     /** POST /offerings/{id}/claim — first claim wins. */
     public function claim(string $id): void
     {
-        $this->json(ClaimService::claim($this->user(), (int) $id));
+        $user = $this->user();
+        // "[Name] is claiming this subject…" (CLAUDE.md §4.10): if someone opened the
+        // claim first (POST /slot-locks {"offering_id","action":"CLAIM"}), others wait.
+        \App\Services\LockService::assertNotHeldByOther(\App\Services\LockService::offeringKey((int) $id), $user);
+        $result = ClaimService::claim($user, (int) $id);
+        \App\Services\LockService::release(\App\Services\LockService::offeringKey((int) $id), $user);
+        $this->json($result);
     }
 
     /** POST /offerings/{id}/unclaim — teacher gives it back. */

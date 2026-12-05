@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-use App\Core\Auth;
+use App\Middleware\Pipeline;
 
 /**
  * Minimal router: maps "METHOD /path/{id}" to [ControllerClass, 'method'].
@@ -12,9 +12,14 @@ use App\Core\Auth;
  *   $router->get('/api/v1/terms/{id}', [TermController::class, 'show'], ['auth' => true]);
  *
  * Options per route:
- *   auth => true   must be logged in (401 for API, redirect to /login for pages)
- *   csrf => false  skip CSRF check (only for safe endpoints; default is ON for
- *                  every POST/PUT/PATCH/DELETE)
+ *   auth => true          must be logged in (401 for API, redirect to /login for pages)
+ *   csrf => false         skip CSRF check (only for safe endpoints; default is ON for
+ *                         every POST/PUT/PATCH/DELETE made with the login cookie)
+ *   permission => 'x.y'   role permission checked before the controller runs
+ *
+ * The checks themselves are middleware Decorators (app/Middleware), wrapped
+ * around the controller by Pipeline::build(): Logger, RateLimit, ApiKey, Auth,
+ * Role, Csrf.
  *
  * {id} and any param ending in "Id" only match digits; other params match one path segment.
  */
@@ -98,35 +103,12 @@ final class Router
 
             $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
             $request->setRouteParams($params);
-            $this->runMiddleware($request, $route['options']);
-
-            [$class, $action] = $route['handler'];
-            $controller = new $class($request);
-            $controller->$action(...array_values($params));
+            Pipeline::build($route['handler'], $params, $route['options'])->handle($request);
             return;
         }
 
         throw $pathMatched
             ? new HttpException(405, "Method $method is not allowed for this URL.")
             : new HttpException(404, 'Page or endpoint not found.');
-    }
-
-    private function runMiddleware(Request $request, array $options): void
-    {
-        // 1. Authentication
-        if ($options['auth'] && Auth::user() === null) {
-            if ($request->isApi()) {
-                throw new HttpException(401, 'Please log in first.');
-            }
-            Session::flash('info', 'Please log in first.');
-            Response::redirect('/login');
-            exit;
-        }
-
-        // 2. CSRF on state-changing requests
-        $unsafe = in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true);
-        if ($unsafe && $options['csrf']) {
-            Csrf::verify($request);
-        }
     }
 }

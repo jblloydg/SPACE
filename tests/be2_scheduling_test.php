@@ -342,5 +342,105 @@ check('21:30 now outside the grid -> 422', $r[0] === 422, $r[2]);
 expect('bad setting -> 422', $admin->call('PUT', '/api/v1/settings', ['schedule_day_end' => '21:10']), 422);
 expect('restore 22:00', $admin->call('PUT', '/api/v1/settings', ['schedule_day_end' => '22:00']), 200);
 
+
+echo "\n[Reports (Program Head + admin)]\n";
+$d = expect('daily report', $head->call('GET', '/api/v1/reports/daily?date=2026-12-10'), 200);
+check('classes with status labels, enrolled count, room used', isset($d['classes'][0]['status_label'], $d['classes'][0]['enrolled_count']) && array_key_exists('room_used', $d['classes'][0]), json_encode($d['classes'][0] ?? null));
+check('who is teaching today', isset($d['faculty'][0]['status']));
+$m = expect('faculty activity for December', $head->call('GET', '/api/v1/reports/faculty-activity?month=2026-12'), 200);
+check('31 days in the chart, 3 series', count($m['charts']['per_day']['labels'] ?? []) === 31 && count($m['charts']['per_day']['series'] ?? []) === 3);
+$l = expect('teaching load', $head->call('GET', '/api/v1/reports/teaching-load'), 200);
+check('faculty -> subjects with enrolled counts', isset($l['faculty'][0]['subjects'][0]['enrolled_count']));
+$u = expect('room usage', $admin->call('GET', '/api/v1/reports/room-usage?date_from=2026-12-01&date_to=2026-12-18'), 200);
+check('"Others" counted as one group', ($u['others_sessions'] ?? 0) >= 1 && in_array('Others', $u['charts']['room_used_incl_others']['labels'] ?? [], true), json_encode($u['others_sessions'] ?? null));
+expect('summary tiles', $admin->call('GET', '/api/v1/reports/summary'), 200);
+expect('teacher cannot open reports -> 403', $f1->call('GET', '/api/v1/reports/daily'), 403);
+expect('student cannot open reports -> 403', $s1->call('GET', '/api/v1/reports/teaching-load'), 403);
+$own = expect('teacher sees own load', $f1->call('GET', '/api/v1/faculty/4/load'), 200);
+check('own subjects listed with student counts', ($own['subject_count'] ?? 0) >= 1);
+expect('teacher cannot see another teacher load -> 403', $f1->call('GET', '/api/v1/faculty/5/load'), 403);
+
+echo "\n[Petitions]\n";
+$p = expect('seeded petition (2 of 3)', $s1->call('GET', '/api/v1/petitions/1'), 200);
+check('i_signed + progress', ($p['i_signed'] ?? false) && ($p['signature_count'] ?? 0) === 2);
+expect('signing twice -> 409', $s1->call('POST', '/api/v1/petitions/1/sign', ['availability' => [['day_of_week' => 2, 'start_time' => '13:00', 'end_time' => '15:00']]]), 409);
+expect('availability off the grid -> 422', $s3->call('POST', '/api/v1/petitions/1/sign', ['availability' => [['day_of_week' => 2, 'start_time' => '13:05', 'end_time' => '16:00']]]), 422);
+$p = expect('student3 signs (3rd)', $s3->call('POST', '/api/v1/petitions/1/sign', ['availability' => [['day_of_week' => 2, 'start_time' => '13:00', 'end_time' => '16:00']]]), 200);
+check('THRESHOLD_REACHED', ($p['status'] ?? '') === 'THRESHOLD_REACHED', json_encode($p['status'] ?? null));
+$dm = expect('demand / best slots', $head->call('GET', '/api/v1/petitions/1/demand?minutes=90'), 200);
+check('best slot fits 3 of 3 on Tuesday', ($dm['best_slots'][0]['fits'] ?? 0) === 3 && ($dm['best_slots'][0]['day_of_week'] ?? 0) === 2, json_encode($dm['best_slots'][0] ?? null));
+expect('teacher cannot open -> 403', $f1->call('POST', '/api/v1/petitions/1/open'), 403);
+expect('claim before opening -> 409', $f1->call('POST', '/api/v1/petitions/1/claim'), 409);
+expect('Program Head opens', $head->call('POST', '/api/v1/petitions/1/open'), 200);
+expect('Faculty One claims', $f1->call('POST', '/api/v1/petitions/1/claim'), 200);
+expect('Faculty Two claims too -> 409', $f2->call('POST', '/api/v1/petitions/1/claim'), 409);
+$appr = expect('Program Head approvals inbox', $head->call('GET', '/api/v1/approvals'), 200);
+check('claim waiting for confirmation', count($appr['petition_claims'] ?? []) === 1);
+$p = expect('Program Head confirms the claim', $head->call('POST', '/api/v1/petitions/1/confirm-claim', ['accept' => true]), 200);
+check('FACULTY_ASSIGNED', ($p['status'] ?? '') === 'FACULTY_ASSIGNED');
+$p = expect('Program Head schedules Tue 14:00-15:30 in RM-103', $head->call('POST', '/api/v1/petitions/1/schedule', ['room_id' => 5, 'day_of_week' => 2, 'start_time' => '14:00', 'end_time' => '15:30']), 200);
+check('SCHEDULED with an offering', ($p['status'] ?? '') === 'SCHEDULED' && !empty($p['offering_id']), json_encode($p));
+$n = expect('petitioner notifications', $s3->call('GET', '/api/v1/notifications'), 200);
+check('petitioners told it is scheduled', in_array('PETITION_SCHEDULED', array_column($n, 'type'), true));
+$np = expect('student files a new petition', $s3->call('POST', '/api/v1/petitions', ['subject_id' => 4, 'kind' => 'SUMMER', 'availability' => [['day_of_week' => 1, 'start_time' => '08:00', 'end_time' => '12:00']]]), 201);
+$r = $s1->call('POST', '/api/v1/petitions', ['subject_id' => 4, 'kind' => 'SUMMER', 'availability' => [['day_of_week' => 1, 'start_time' => '08:00', 'end_time' => '12:00']]]);
+check('duplicate petition -> 409 PETITION_EXISTS (sign it instead)', code($r) === 'PETITION_EXISTS', $r[2]);
+expect('teacher cannot file a petition -> 403', $f1->call('POST', '/api/v1/petitions', ['subject_id' => 2, 'availability' => [['day_of_week' => 1, 'start_time' => '08:00', 'end_time' => '09:00']]]), 403);
+$c = expect('creator alone cancels', $s3->call('POST', "/api/v1/petitions/{$np['id']}/cancel", ['note' => 'Changed my mind']), 200);
+check('CANCELLED', ($c['status'] ?? '') === 'CANCELLED');
+
+echo "\n[Announcements]\n";
+$a = expect('Program Head posts for students + notifies', $head->call('POST', '/api/v1/announcements', ['title' => 'Room change week', 'body' => 'Check My Schedule.', 'audience' => 'STUDENTS', 'notify' => true]), 201);
+$list = expect('student sees it', $s1->call('GET', '/api/v1/announcements'), 200);
+check('listed for students', in_array($a['id'], array_column($list, 'id'), true));
+$list = expect('faculty list', $f2->call('GET', '/api/v1/announcements'), 200);
+check('not listed for faculty-only users', !in_array($a['id'], array_column($list, 'id'), true));
+expect('student cannot post -> 403', $s1->call('POST', '/api/v1/announcements', ['title' => 'x', 'body' => 'y']), 403);
+
+echo "\n[API keys (Decorator middleware)]\n";
+$k = expect('admin creates a read-only rooms key for Faculty One', $admin->call('POST', '/api/v1/api-keys', ['name' => 'Hallway display', 'user_id' => 4, 'scopes' => ['rooms:read']]), 201);
+check('key shown once, starts with space_', str_starts_with($k['key'] ?? '', 'space_'));
+$keys = expect('list', $admin->call('GET', '/api/v1/api-keys'), 200);
+check('list never shows the key', !str_contains(json_encode($keys), $k['key']));
+expect('bad scope -> 422', $admin->call('POST', '/api/v1/api-keys', ['name' => 'x', 'scopes' => ['nope:read']]), 422);
+expect('faculty cannot manage keys -> 403', $f1->call('GET', '/api/v1/api-keys'), 403);
+$call = static function (string $method, string $path, ?string $key, ?array $body = null) use ($base): array {
+    $ch = curl_init($base . $path);
+    $headers = ['Accept: application/json'];
+    if ($key !== null) {
+        $headers[] = 'X-API-Key: ' . $key;
+    }
+    if ($body !== null) {
+        $headers[] = 'Content-Type: application/json';
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+    }
+    curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_RETURNTRANSFER => true, CURLOPT_HTTPHEADER => $headers]);
+    $raw = curl_exec($ch);
+    $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return [$status, json_decode((string) $raw, true), $raw];
+};
+expect('no login, no key -> 401', $call('GET', '/api/v1/rooms', null), 401);
+expect('with the key -> 200 (no cookie, no CSRF)', $call('GET', '/api/v1/rooms', $k['key']), 200);
+$r = $call('GET', '/api/v1/reservations', $k['key']);
+check('outside its scopes -> 403 SCOPE_MISSING', $r[0] === 403 && code($r) === 'SCOPE_MISSING', $r[2]);
+$r = $call('GET', '/api/v1/rooms', 'space_wrong');
+check('wrong key -> 401 INVALID_API_KEY', $r[0] === 401 && code($r) === 'INVALID_API_KEY');
+$w = expect('admin creates a write key for Faculty One', $admin->call('POST', '/api/v1/api-keys', ['name' => 'Booking bot', 'user_id' => 4, 'scopes' => ['reservations:write']]), 201);
+$r = $call('POST', '/api/v1/reservations', $w['key'], ['room_id' => 4, 'type' => 'DEFENSE', 'date' => '2026-12-18', 'start_time' => '08:00', 'end_time' => '09:00', 'purpose' => 'Booked through the API']);
+check('write with a key works without CSRF; acts as Faculty One', $r[0] === 201 && ($r[1]['data']['requested_by'] ?? 0) === 4, $r[2]);
+expect('admin revokes', $admin->call('POST', "/api/v1/api-keys/{$k['id']}/revoke"), 200);
+expect('revoked key -> 401', $call('GET', '/api/v1/rooms', $k['key']), 401);
+
+echo "\n[Rate limit]\n";
+expect('admin sets 10 calls per minute', $admin->call('PUT', '/api/v1/settings', ['api_rate_limit_per_minute' => '10']), 200);
+$codes = [];
+for ($i = 0; $i < 12; $i++) {
+    $codes[] = $s3->call('GET', '/api/v1/rooms')[0];
+}
+check('11th call in a minute -> 429', in_array(429, $codes, true) && $codes[0] === 200, json_encode($codes));
+$r = $s3->call('GET', '/api/v1/rooms');
+check('code RATE_LIMITED', code($r) === 'RATE_LIMITED');
+
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

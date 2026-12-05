@@ -16,6 +16,21 @@ final class Auth
 {
     private static ?User $user = null;
     private static bool $loaded = false;
+    private static ?array $apiKey = null;   // set when the request came with a valid X-API-Key
+
+    /** Used by ApiKeyMiddleware: this request acts as the key's user. */
+    public static function actAs(User $user, array $apiKey): void
+    {
+        self::$user = $user;
+        self::$apiKey = $apiKey;
+        self::$loaded = true;
+    }
+
+    /** The API key row (with decoded scopes) if the request used one, else null. */
+    public static function apiKey(): ?array
+    {
+        return self::$apiKey;
+    }
 
     public static function user(): ?User
     {
