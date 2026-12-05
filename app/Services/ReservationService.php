@@ -343,7 +343,8 @@ final class ReservationService
         for ($m = TimeGrid::toMinutes($req['start_time']) + TimeGrid::STEP_MINUTES; $m + $length <= TimeGrid::toMinutes(TimeGrid::dayEnd()); $m += TimeGrid::STEP_MINUTES) {
             $try = ['start_time' => TimeGrid::fromMinutes($m), 'end_time' => TimeGrid::fromMinutes($m + $length)] + $req;
             if (self::conflicts($type, $user, $try) === []) {
-                $out[] = ['room_id' => $req['room_id'], 'room_code' => null, 'date' => $req['date'], 'start_time' => $try['start_time'], 'end_time' => $try['end_time'], 'why' => 'Same room, later time'];
+                $code = self::db()->fetchValue('SELECT code FROM rooms WHERE id = ?', [$req['room_id']]);
+                $out[] = ['room_id' => (int) $req['room_id'], 'room_code' => $code, 'date' => $req['date'], 'start_time' => $try['start_time'], 'end_time' => $try['end_time'], 'why' => 'Same room, later time'];
                 break;
             }
         }
