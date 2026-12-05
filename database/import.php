@@ -58,9 +58,10 @@ try {
                 if ($r['code'] === '' || $r['name'] === '') {
                     fail($n, 'code and name are required');
                 }
-                $roomType = strtoupper($r['room_type'] ?: 'LECTURE');
-                if (!in_array($roomType, ['LECTURE', 'LAB', 'OTHER'], true)) {
-                    fail($n, 'room_type must be LECTURE, LAB or OTHER');
+                // Old template words (LECTURE/LAB) are still accepted.
+                $roomType = ['LECTURE' => 'CLASSROOM', 'LAB' => 'LABORATORY'][strtoupper($r['room_type'] ?: 'CLASSROOM')] ?? strtoupper($r['room_type'] ?: 'CLASSROOM');
+                if (!in_array($roomType, ['CLASSROOM', 'LABORATORY'], true)) {
+                    fail($n, 'room_type must be CLASSROOM or LABORATORY');
                 }
                 $db->execute(
                     'INSERT INTO rooms (code, name, building, floor, capacity, room_type, notes) VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -123,6 +124,9 @@ try {
                     [$offeringId, $day, $r['start_time'], $r['end_time'], $roomId, strtoupper($r['slot_type'] ?: 'LEC')]);
             }
         }
+        // Tracing numbers for new rooms/subjects (RM-0001, SUBJ-0001).
+        $db->execute("UPDATE rooms SET room_no = CONCAT('RM-', LPAD(id, 4, '0')) WHERE room_no IS NULL");
+        $db->execute("UPDATE subjects SET subject_no = CONCAT('SUBJ-', LPAD(id, 4, '0')) WHERE subject_no IS NULL");
         return count($rows);
     });
     echo "Imported $count $type row(s).\n";

@@ -11,7 +11,7 @@ then load them with `php database/import.php`.
 | building | IT Building | |
 | floor | 1 | number: 0 = ground floor |
 | capacity | 40 | seats (or working PCs for labs) |
-| room_type | LECTURE / LAB / OTHER | |
+| room_type | CLASSROOM / LABORATORY | (LECTURE / LAB also accepted) |
 | photo_files | rm-101_front.jpg;rm-101_back.jpg | `;`-separated file names; put the photos in `public/uploads/rooms/` |
 | notes | Has projector | aircon, TV, broken PCs, etc. |
 

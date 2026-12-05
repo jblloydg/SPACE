@@ -97,4 +97,8 @@ if ($seed) {
     }
 }
 
+// Tracing numbers for rows inserted by seeds/imports without one (RM-0001, SUBJ-0001).
+$pdo->exec("UPDATE rooms SET room_no = CONCAT('RM-', LPAD(id, 4, '0')) WHERE room_no IS NULL");
+$pdo->exec("UPDATE subjects SET subject_no = CONCAT('SUBJ-', LPAD(id, 4, '0')) WHERE subject_no IS NULL");
+
 echo "Done.\n";

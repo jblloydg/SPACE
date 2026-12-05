@@ -60,18 +60,19 @@ INSERT INTO student_profiles (user_id, student_id, year_level, pre_elective_id, 
  (9, '2024-0004', 3, 1,    'REGULAR');
 
 -- Rooms (BE-2 table; placeholders until the real room list is gathered) --
-INSERT INTO rooms (id, code, name, building, floor, capacity, room_type) VALUES
- (1, 'RM-101',  'Room 101',       'IT Building', 1, 40, 'LECTURE'),
- (2, 'RM-102',  'Room 102',       'IT Building', 1, 40, 'LECTURE'),
- (3, 'LAB-201', 'Computer Lab 1', 'IT Building', 2, 35, 'LAB'),
- (4, 'LAB-202', 'Computer Lab 2', 'IT Building', 2, 35, 'LAB');
+INSERT INTO rooms (id, room_no, code, name, building, floor, capacity, room_type, notes) VALUES
+ (1, 'RM-0001', 'RM-101',  'Room 101',       'IT Building', 1, 40, 'CLASSROOM',  'Projector'),
+ (2, 'RM-0002', 'RM-102',  'Room 102',       'IT Building', 1, 40, 'CLASSROOM',  NULL),
+ (3, 'RM-0003', 'LAB-201', 'Computer Lab 1', 'IT Building', 2, 35, 'LABORATORY', 'PCs not working; used as a plain room'),
+ (4, 'RM-0004', 'LAB-202', 'Computer Lab 2', 'IT Building', 2, 35, 'LABORATORY', NULL),
+ (5, 'RM-0005', 'RM-103',  'Room 103',       'IT Building', 1, 30, 'CLASSROOM',  NULL);
 
 -- Subjects (generic catalog) -------------------------------------------
-INSERT INTO subjects (id, code, title, units, lecture_hours, lab_hours, year_level, semester, pre_elective_id) VALUES
- (1, 'IT 101', 'Introduction to Computing',   3.0, 2, 3, 1, 'FIRST', NULL),
- (2, 'IT 102', 'Computer Programming 1',      3.0, 2, 3, 1, 'FIRST', NULL),
- (3, 'IT 103', 'Discrete Mathematics',        3.0, 3, 0, 1, 'FIRST', NULL),
- (4, 'IT 301', 'Sample Track Subject (BAN)',  3.0, 2, 3, 3, 'FIRST', 1);
+INSERT INTO subjects (id, subject_no, code, title, description, subject_type, units, lecture_hours, lab_hours, year_level, semester, pre_elective_id) VALUES
+ (1, 'SUBJ-0001', 'IT 101', 'Introduction to Computing',  'Placeholder description', 'LEC_LAB', 3.0, 2, 3, 1, 'FIRST', NULL),
+ (2, 'SUBJ-0002', 'IT 102', 'Computer Programming 1',     'Placeholder description', 'LEC_LAB', 3.0, 2, 3, 1, 'FIRST', NULL),
+ (3, 'SUBJ-0003', 'IT 103', 'Discrete Mathematics',       'Placeholder description', 'LECTURE', 3.0, 3, 0, 1, 'FIRST', NULL),
+ (4, 'SUBJ-0004', 'IT 301', 'Sample Track Subject (BAN)', 'Placeholder description', 'LEC_LAB', 3.0, 2, 3, 3, 'FIRST', 1);
 
 -- Sections ------------------------------------------------------------
 INSERT INTO sections (id, term_id, year_level, pre_elective_id, letter, code, adviser_id, mayor_id) VALUES
