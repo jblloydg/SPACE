@@ -11,6 +11,7 @@ use App\Core\Csrf;
 use App\Core\HttpException;
 use App\Core\Session;
 use App\Services\ProfileService;
+use App\Services\QrService;
 use App\Services\SettingsService;
 
 /**
@@ -96,5 +97,19 @@ final class MeController extends Controller
             'view'              => Cookie::getPreferredView(),
             'last_viewed_rooms' => Cookie::getLastViewedRooms(),
         ];
+    }
+
+    /** GET /me/qr — my account QR for attendance (payload + SVG when the QR library is installed). */
+    public function qr(): void
+    {
+        $this->json(QrService::present($this->user()->id));
+    }
+
+    /** POST /me/qr/reset — new token; the old QR stops working. */
+    public function resetQr(): void
+    {
+        $user = $this->user();
+        QrService::reset($user->id);
+        $this->json(QrService::present($user->id));
     }
 }

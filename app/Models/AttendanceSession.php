@@ -7,19 +7,22 @@ namespace App\Models;
 final class AttendanceSession extends Model
 {
     protected static string $table = 'attendance_sessions';
-    protected static array $columns = ['offering_id', 'meeting_slot_id', 'session_date', 'start_time', 'end_time', 'topic', 'status', 'created_by'];
+    protected static array $columns = ['offering_id', 'meeting_slot_id', 'room_id', 'room_other', 'session_date', 'start_time', 'end_time', 'topic', 'status', 'qr_mode', 'qr_opened_at', 'created_by'];
     protected static array $filters = [
         'offering_id'  => 't.offering_id',
         'session_date' => 't.session_date',
         'status'       => 't.status',
         'section_id'   => 'o.section_id',
+        'room_id'      => 't.room_id',
     ];
     protected static string $orderBy = 't.session_date DESC, t.start_time DESC';
 
     protected static function baseSelect(): string
     {
-        return "SELECT t.*, o.teacher_id, o.section_id, s.code AS section_code, s.adviser_id,
+        return "SELECT t.*, o.teacher_id, o.section_id, s.code AS section_code, s.adviser_id, s.mayor_id,
                        sub.code AS subject_code, sub.title AS subject_title,
+                       rm.room_no, rm.code AS room_code, rm.name AS room_name,
+                       IF(t.room_id IS NULL, 'Others', rm.code) AS room_used_label,
                        SUM(ar.status = 'PRESENT') AS present_count,
                        SUM(ar.status = 'ABSENT')  AS absent_count,
                        SUM(ar.status = 'LATE')    AS late_count,
@@ -28,6 +31,7 @@ final class AttendanceSession extends Model
                   JOIN offerings o ON o.id = t.offering_id
                   JOIN sections s ON s.id = o.section_id
                   JOIN subjects sub ON sub.id = o.subject_id
+                  LEFT JOIN rooms rm ON rm.id = t.room_id
                   LEFT JOIN attendance_records ar ON ar.session_id = t.id";
     }
 

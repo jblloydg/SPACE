@@ -10,7 +10,8 @@ namespace App\Services;
 final class Schedule
 {
     public function __construct(
-        public readonly array $student,
+        public readonly string $kind,      // 'student' or 'faculty'
+        public readonly array $student,    // the person the schedule belongs to
         public readonly array $term,
         public readonly ?array $week,
         public readonly array $entries,
@@ -47,7 +48,8 @@ final class Schedule
     {
         $found = [];
         foreach ($this->byDay() as $day => $list) {
-            $active = array_values(array_filter($list, static fn ($e) => $e['status'] !== 'RELEASED'));
+            // Only classes actually held can clash (released / holiday / online-elsewhere don't).
+            $active = array_values(array_filter($list, static fn ($e) => in_array($e['status'], ['SCHEDULED', 'MOVED', 'ONLINE', 'OVERWRITTEN'], true)));
             for ($i = 0; $i < count($active); $i++) {
                 for ($j = $i + 1; $j < count($active); $j++) {
                     if ($active[$j]['start_time'] < $active[$i]['end_time'] && $active[$i]['start_time'] < $active[$j]['end_time']) {
@@ -61,14 +63,17 @@ final class Schedule
 
     public function toArray(): array
     {
-        return [
-            'student' => [
+        $person = $this->kind === 'faculty'
+            ? ['id' => (int) $this->student['id'], 'name' => NameFormatter::lastFirst($this->student), 'email' => $this->student['email']]
+            : [
                 'id'             => (int) $this->student['id'],
                 'name'           => NameFormatter::lastFirst($this->student),
                 'student_number' => $this->student['student_number'],
                 'year_level'     => $this->student['year_level'] === null ? null : (int) $this->student['year_level'],
                 'student_type'   => $this->student['student_type'],
-            ],
+            ];
+        return [
+            $this->kind   => $person,
             'term'        => ['id' => (int) $this->term['id'], 'label' => $this->term['label'], 'start_date' => $this->term['start_date'], 'end_date' => $this->term['end_date']],
             'week'        => $this->week,
             'total_units' => $this->totalUnits(),
@@ -78,7 +83,7 @@ final class Schedule
                 'subject_title' => $o['subject_title'],
                 'section_code'  => $o['section_code'],
                 'units'         => (float) $o['units'],
-            ], $this->offerings),
+            ] + (isset($o['enrolled_count']) ? ['enrolled_count' => (int) $o['enrolled_count']] : []), $this->offerings),
             'days'        => $this->byDay(),
             'overlaps'    => $this->overlaps(),
             'warnings'    => $this->warnings,

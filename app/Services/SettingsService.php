@@ -13,7 +13,30 @@ final class SettingsService
     private static ?array $cache = null;
 
     /** Keys an admin may change through the API, with a validator for each. */
-    private const EDITABLE = ['student_id_pattern', 'student_id_example', 'default_signup_role'];
+    private const EDITABLE = [
+        'student_id_pattern', 'student_id_example', 'default_signup_role',
+        // Scheduling engine (BE-2), see database/seeds/002_scheduling_seed.sql
+        'schedule_day_start', 'schedule_day_end', 'booking_min_lead_minutes', 'booking_max_minutes',
+        'booking_approval_types', 'slot_lock_seconds', 'petition_min_default', 'qr_late_after_minutes',
+        'api_rate_limit_per_minute',
+    ];
+
+    /** Whole-number settings and their allowed range. */
+    private const NUMBERS = [
+        'booking_min_lead_minutes'  => [0, 10080],
+        'booking_max_minutes'       => [15, 900],
+        'slot_lock_seconds'         => [30, 300],
+        'petition_min_default'      => [1, 500],
+        'qr_late_after_minutes'     => [0, 120],
+        'api_rate_limit_per_minute' => [10, 10000],
+    ];
+
+    /** Typed getter for the whole-number settings above. */
+    public static function int(string $key, int $default): int
+    {
+        $value = self::get($key);
+        return is_numeric($value) ? (int) $value : $default;
+    }
 
     public static function all(): array
     {
@@ -39,6 +62,29 @@ final class SettingsService
         }
         if ($key === 'default_signup_role' && !in_array($value, ['STUDENT', ''], true)) {
             throw new ValidationException(['default_signup_role' => ['Only STUDENT (or empty for "no role until admin assigns") is allowed.']]);
+        }
+        if (isset(self::NUMBERS[$key])) {
+            [$lo, $hi] = self::NUMBERS[$key];
+            if (!preg_match('/^\d+$/', $value) || (int) $value < $lo || (int) $value > $hi) {
+                throw new ValidationException([$key => ["Must be a whole number between $lo and $hi."]]);
+            }
+        }
+        if (in_array($key, ['schedule_day_start', 'schedule_day_end'], true)) {
+            if (!preg_match('/^([01]\d|2[0-3]):(00|15|30|45)$/', $value)) {
+                throw new ValidationException([$key => ['Must be a time on a 15-minute step, e.g. 07:00.']]);
+            }
+            $start = $key === 'schedule_day_start' ? $value : (self::get('schedule_day_start') ?? '07:00');
+            $end = $key === 'schedule_day_end' ? $value : (self::get('schedule_day_end') ?? '22:00');
+            if ($end <= $start) {
+                throw new ValidationException([$key => ['The day must end after it starts.']]);
+            }
+        }
+        if ($key === 'booking_approval_types') {
+            $types = array_filter(array_map('trim', explode(',', strtoupper($value))));
+            if (array_diff($types, ['MAKEUP', 'SPECIAL', 'DEFENSE', 'REVIEW', 'ORG']) !== []) {
+                throw new ValidationException([$key => ['Use a comma-separated list of: MAKEUP, SPECIAL, DEFENSE, REVIEW, ORG.']]);
+            }
+            $value = implode(',', $types);
         }
         $old = self::get($key);
         Database::getInstance()->execute(

@@ -64,9 +64,10 @@ CREATE TABLE slot_changes (
 --              PENDING -> APPROVED | REJECTED ; APPROVED -> COMPLETED ;
 --              PENDING/APPROVED -> CANCELLED | OVERWRITTEN
 --   source  -> DIRECT ("Reserved · name") or QUEUE / OVERWRITE ("Scheduled · name")
--- active_slot is filled only while PENDING/APPROVED, so the UNIQUE key
--- stops two active bookings with the same room/date/start (§4.10). Real
--- overlaps are checked inside a transaction that locks the room row.
+-- active_slot is filled only while APPROVED, so the UNIQUE key stops two
+-- approved bookings with the same room/date/start (§4.10, last line of
+-- defence). Real overlaps (incl. PENDING ones) are checked inside a
+-- transaction that locks the room row (App\Services\ReservationService).
 -- ---------------------------------------------------------------------
 CREATE TABLE reservations (
     id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -90,7 +91,7 @@ CREATE TABLE reservations (
     created_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     active_slot       VARCHAR(40) AS (
-                        IF(status IN ('PENDING','APPROVED'),
+                        IF(status = 'APPROVED',
                            CONCAT(room_id, '|', reservation_date, '|', start_time), NULL)
                       ) STORED,
     UNIQUE KEY uq_reservations_active_slot (active_slot),

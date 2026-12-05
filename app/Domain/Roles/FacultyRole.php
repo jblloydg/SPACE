@@ -26,6 +26,14 @@ class FacultyRole extends Role
             'attendance.take',     // only for offerings they teach
             'schedule.view_any',
             'users.view',
+            // Scheduling engine (BE-2)
+            'rooms.view',
+            'reservations.create',    // book rooms (rules per type: Strategy)
+            'reservations.queue',     // wait for a taken slot
+            'reservations.overwrite', // take a booked slot (no approval needed)
+            'slots.manage_own',       // edit / release / move / online own classes
+            'petitions.claim',        // claim an opened petition class
+            'attendance.scan',
         ];
     }
 

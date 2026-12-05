@@ -7,7 +7,7 @@ namespace App\Models;
 final class AttendanceRecord extends Model
 {
     protected static string $table = 'attendance_records';
-    protected static array $columns = ['session_id', 'student_id', 'status', 'remarks', 'marked_by'];
+    protected static array $columns = ['session_id', 'student_id', 'status', 'method', 'remarks', 'marked_by'];
     protected static array $filters = [
         'session_id'  => 't.session_id',
         'student_id'  => 't.student_id',

@@ -27,6 +27,11 @@ class ProgramHeadRole extends FacultyRole
             'meeting_slots.manage',
             'attendance.view_any',
             'audit.view',
+            // Scheduling engine (BE-2)
+            'reservations.approve',   // approve special class / defense / org bookings
+            'reports.view',           // dashboards: who is teaching, loads, room usage
+            'petitions.manage',       // open petition classes, confirm claims
+            'announcements.manage',
         ]);
     }
 

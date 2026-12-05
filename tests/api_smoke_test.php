@@ -218,7 +218,7 @@ expect('adviser reinstates (PUT status ACTIVE) -> 200', $adviser->call('PUT', "/
 
 // ------------------------------------------------------------------
 echo "\n[Attendance]\n";
-$sess = expect('faculty1 opens session for IT 101 -> 201', $f1->call('POST', '/api/v1/attendance-sessions', ['offering_id' => 1, 'meeting_slot_id' => 1, 'session_date' => '2026-12-07', 'start_time' => '08:00', 'topic' => 'Intro']), 201);
+$sess = expect('faculty1 opens session for IT 101 -> 201', $f1->call('POST', '/api/v1/attendance-sessions', ['offering_id' => 1, 'meeting_slot_id' => 1, 'session_date' => '2026-12-07', 'start_time' => '08:00', 'room_id' => 1, 'topic' => 'Intro']), 201);
 check('records pre-filled for the 2 enrolled students', (int) $sess['present_count'] === 2, (string) $sess['present_count']);
 expect('faculty2 cannot take this attendance -> 403', $f2->call('POST', "/api/v1/attendance-sessions/{$sess['id']}/records", ['records' => [['student_id' => 7, 'status' => 'ABSENT']]]), 403);
 expect('mayor cannot take attendance -> 403', $mayor->call('POST', '/api/v1/attendance-sessions', ['offering_id' => 1, 'session_date' => '2026-12-08', 'start_time' => '08:00']), 403);
@@ -245,7 +245,7 @@ if (preg_match_all('/^(DB_\w+)=(.*)$/m', (string) file_get_contents($envFile), $
     $env = array_combine($mm[1], array_map(static fn ($v) => trim(preg_replace('/\s+#.*$/', '', $v), "\"' "), $mm[2]));
     $pdo = new PDO("mysql:host={$env['DB_HOST']};port={$env['DB_PORT']};dbname={$env['DB_DATABASE']}", $env['DB_USERNAME'], $env['DB_PASSWORD']);
     $pdo->exec("INSERT INTO slot_releases (meeting_slot_id, release_date, reason, released_by) VALUES (1, '2026-12-07', 'Faculty meeting', 4)");
-    $pdo->exec("INSERT INTO overwrites (meeting_slot_id, overwrite_date, new_room_id, new_start_time, new_end_time, reason) VALUES (4, '2026-12-10', 1, '13:00', '15:00', 'Room under repair')");
+    $pdo->exec("INSERT INTO slot_changes (meeting_slot_id, change_date, change_type, new_room_id, new_start_time, new_end_time, reason) VALUES (4, '2026-12-10', 'MOVED', 1, '13:00', '15:00', 'Room under repair')");
 }
 $wk = expect('week view (any date in the week)', $s1->call('GET', '/api/v1/me/schedule?week_of=2026-12-09'), 200);
 check('week normalized to Monday 2026-12-07', ($wk['week']['start'] ?? '') === '2026-12-07');

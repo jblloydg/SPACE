@@ -17,8 +17,8 @@ final class MeetingSlotController extends Controller
     private const RULES = [
         'offering_id' => 'required|int|exists:offerings,id',
         'day_of_week' => 'required|int|between:1,7',
-        'start_time'  => 'required|time',
-        'end_time'    => 'required|time',
+        'start_time'  => 'required|time|grid', // 15-minute grid, 7:00–22:00 by default
+        'end_time'    => 'required|time|grid',
         'room_id'     => 'nullable|int|exists:rooms,id',
         'slot_type'   => 'nullable|in:LEC,LAB',
     ];
@@ -38,7 +38,7 @@ final class MeetingSlotController extends Controller
 
     public function store(): void
     {
-        $user = $this->authorize('meeting_slots.manage');
+        $user = $this->user();
         $data = $this->validate(self::RULES);
         $offering = Offering::findOrFail($data['offering_id'], 'Offering');
         $this->assertManage($user, $offering);
@@ -49,7 +49,7 @@ final class MeetingSlotController extends Controller
 
     public function update(string $id): void
     {
-        $user = $this->authorize('meeting_slots.manage');
+        $user = $this->user();
         $slot = MeetingSlot::findOrFail((int) $id, 'Meeting slot');
         $this->assertManage($user, $slot);
         $data = $this->validate(self::RULES);
@@ -61,17 +61,23 @@ final class MeetingSlotController extends Controller
 
     public function destroy(string $id): void
     {
-        $user = $this->authorize('meeting_slots.manage');
+        $user = $this->user();
         $slot = MeetingSlot::findOrFail((int) $id, 'Meeting slot');
         $this->assertManage($user, $slot);
         MeetingSlot::delete((int) $id);
         $this->noContent();
     }
 
+    /**
+     * Who may edit a class's weekly room/day/time (leader's decision, Dec 5):
+     * the claiming teacher, plus the section's batch adviser, the Program Head and admin.
+     */
     private function assertManage($user, array $offeringOrSlot): void
     {
-        if (!Scope::canManageSection($user, ['adviser_id' => $offeringOrSlot['adviser_id']])) {
-            throw HttpException::forbidden('Only the batch adviser of this section can edit its meeting slots.');
+        $adviserOk = $user->can('meeting_slots.manage') && Scope::canManageSection($user, ['adviser_id' => $offeringOrSlot['adviser_id']]);
+        $teacherOk = $user->can('slots.manage_own') && Scope::isTeacherOf($user, ['teacher_id' => $offeringOrSlot['teacher_id']]);
+        if (!$adviserOk && !$teacherOk) {
+            throw HttpException::forbidden('Only the claiming teacher or the batch adviser of this section can edit its meeting slots.');
         }
     }
 

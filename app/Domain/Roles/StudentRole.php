@@ -24,6 +24,8 @@ class StudentRole extends Role
             'schedule.view_own',
             'attendance.view_own',
             'profile.edit_own',
+            'rooms.view',          // vacant room finder, room schedules (BE-2)
+            'petitions.sign',      // sign petitions with availability (BE-2)
         ];
     }
 

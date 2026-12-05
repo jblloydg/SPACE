@@ -36,6 +36,23 @@ final class AuditLogger
     public const DELETE            = 'delete';
     public const LOGIN             = 'auth.login';
     public const SETTING_CHANGE    = 'setting.update';
+    // Scheduling engine (BE-2)
+    public const SLOT_RELEASE_UNDO = 'slot.release_undo';
+    public const SLOT_CHANGE       = 'slot.change';       // moved / online
+    public const SLOT_CHANGE_UNDO  = 'slot.change_undo';
+    public const OVERWRITE_UNDO    = 'slot.overwrite_undo';
+    public const RESERVATION       = 'reservation.create';
+    public const RESERVATION_STATE = 'reservation.status';
+    public const QUEUE_JOIN        = 'queue.join';
+    public const QUEUE_PROMOTE     = 'queue.promote';
+    public const QUEUE_CANCEL      = 'queue.cancel';
+    public const BLOCKED_DATE      = 'blocked_date';
+    public const ATTENDANCE_ROOM   = 'attendance.room_used';
+    public const ATTENDANCE_SCAN   = 'attendance.qr_scan';
+    public const QR_RESET          = 'user.qr_reset';
+    public const API_KEY_CREATE    = 'api_key.create';
+    public const API_KEY_REVOKE    = 'api_key.revoke';
+    public const PETITION          = 'petition';
 
     public static function log(string $action, string $entityType, ?int $entityId = null, array $details = [], ?int $actorId = null): void
     {

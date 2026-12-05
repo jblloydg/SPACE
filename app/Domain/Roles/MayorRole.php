@@ -21,7 +21,9 @@ class MayorRole extends StudentRole
     {
         // Inherit every student permission, then add one.
         // Note: NO "enrollments.remove" — mayors may confirm but not remove.
-        return array_merge(parent::permissions(), ['joins.confirm']);
+        // Also: book rooms for review sessions / org activities (always pending),
+        // and scan QR attendance when the teacher opens QR mode for mayors.
+        return array_merge(parent::permissions(), ['joins.confirm', 'reservations.create', 'attendance.scan']);
     }
 
     public function dashboard(): string

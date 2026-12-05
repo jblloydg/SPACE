@@ -27,8 +27,14 @@ use LogicException;
  *       ->withEnrollments()
  *       ->withMeetingSlots()
  *       ->applyReleases()          // needs forWeekOf()
- *       ->applyOverwrites()        // needs forWeekOf()
+ *       ->applySlotChanges()       // moved / online that day
+ *       ->applyOverwrites()        // room taken by someone else that day
+ *       ->applyBlockedDates()      // holidays, class suspensions
+ *       ->applyTimeStatus()        // DONE (gray) / ONGOING / NEXT / UPCOMING
  *       ->build();
+ *
+ * A teacher's timetable uses the same builder:
+ *   ->forTeacher(4)->forTerm(null)->forWeekOf(...)->withTeachingOfferings()->withMeetingSlots()...
  *
  * ScheduleDirector holds the two common "recipes" so controllers don't
  * repeat the step order.
@@ -36,7 +42,8 @@ use LogicException;
 final class ScheduleBuilder
 {
     private Database $db;
-    private ?array $student = null;
+    private ?array $student = null;   // the person: a student, or a teacher (see $kind)
+    private string $kind = 'student'; // 'student' | 'faculty'
     private ?array $term = null;
     private ?DateTimeImmutable $weekStart = null;
     private ?array $enrollments = null;
@@ -58,6 +65,17 @@ final class ScheduleBuilder
               WHERE u.id = ?',
             [$studentId]
         ) ?? throw HttpException::notFound('Student');
+        return $this;
+    }
+
+    /** A teacher's timetable: their claimed offerings instead of enrollments. */
+    public function forTeacher(int $teacherId): self
+    {
+        $this->student = $this->db->fetch(
+            'SELECT id, email, last_name, first_name, middle_name, suffix FROM users WHERE id = ?',
+            [$teacherId]
+        ) ?? throw HttpException::notFound('Faculty member');
+        $this->kind = 'faculty';
         return $this;
     }
 
@@ -98,6 +116,27 @@ final class ScheduleBuilder
                LEFT JOIN users t ON t.id = o.teacher_id
               WHERE e.student_id = ? AND e.status = 'ACTIVE' AND s.term_id = ?
               ORDER BY sub.code",
+            [$this->student['id'], $this->term['id']]
+        );
+        return $this;
+    }
+
+    /** Step 1 (teacher version): the offerings this teacher claimed this term, with student counts. */
+    public function withTeachingOfferings(): self
+    {
+        $this->requireStudentAndTerm();
+        $this->enrollments = $this->db->fetchAll(
+            "SELECT NULL AS enrollment_id, o.id AS offering_id, s.code AS section_code,
+                    sub.code AS subject_code, sub.title AS subject_title, sub.units,
+                    t.last_name AS teacher_last, t.first_name AS teacher_first,
+                    t.middle_name AS teacher_middle, t.suffix AS teacher_suffix,
+                    (SELECT COUNT(*) FROM enrollments e WHERE e.offering_id = o.id AND e.status = 'ACTIVE') AS enrolled_count
+               FROM offerings o
+               JOIN sections s ON s.id = o.section_id
+               JOIN subjects sub ON sub.id = o.subject_id
+               JOIN users t ON t.id = o.teacher_id
+              WHERE o.teacher_id = ? AND s.term_id = ?
+              ORDER BY sub.code, s.code",
             [$this->student['id'], $this->term['id']]
         );
         return $this;
@@ -146,6 +185,10 @@ final class ScheduleBuilder
                 'room'            => $slot['room_id'] === null ? null : ['id' => (int) $slot['room_id'], 'code' => $slot['room_code'], 'name' => $slot['room_name']],
                 'status'          => 'SCHEDULED',
                 'note'            => null,
+                'meet_link'       => null,
+                'original'        => null,
+                'overwrite'       => null,
+                'time_status'     => null,
             ];
         }
         $this->slotsLoaded = true;
@@ -159,38 +202,138 @@ final class ScheduleBuilder
             $entry = &$this->entries[(int) $r['meeting_slot_id']];
             if ($entry['date'] === $r['release_date']) {
                 $entry['status'] = 'RELEASED';
-                $entry['note'] = $r['reason'] ?? 'Class released';
+                // Never the teacher's reason: release is anonymous to students (CLAUDE.md §4.7).
+                $entry['note'] = "There's no class in this hour.";
             }
             unset($entry);
         }
         return $this;
     }
 
-    /** Step 4 (week view only): occurrences moved to another room and/or time. */
-    public function applyOverwrites(): self
+    /**
+     * Step 4 (week view only): one-date changes made by the teacher (slot_changes):
+     *   MOVED  -> another room and/or time that day ("Room changed from X to Y")
+     *   ONLINE -> online class with a Google Meet link; no room
+     */
+    public function applySlotChanges(): self
     {
         $rooms = [];
-        foreach ($this->weekRows('overwrites', 'overwrite_date') as $o) {
-            $entry = &$this->entries[(int) $o['meeting_slot_id']];
-            if ($entry['date'] !== $o['overwrite_date'] || $entry['status'] === 'RELEASED') {
+        foreach ($this->weekRows('slot_changes', 'change_date') as $c) {
+            $entry = &$this->entries[(int) $c['meeting_slot_id']];
+            if ($entry['date'] !== $c['change_date'] || $entry['status'] === 'RELEASED') {
                 unset($entry);
                 continue;
             }
             $entry['original'] = ['room' => $entry['room'], 'start_time' => $entry['start_time'], 'end_time' => $entry['end_time']];
-            if ($o['new_room_id'] !== null) {
-                $roomId = (int) $o['new_room_id'];
+            if ($c['change_type'] === 'ONLINE') {
+                $entry['status'] = 'ONLINE';
+                $entry['room'] = null;
+                $entry['meet_link'] = $c['meet_link'];
+                $entry['note'] = 'Online class';
+                unset($entry);
+                continue;
+            }
+            if ($c['new_room_id'] !== null) {
+                $roomId = (int) $c['new_room_id'];
                 $rooms[$roomId] ??= $this->db->fetch('SELECT id, code, name FROM rooms WHERE id = ?', [$roomId]);
                 $entry['room'] = $rooms[$roomId] ? ['id' => $roomId, 'code' => $rooms[$roomId]['code'], 'name' => $rooms[$roomId]['name']] : null;
             }
-            if ($o['new_start_time'] !== null) {
-                $entry['start_time'] = substr($o['new_start_time'], 0, 5);
+            if ($c['new_start_time'] !== null) {
+                $entry['start_time'] = substr($c['new_start_time'], 0, 5);
             }
-            if ($o['new_end_time'] !== null) {
-                $entry['end_time'] = substr($o['new_end_time'], 0, 5);
+            if ($c['new_end_time'] !== null) {
+                $entry['end_time'] = substr($c['new_end_time'], 0, 5);
             }
             $entry['status'] = 'MOVED';
-            $entry['note'] = $o['reason'];
+            $entry['note'] = $c['reason'];
             unset($entry);
+        }
+        return $this;
+    }
+
+    /**
+     * Step 5 (week view only): someone OVERWROTE the class's room that date
+     * (CLAUDE.md §4.9). Shows "Overwritten · Scheduled · (name)"; the class's
+     * teacher stays visible as Reserved.
+     */
+    public function applyOverwrites(): self
+    {
+        if ($this->weekStart === null) {
+            throw new LogicException('applyOverwrites() needs forWeekOf() first.');
+        }
+        $byDate = [];
+        foreach ($this->entries as $id => $entry) {
+            $byDate[$entry['date']][] = $id;
+        }
+        foreach ($byDate as $date => $ids) {
+            foreach (OccupancyService::classOverwritesOn($date, $ids) as $slotId => $o) {
+                $entry = &$this->entries[$slotId];
+                if (in_array($entry['status'], OccupancyService::USES_ROOM, true)) {
+                    $entry['status'] = 'OVERWRITTEN';
+                    $entry['overwrite'] = $o;
+                    $entry['note'] = 'Overwritten · Scheduled · ' . $o['scheduled']['name'];
+                }
+                unset($entry);
+            }
+        }
+        return $this;
+    }
+
+    /** Step 6 (week view only): holidays and class suspensions (blocked_dates). */
+    public function applyBlockedDates(): self
+    {
+        if ($this->weekStart === null) {
+            throw new LogicException('applyBlockedDates() needs forWeekOf() first.');
+        }
+        $cache = [];
+        foreach ($this->entries as &$entry) {
+            $cache[$entry['date']] ??= OccupancyService::blocksOn($entry['date']);
+            $block = OccupancyService::blockFor($cache[$entry['date']], $entry['room']['id'] ?? null, $entry['end_time']);
+            if ($block !== null) {
+                $entry['status'] = $block['type'] === 'SUSPENSION' ? 'SUSPENDED' : 'HOLIDAY';
+                $entry['note'] = $block['name'];
+                $entry['meet_link'] = null;
+            }
+        }
+        unset($entry);
+        return $this;
+    }
+
+    /**
+     * Step 7 (week view only): where each class stands compared with NOW
+     * (instructor's request, Dec 2026): DONE (shown gray) / ONGOING / NEXT (the
+     * next class today that is not gray) / UPCOMING. Classes not held
+     * (released, holiday...) are still marked by time so the page can gray them.
+     */
+    public function applyTimeStatus(?DateTimeImmutable $now = null): self
+    {
+        if ($this->weekStart === null) {
+            throw new LogicException('applyTimeStatus() needs forWeekOf() first.');
+        }
+        $now ??= new DateTimeImmutable('now');
+        $today = $now->format('Y-m-d');
+        $nowTime = $now->format('H:i');
+        $nextId = null;
+        $nextStart = null;
+
+        foreach ($this->entries as $id => &$entry) {
+            if ($entry['date'] < $today || ($entry['date'] === $today && $entry['end_time'] <= $nowTime)) {
+                $entry['time_status'] = 'DONE';
+            } elseif ($entry['date'] === $today && $entry['start_time'] <= $nowTime) {
+                $entry['time_status'] = 'ONGOING';
+            } else {
+                $entry['time_status'] = 'UPCOMING';
+                $held = in_array($entry['status'], OccupancyService::IS_HELD, true) || $entry['status'] === 'OVERWRITTEN';
+                $key = $entry['date'] . ' ' . $entry['start_time'];
+                if ($held && ($nextStart === null || $key < $nextStart)) {
+                    $nextStart = $key;
+                    $nextId = $id;
+                }
+            }
+        }
+        unset($entry);
+        if ($nextId !== null) {
+            $this->entries[$nextId]['time_status'] = 'NEXT';
         }
         return $this;
     }
@@ -213,6 +356,7 @@ final class ScheduleBuilder
         }
 
         return new Schedule(
+            kind: $this->kind,
             student: $this->student,
             term: $this->term,
             week: $week,
@@ -227,7 +371,7 @@ final class ScheduleBuilder
     private function requireStudentAndTerm(): void
     {
         if ($this->student === null || $this->term === null) {
-            throw new LogicException('Call forStudent() and forTerm() first.');
+            throw new LogicException('Call forStudent() or forTeacher(), and forTerm() first.');
         }
     }
 
@@ -235,7 +379,7 @@ final class ScheduleBuilder
     private function weekRows(string $table, string $dateColumn): array
     {
         if ($this->weekStart === null) {
-            throw new LogicException('applyReleases()/applyOverwrites() need forWeekOf() first.');
+            throw new LogicException('applyReleases()/applySlotChanges() need forWeekOf() first.');
         }
         if ($this->entries === []) {
             return [];
@@ -243,6 +387,7 @@ final class ScheduleBuilder
         $ids = array_keys($this->entries);
         $in = implode(',', array_fill(0, count($ids), '?'));
         // $table and $dateColumn are fixed strings from this class, never user input.
+        // Only slot_releases and slot_changes are read here.
         return $this->db->fetchAll(
             "SELECT * FROM `$table` WHERE meeting_slot_id IN ($in) AND `$dateColumn` BETWEEN ? AND ?",
             [...$ids, $this->weekStart->format('Y-m-d'), $this->weekStart->modify('+6 days')->format('Y-m-d')]

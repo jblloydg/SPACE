@@ -41,10 +41,11 @@ ALTER TABLE attendance_records
 
 -- ---------------------------------------------------------------------
 -- users: one account-level QR token per person (CLAUDE.md §4.11, now in
--- v1.0.0). Only the SHA-256 hash is stored; the QR shows the random token
--- (never the user id or student number — §12). Resetting = new token.
+-- v1.0.0). The QR shows this random token — never the user id or student
+-- number (§12). It is stored as-is so the student can show the same QR any
+-- time; it only works for attendance scanning, and "reset" makes a new one.
 -- ---------------------------------------------------------------------
 ALTER TABLE users
-    ADD COLUMN qr_token_hash       CHAR(64) NULL COMMENT 'SHA-256 of the account QR token',
+    ADD COLUMN qr_token            VARCHAR(64) NULL COMMENT 'Random account QR token (attendance only)',
     ADD COLUMN qr_token_rotated_at DATETIME NULL,
-    ADD UNIQUE KEY uq_users_qr_token (qr_token_hash);
+    ADD UNIQUE KEY uq_users_qr_token (qr_token);

@@ -102,6 +102,10 @@ final class Validator
                 return self::isDate((string) $value) ? null : 'Must be a date in YYYY-MM-DD format.';
             case 'time':
                 return self::isTime((string) $value) ? null : 'Must be a time in HH:MM format (24-hour).';
+            case 'grid': // 15-minute scheduling grid (App\Services\TimeGrid)
+                return \App\Services\TimeGrid::isOnGrid((string) $value) ? null : \App\Services\TimeGrid::message();
+            case 'url':
+                return (filter_var($value, FILTER_VALIDATE_URL) && preg_match('#^https://#i', (string) $value)) ? null : 'Must be a full https:// link.';
             case 'in':
                 return in_array((string) $value, explode(',', (string) $arg), true) ? null : 'Must be one of: ' . str_replace(',', ', ', (string) $arg) . '.';
             case 'min':

@@ -19,4 +19,6 @@ return static function (Router $r): void {
     $r->put('/me/preferences', [MeController::class, 'setPreferences']);
     $r->post('/me/recent-rooms', [MeController::class, 'pushRecentRoom']);
     $r->get('/me/schedule', [StudentScheduleController::class, 'mine']);
+    $r->get('/me/qr', [MeController::class, 'qr']);
+    $r->post('/me/qr/reset', [MeController::class, 'resetQr']);
 };

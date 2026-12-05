@@ -31,7 +31,38 @@ final class ScheduleDirector
             ->withEnrollments()
             ->withMeetingSlots()
             ->applyReleases()
+            ->applySlotChanges()
             ->applyOverwrites()
+            ->applyBlockedDates()
+            ->applyTimeStatus()
+            ->build();
+    }
+
+    /** A teacher's weekly pattern (their claimed offerings). */
+    public static function teacherTermSchedule(int $teacherId, ?int $termId = null): Schedule
+    {
+        return (new ScheduleBuilder())
+            ->forTeacher($teacherId)
+            ->forTerm($termId)
+            ->withTeachingOfferings()
+            ->withMeetingSlots()
+            ->build();
+    }
+
+    /** A teacher's concrete week, with every one-date change applied. */
+    public static function teacherWeekSchedule(int $teacherId, string $weekOf, ?int $termId = null): Schedule
+    {
+        return (new ScheduleBuilder())
+            ->forTeacher($teacherId)
+            ->forTerm($termId)
+            ->forWeekOf($weekOf)
+            ->withTeachingOfferings()
+            ->withMeetingSlots()
+            ->applyReleases()
+            ->applySlotChanges()
+            ->applyOverwrites()
+            ->applyBlockedDates()
+            ->applyTimeStatus()
             ->build();
     }
 }
