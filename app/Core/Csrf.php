@@ -56,7 +56,7 @@ final class Csrf
         // hash_equals compares in constant time, so response timing
         // reveals nothing about how many characters were right.
         if (!is_string($sent) || !is_string($expected) || !hash_equals($expected, $sent)) {
-            throw new HttpException(403, 'Invalid or missing CSRF token. Refresh the page and try again.');
+            throw new HttpException(403, 'Invalid or missing CSRF token. Refresh the page and try again.', [], 'CSRF_INVALID');
         }
     }
 }

@@ -17,9 +17,16 @@ class HttpException extends RuntimeException
     public function __construct(
         private int $status,
         string $message,
-        private array $details = []
+        private array $details = [],
+        private ?string $errorCode = null
     ) {
         parent::__construct($message, $status);
+    }
+
+    /** Machine-readable code for the JSON envelope (null = derived from the status). */
+    public function errorCode(): ?string
+    {
+        return $this->errorCode;
     }
 
     public function status(): int
@@ -42,8 +49,14 @@ class HttpException extends RuntimeException
         return new self(403, $message);
     }
 
-    public static function conflict(string $message): self
+    public static function conflict(string $message, string $code = 'CONFLICT', array $details = []): self
     {
-        return new self(409, $message);
+        return new self(409, $message, $details, $code);
+    }
+
+    /** 423: someone else holds the slot lock right now (CLAUDE.md §4.10). */
+    public static function locked(string $message, array $details = []): self
+    {
+        return new self(423, $message, $details, 'LOCKED');
     }
 }

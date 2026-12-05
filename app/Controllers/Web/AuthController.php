@@ -61,8 +61,8 @@ final class AuthController extends Controller
      */
     public function devLogin(): void
     {
-        if (!self::devLoginEnabled()) {
-            throw HttpException::notFound();
+        if (!self::devLoginEnabled() || !self::isLocalRequest()) {
+            throw HttpException::notFound(); // look like it doesn't exist
         }
         $email = strtolower((string) $this->request->query('email', ''));
         $user = (new LoginService())->loginWithIdentity([
@@ -98,8 +98,20 @@ final class AuthController extends Controller
         Response::redirect($user->isProfileComplete() ? '/demo/state' : '/profile');
     }
 
+    /**
+     * Dev-only login (CLAUDE.md §20-C) is on only when BOTH are true:
+     * APP_ENV=local and AUTH_DRIVER=dev. config/routes.php does not even
+     * register /dev/login otherwise, and bootstrap.php refuses to start in
+     * production with AUTH_DRIVER=dev.
+     */
     public static function devLoginEnabled(): bool
     {
-        return Env::isLocal() && Env::bool('DEV_LOGIN');
+        return Env::isLocal() && Env::get('AUTH_DRIVER', 'google') === 'dev';
+    }
+
+    /** True only for requests made from this computer (127.0.0.1 or ::1). */
+    public static function isLocalRequest(): bool
+    {
+        return in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
     }
 }

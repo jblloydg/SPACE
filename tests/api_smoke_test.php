@@ -9,7 +9,7 @@ declare(strict_types=1);
  *   2. php -S localhost:8000 -t public public/index.php      (other terminal)
  *   3. php tests/api_smoke_test.php http://localhost:8000
  *
- * Needs APP_ENV=local and DEV_LOGIN=true (uses /dev/login instead of Google).
+ * Needs APP_ENV=local and AUTH_DRIVER=dev (uses /dev/login instead of Google).
  * Each seeded user gets their own cookie jar, like separate browsers.
  */
 
@@ -136,7 +136,7 @@ $sec = expect('adviser creates 3rd-year MGD section -> 201', $adviser->call('POS
 check('code auto-generated ITMGD3B', ($sec['code'] ?? '') === 'ITMGD3B', $sec['code'] ?? '');
 check('adviser set to creator', (int) ($sec['adviser_id'] ?? 0) === 3);
 expect('1st year with pre-elective -> 422', $adviser->call('POST', '/api/v1/sections', ['term_id' => 1, 'year_level' => 1, 'pre_elective_id' => 1, 'letter' => 'C']), 422);
-expect('duplicate code in term -> 422', $adviser->call('POST', '/api/v1/sections', ['term_id' => 1, 'year_level' => 1, 'letter' => 'A']), 422);
+expect('duplicate code in term -> 422', $adviser->call('POST', '/api/v1/sections', ['term_id' => 1, 'year_level' => 1, 'letter' => 'X']), 422);
 $edited = expect('edit code manually', $adviser->call('PUT', "/api/v1/sections/{$sec['id']}", ['code' => 'itmgd3b-x']), 200);
 check('custom code kept (uppercased)', ($edited['code'] ?? '') === 'ITMGD3B-X');
 $prev = expect('preview code', $s1->call('GET', '/api/v1/sections/preview-code?year_level=4&pre_elective_id=3&letter=a'), 200);
@@ -145,7 +145,7 @@ expect('faculty cannot create section -> 403', $f1->call('POST', '/api/v1/sectio
 
 // ------------------------------------------------------------------
 echo "\n[Offerings and claims]\n";
-$off = expect('adviser assigns IT 102 to IT1B -> 201', $adviser->call('POST', '/api/v1/offerings', ['section_id' => 2, 'subject_id' => 2]), 201);
+$off = expect('adviser assigns IT 102 to IT1Y -> 201', $adviser->call('POST', '/api/v1/offerings', ['section_id' => 2, 'subject_id' => 2]), 201);
 expect('same subject twice -> 409', $adviser->call('POST', '/api/v1/offerings', ['section_id' => 2, 'subject_id' => 2]), 409);
 expect('student cannot claim -> 403', $s1->call('POST', "/api/v1/offerings/{$off['id']}/claim"), 403);
 
@@ -183,22 +183,22 @@ expect('valid slot -> 201', $adviser->call('POST', '/api/v1/meeting-slots', ['of
 
 // ------------------------------------------------------------------
 echo "\n[Join requests]\n";
-$jr = expect('student3 REGULAR request for IT1B -> 201', $s3->call('POST', '/api/v1/join-requests', ['request_type' => 'REGULAR', 'section_id' => 2]), 201);
+$jr = expect('student3 REGULAR request for IT1Y -> 201', $s3->call('POST', '/api/v1/join-requests', ['request_type' => 'REGULAR', 'section_id' => 2]), 201);
 expect('second regular request same term -> 409', $s3->call('POST', '/api/v1/join-requests', ['request_type' => 'REGULAR', 'section_id' => 1]), 409);
 expect('missing section_id -> 422', $s3->call('POST', '/api/v1/join-requests', ['request_type' => 'REGULAR']), 422);
 expect('mayor of another section cannot confirm -> 403', $mayor->call('POST', "/api/v1/join-requests/{$jr['id']}/confirm"), 403);
-expect('faculty2 (teaches in IT1B now) confirms regular -> 200', $f2->call('POST', "/api/v1/join-requests/{$jr['id']}/confirm", ['note' => 'welcome']), 200);
+expect('faculty2 (teaches in IT1Y now) confirms regular -> 200', $f2->call('POST', "/api/v1/join-requests/{$jr['id']}/confirm", ['note' => 'welcome']), 200);
 $enr = expect('student3 enrollments', $s3->call('GET', '/api/v1/enrollments?status=ACTIVE'), 200);
-check('regular confirm enrolled in every IT1B offering (2)', count($enr) === 2, (string) count($enr));
+check('regular confirm enrolled in every IT1Y offering (2)', count($enr) === 2, (string) count($enr));
 expect('confirm twice -> 409', $adviser->call('POST', "/api/v1/join-requests/{$jr['id']}/confirm"), 409);
 
-$jr2 = expect('student3 IRREGULAR request for IT1A IT 103 -> 201', $s3->call('POST', '/api/v1/join-requests', ['request_type' => 'IRREGULAR', 'offering_id' => 3, 'message' => 'back subject']), 201);
+$jr2 = expect('student3 IRREGULAR request for IT1X IT 103 -> 201', $s3->call('POST', '/api/v1/join-requests', ['request_type' => 'IRREGULAR', 'offering_id' => 3, 'message' => 'back subject']), 201);
 $vis = expect('mayor sees requests of own section', $mayor->call('GET', '/api/v1/join-requests?status=PENDING'), 200);
 check('mayor list has can_decide=true for it', (bool) array_filter($vis, static fn ($r) => (int) $r['id'] === (int) $jr2['id'] && $r['can_decide']));
 expect('mayor confirms in own section -> 200', $mayor->call('POST', "/api/v1/join-requests/{$jr2['id']}/confirm"), 200);
 expect('irregular for already-enrolled offering -> 409', $s3->call('POST', '/api/v1/join-requests', ['request_type' => 'IRREGULAR', 'offering_id' => 3]), 409);
 
-$own = expect('mayor requests IT1B offering', $mayor->call('POST', '/api/v1/join-requests', ['request_type' => 'IRREGULAR', 'offering_id' => 4]), 201);
+$own = expect('mayor requests IT1Y offering', $mayor->call('POST', '/api/v1/join-requests', ['request_type' => 'IRREGULAR', 'offering_id' => 4]), 201);
 expect('nobody decides their own request -> 403', $mayor->call('POST', "/api/v1/join-requests/{$own['id']}/confirm"), 403);
 expect('adviser rejects -> 200', $adviser->call('POST', "/api/v1/join-requests/{$own['id']}/reject", ['note' => 'test']), 200);
 $pend = expect('student2 sees own pending request', $s2->call('GET', '/api/v1/join-requests'), 200);
@@ -208,7 +208,7 @@ expect('student2 cancels own pending -> 200', $s2->call('DELETE', '/api/v1/join-
 
 // ------------------------------------------------------------------
 echo "\n[Enrollments: removal rules]\n";
-$enr1 = expect('faculty1 lists IT 101 (IT1A) class', $f1->call('GET', '/api/v1/enrollments?offering_id=1&status=ACTIVE'), 200);
+$enr1 = expect('faculty1 lists IT 101 (IT1X) class', $f1->call('GET', '/api/v1/enrollments?offering_id=1&status=ACTIVE'), 200);
 $s1row = array_values(array_filter($enr1, static fn ($e) => (int) $e['student_id'] === 7))[0] ?? null;
 check('student1 is in the class list', $s1row !== null);
 expect('mayor CANNOT remove -> 403', $mayor->call('DELETE', "/api/v1/enrollments/{$s1row['id']}"), 403);
@@ -243,7 +243,7 @@ check('Monday has IT 101 08:00', ($sch['days']['Monday'][0]['start_time'] ?? '')
 $pdo = null;
 if (preg_match_all('/^(DB_\w+)=(.*)$/m', (string) file_get_contents($envFile), $mm)) {
     $env = array_combine($mm[1], array_map(static fn ($v) => trim(preg_replace('/\s+#.*$/', '', $v), "\"' "), $mm[2]));
-    $pdo = new PDO("mysql:host={$env['DB_HOST']};port={$env['DB_PORT']};dbname={$env['DB_NAME']}", $env['DB_USER'], $env['DB_PASS']);
+    $pdo = new PDO("mysql:host={$env['DB_HOST']};port={$env['DB_PORT']};dbname={$env['DB_DATABASE']}", $env['DB_USERNAME'], $env['DB_PASSWORD']);
     $pdo->exec("INSERT INTO slot_releases (meeting_slot_id, release_date, reason, released_by) VALUES (1, '2026-12-07', 'Faculty meeting', 4)");
     $pdo->exec("INSERT INTO overwrites (meeting_slot_id, overwrite_date, new_room_id, new_start_time, new_end_time, reason) VALUES (4, '2026-12-10', 1, '13:00', '15:00', 'Room under repair')");
 }

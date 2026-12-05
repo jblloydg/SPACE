@@ -15,7 +15,7 @@ use App\Services\SectionCodeGenerator;
 
 /**
  * /api/v1/sections
- * The code is generated (IT1A / ITBAN3A) unless the adviser types one.
+ * The code is generated (IT1X / ITBAN3X) unless the adviser types one.
  */
 final class SectionController extends Controller
 {

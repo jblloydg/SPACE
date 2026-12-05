@@ -10,7 +10,7 @@ use App\Core\Database;
 /**
  * Writes an append-only history of important actions to audit_logs.
  *
- *   AuditLogger::log(AuditLogger::JOIN_CONFIRM, 'join_request', $id, ['section' => 'IT1A']);
+ *   AuditLogger::log(AuditLogger::JOIN_CONFIRM, 'join_request', $id, ['section' => 'IT1X']);
  *
  * Called INSIDE the same database transaction as the change itself, so a
  * log entry exists if and only if the change really happened.

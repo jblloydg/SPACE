@@ -28,11 +28,13 @@ try {
     (require __DIR__ . '/../config/routes.php')($router);
     $router->dispatch($request);
 } catch (HttpException $e) {
-    respondError($request, $e->getMessage(), $e->status(), $e->details());
+    respondError($request, $e->getMessage(), $e->status(), $e->details(), $e->errorCode());
 } catch (PDOException $e) {
     // Turn common MySQL constraint errors into friendly HTTP answers.
     [$status, $message] = match ((int) ($e->errorInfo[1] ?? 0)) {
         1062    => [409, 'That record already exists (duplicate value).'],
+        1205,
+        1213    => [409, 'Someone else changed this at the same moment. Please try again.'],
         1451    => [409, 'This record is still used by other records, so it cannot be deleted.'],
         1452    => [422, 'A referenced record does not exist.'],
         3819    => [422, 'The data breaks a database rule (check constraint).'],
@@ -45,10 +47,10 @@ try {
     respondError($request, 'Something went wrong on the server.', 500, Env::isLocal() ? ['exception' => $e->getMessage(), 'at' => basename($e->getFile()) . ':' . $e->getLine()] : []);
 }
 
-function respondError(?Request $request, string $message, int $status, array $details = []): void
+function respondError(?Request $request, string $message, int $status, array $details = [], ?string $code = null): void
 {
     if ($request === null || $request->isApi() || str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
-        Response::error($message, $status, $details);
+        Response::error($message, $status, $details, $code);
         return;
     }
     http_response_code($status);

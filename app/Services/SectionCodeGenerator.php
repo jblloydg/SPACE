@@ -9,8 +9,8 @@ use App\Core\ValidationException;
 
 /**
  * Section code rules:
- *   1st / 2nd year : "IT" + year + letter                -> IT1A, IT2C
- *   3rd / 4th year : "IT" + pre-elective + year + letter -> ITBAN3A, ITMMD4B
+ *   1st / 2nd year : "IT" + year + letter                -> IT1X, IT2Z
+ *   3rd / 4th year : "IT" + pre-elective + year + letter -> ITBAN3X, ITMMD4Y
  * The generated code is only a suggestion — advisers may edit it,
  * as long as it stays unique within the term.
  */

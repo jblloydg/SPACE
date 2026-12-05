@@ -24,7 +24,7 @@ A subject that meets Mon and Wed = two rows. Copy exactly what the posted schedu
 |---|---|---|
 | school_year | 2026-2027 | term must already exist |
 | semester | FIRST / SECOND / SUMMER | |
-| section_code | IT1A / ITBAN3A | |
+| section_code | IT1X / ITBAN3X | |
 | year_level | 1–4 | |
 | pre_elective | BAN | blank for 1st/2nd year |
 | letter | A | |

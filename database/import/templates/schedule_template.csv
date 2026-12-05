@@ -1,4 +1,4 @@
 school_year,semester,section_code,year_level,pre_elective,letter,subject_code,subject_title,units,day,start_time,end_time,room_code,slot_type,teacher_email
-2026-2027,FIRST,IT1A,1,,A,IT 101,Introduction to Computing,3,Mon,08:00,10:00,RM-101,LEC,
-2026-2027,FIRST,IT1A,1,,A,IT 101,Introduction to Computing,3,Wed,08:00,09:00,RM-101,LEC,
-2026-2027,FIRST,ITBAN3A,3,BAN,A,IT 301,Sample Track Subject (BAN),3,Fri,13:00,16:00,LAB-202,LAB,
+2026-2027,FIRST,IT1X,1,,X,IT 101,Introduction to Computing,3,Mon,08:00,10:00,RM-101,LEC,
+2026-2027,FIRST,IT1X,1,,X,IT 101,Introduction to Computing,3,Wed,08:00,09:00,RM-101,LEC,
+2026-2027,FIRST,ITBAN3X,3,BAN,X,IT 301,Sample Track Subject (BAN),3,Fri,13:00,16:00,LAB-202,LAB,

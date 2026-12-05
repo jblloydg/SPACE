@@ -31,7 +31,7 @@ Base URL: `/api/v1` · JSON in, JSON out · every endpoint needs a logged-in ses
 | /offerings `?term_id&section_id&teacher_id&unclaimed=1&mine=1` | everyone | Adviser of the section, Program Head, Admin |
 | /meeting-slots `?offering_id&room_id&day_of_week&section_id` | everyone | Adviser of the section, Program Head, Admin (room clash → 409) |
 
-Section code: left empty → generated (`IT1A`, `ITBAN3A`); typed → kept (uppercased). Unique per term.
+Section code: left empty → generated (`IT1X`, `ITBAN3X`); typed → kept (uppercased). Unique per term.
 
 ### Claims
 | POST | Who | Effect |

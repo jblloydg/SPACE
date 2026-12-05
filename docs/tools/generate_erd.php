@@ -22,7 +22,7 @@ use App\Core\Env;
 
 Env::load(__DIR__ . '/../../.env');
 $db = Database::getInstance();
-$schema = Env::get('DB_NAME', 'space_db');
+$schema = Env::get('DB_DATABASE', 'space');
 $outDir = __DIR__ . '/../erd';
 @mkdir($outDir, 0777, true);
 

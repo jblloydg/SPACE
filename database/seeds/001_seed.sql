@@ -75,9 +75,9 @@ INSERT INTO subjects (id, code, title, units, lecture_hours, lab_hours, year_lev
 
 -- Sections ------------------------------------------------------------
 INSERT INTO sections (id, term_id, year_level, pre_elective_id, letter, code, adviser_id, mayor_id) VALUES
- (1, 1, 1, NULL, 'A', 'IT1A',    3, 6),
- (2, 1, 1, NULL, 'B', 'IT1B',    3, NULL),
- (3, 1, 3, 1,    'A', 'ITBAN3A', 3, NULL);
+ (1, 1, 1, NULL, 'X', 'IT1X',    3, 6),
+ (2, 1, 1, NULL, 'Y', 'IT1Y',    3, NULL),
+ (3, 1, 3, 1,    'X', 'ITBAN3X', 3, NULL);
 
 -- Offerings (section x subject). NULL teacher = not yet claimed. ---------
 INSERT INTO offerings (id, section_id, subject_id, teacher_id, claimed_at, assigned_by) VALUES

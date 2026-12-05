@@ -28,17 +28,17 @@ Env::load(__DIR__ . '/../.env');
 $args   = array_slice($argv, 1);
 $fresh  = in_array('--fresh', $args, true);
 $seed   = in_array('--seed', $args, true);
-$dbName = Env::get('DB_NAME', 'space_db');
+$dbName = Env::get('DB_DATABASE', 'space');
 
 if (!preg_match('/^[A-Za-z0-9_]+$/', $dbName)) {
-    exit("Invalid DB_NAME.\n");
+    exit("Invalid DB_DATABASE.\n");
 }
 
 // Connect WITHOUT a database first so we can create/drop it.
 $pdo = new PDO(
     sprintf('mysql:host=%s;port=%s;charset=utf8mb4', Env::get('DB_HOST', '127.0.0.1'), Env::get('DB_PORT', '3306')),
-    Env::get('DB_USER', 'root'),
-    Env::get('DB_PASS', ''),
+    Env::get('DB_USERNAME', 'root'),
+    Env::get('DB_PASSWORD', ''),
     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
 );
 
