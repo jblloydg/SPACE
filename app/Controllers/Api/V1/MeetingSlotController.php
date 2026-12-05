@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Controllers\Api\V1;
 
 use App\Core\Controller;
+use App\Core\Database;
 use App\Core\HttpException;
 use App\Core\ValidationException;
 use App\Models\MeetingSlot;
 use App\Models\Offering;
+use App\Services\MeetingSlotService;
 use App\Services\Scope;
 
 /** /api/v1/meeting-slots — weekly day/time/room pattern of an offering. */
@@ -44,7 +46,12 @@ final class MeetingSlotController extends Controller
         $this->assertManage($user, $offering);
         $data['slot_type'] ??= 'LEC';
         $this->checkTimesAndRoom($data, (int) $offering['term_id'], null);
-        $this->created(MeetingSlot::find(MeetingSlot::create($data)));
+        $out = Database::getInstance()->transaction(function () use ($user, $data) {
+            $id = MeetingSlot::create($data);
+            $effects = MeetingSlotService::afterSave($user, null, $id);
+            return MeetingSlot::find($id) + ['effects' => $effects];
+        });
+        $this->created($out);
     }
 
     public function update(string $id): void
@@ -55,8 +62,13 @@ final class MeetingSlotController extends Controller
         $data = $this->validate(self::RULES);
         unset($data['offering_id']); // a slot cannot move to another offering
         $this->checkTimesAndRoom(array_merge($slot, $data), (int) $slot['term_id'], (int) $id);
-        MeetingSlot::update((int) $id, $data);
-        $this->json(MeetingSlot::find((int) $id));
+        $out = Database::getInstance()->transaction(function () use ($user, $id, $data) {
+            $before = MeetingSlotService::load((int) $id);
+            MeetingSlot::update((int) $id, $data);
+            $effects = MeetingSlotService::afterSave($user, $before, (int) $id);
+            return MeetingSlot::find((int) $id) + ['effects' => $effects];
+        });
+        $this->json($out);
     }
 
     public function destroy(string $id): void
@@ -64,7 +76,11 @@ final class MeetingSlotController extends Controller
         $user = $this->user();
         $slot = MeetingSlot::findOrFail((int) $id, 'Meeting slot');
         $this->assertManage($user, $slot);
-        MeetingSlot::delete((int) $id);
+        Database::getInstance()->transaction(function () use ($id) {
+            $before = MeetingSlotService::load((int) $id);
+            MeetingSlot::delete((int) $id);
+            MeetingSlotService::afterDelete($before);
+        });
         $this->noContent();
     }
 
@@ -81,7 +97,7 @@ final class MeetingSlotController extends Controller
         }
     }
 
-    /** End after start; the room must not already be used at that time (same term). */
+    /** End after start; the room, the teacher and the section must be free every week at that time (same term). */
     private function checkTimesAndRoom(array $d, int $termId, ?int $slotId): void
     {
         $start = substr((string) $d['start_time'], 0, 8);
@@ -91,14 +107,6 @@ final class MeetingSlotController extends Controller
         if ($end <= $start) {
             throw new ValidationException(['end_time' => ['End time must be after the start time.']]);
         }
-        if (!empty($d['room_id'])) {
-            $clash = MeetingSlot::findRoomClash((int) $d['room_id'], (int) $d['day_of_week'], $start, $end, $termId, $slotId);
-            if ($clash !== null) {
-                throw HttpException::conflict(sprintf(
-                    'Room is already used by %s %s from %s to %s.',
-                    $clash['section_code'], $clash['subject_code'], substr($clash['start_time'], 0, 5), substr($clash['end_time'], 0, 5)
-                ));
-            }
-        }
+        MeetingSlotService::assertWeeklyFree($d, $termId, $slotId);
     }
 }

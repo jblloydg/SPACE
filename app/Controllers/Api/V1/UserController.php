@@ -128,6 +128,10 @@ final class UserController extends Controller
             throw HttpException::conflict('You cannot remove your own Admin role.');
         }
         UserModel::syncRoles((int) $id, $roles, $admin->id);
+        if (!in_array('MAYOR', $roles, true)) {
+            // No longer a mayor: their sections have no mayor until a new one is set.
+            \App\Core\Database::getInstance()->execute('UPDATE sections SET mayor_id = NULL WHERE mayor_id = ?', [(int) $id]);
+        }
         AuditLogger::log(AuditLogger::ROLE_CHANGE, 'user', (int) $id, [
             'from' => $target['roles'] ? explode(',', $target['roles']) : [],
             'to'   => $roles,

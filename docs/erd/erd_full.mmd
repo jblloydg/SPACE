@@ -28,6 +28,7 @@ erDiagram
     users ||--o{ enrollments : "student_id"
     users ||--o{ slot_changes : "created_by"
     rooms ||--o{ slot_changes : "new_room_id"
+    attendance_sessions ||--o{ slot_changes : "attendance_session_id"
     meeting_slots ||--o{ slot_changes : "meeting_slot_id"
     users ||--o{ settings : "updated_by"
     users ||--o{ notifications : "user_id"
@@ -61,6 +62,7 @@ erDiagram
     terms ||--o{ sections : "term_id"
     rooms ||--o{ blocked_dates : "room_id"
     users ||--o{ blocked_dates : "created_by"
+    meeting_slots ||--o{ reservation_queue : "meeting_slot_id"
     offerings ||--o{ reservation_queue : "offering_id"
     reservations ||--o{ reservation_queue : "scheduled_reservation_id"
     rooms ||--o{ reservation_queue : "room_id"
@@ -321,6 +323,7 @@ erDiagram
         varchar purpose
         int offering_id
         int section_id
+        int meeting_slot_id
         enum status
         int scheduled_reservation_id
         datetime created_at
@@ -380,10 +383,12 @@ erDiagram
         date change_date
         enum change_type
         int new_room_id
+        varchar new_room_other
         time new_start_time
         time new_end_time
         varchar meet_link
         varchar reason
+        int attendance_session_id
         int created_by
         datetime created_at
         datetime updated_at

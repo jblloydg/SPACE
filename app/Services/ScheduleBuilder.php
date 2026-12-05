@@ -189,6 +189,8 @@ final class ScheduleBuilder
                 'original'        => null,
                 'overwrite'       => null,
                 'time_status'     => null,
+                'room_other'      => null,   // MOVED to a place outside the room list ("Others…")
+                'from_attendance' => false,  // MOVED because attendance was taken in another room
             ];
         }
         $this->slotsLoaded = true;
@@ -204,6 +206,14 @@ final class ScheduleBuilder
                 $entry['status'] = 'RELEASED';
                 // Never the teacher's reason: release is anonymous to students (CLAUDE.md §4.7).
                 $entry['note'] = "There's no class in this hour.";
+                // Turned back on while the room was held: the class waits in the queue.
+                if ($this->db->fetchValue(
+                    "SELECT 1 FROM reservation_queue WHERE meeting_slot_id = ? AND queue_date = ? AND status = 'WAITING'",
+                    [$r['meeting_slot_id'], $r['release_date']]
+                )) {
+                    $entry['status'] = 'WAITING_ROOM';
+                    $entry['note'] = 'Waiting for the room (in the queue). It shows here as soon as the room frees up.';
+                }
             }
             unset($entry);
         }
@@ -237,7 +247,11 @@ final class ScheduleBuilder
                 $roomId = (int) $c['new_room_id'];
                 $rooms[$roomId] ??= $this->db->fetch('SELECT id, code, name FROM rooms WHERE id = ?', [$roomId]);
                 $entry['room'] = $rooms[$roomId] ? ['id' => $roomId, 'code' => $rooms[$roomId]['code'], 'name' => $rooms[$roomId]['name']] : null;
+            } elseif ($c['new_room_other'] !== null) {
+                $entry['room'] = null;
+                $entry['room_other'] = $c['new_room_other'];
             }
+            $entry['from_attendance'] = $c['attendance_session_id'] !== null;
             if ($c['new_start_time'] !== null) {
                 $entry['start_time'] = substr($c['new_start_time'], 0, 5);
             }
@@ -268,7 +282,8 @@ final class ScheduleBuilder
         foreach ($byDate as $date => $ids) {
             foreach (OccupancyService::classOverwritesOn($date, $ids) as $slotId => $o) {
                 $entry = &$this->entries[$slotId];
-                if (in_array($entry['status'], OccupancyService::USES_ROOM, true)) {
+                // Only while the class is still in the room that was overwritten.
+                if (in_array($entry['status'], OccupancyService::USES_ROOM, true) && $o['room_id'] === ($entry['room']['id'] ?? null)) {
                     $entry['status'] = 'OVERWRITTEN';
                     $entry['overwrite'] = $o;
                     $entry['note'] = 'Overwritten · Scheduled · ' . $o['scheduled']['name'];

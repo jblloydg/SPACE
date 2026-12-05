@@ -58,7 +58,8 @@ final class BlockedDateController extends Controller
     public function update(string $id): void
     {
         $this->authorize('blocked_dates.manage');
-        $data = $this->validate(['name' => 'nullable|string|max:150', 'note' => 'nullable|string|max:255']);
+        // name may be left out, but if it is sent it cannot be empty (the column is NOT NULL).
+        $data = $this->validate(['name' => 'required|string|max:150', 'note' => 'nullable|string|max:255']);
         $db = Database::getInstance();
         $db->fetch('SELECT id FROM blocked_dates WHERE id = ?', [(int) $id]) ?? throw HttpException::notFound('Blocked date');
         foreach ($data as $col => $value) {

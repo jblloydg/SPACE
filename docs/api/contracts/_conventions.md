@@ -40,6 +40,9 @@ Specific 409 codes the front end can branch on:
 |---|---|
 | `BOOKING_CONFLICT` | room / teacher / section not free or date blocked; `fields.conflicts`, `fields.suggestions`, `fields.can_queue`, `fields.can_overwrite` |
 | `ROOM_TAKEN` / `ROOM_FREE` | overwrite or queue target is already free / still taken |
+| `TOO_LATE` | the slot already started (approve / accept / request) or ended (overwrite) |
+| `WEEKLY_CONFLICT` | weekly class edit: room, teacher or section already has a class then (`fields.check` = ROOM / TEACHER / SECTION) |
+| `OVERWRITE_OF_OVERWRITE` | that slot is held through an overwrite; make a new request (`fields.on_overwrite_id`) |
 | `OWN_SLOT` | you cannot queue for or overwrite your own booking |
 | `CHAIN_NOT_LAST` | an overwrite cannot be overwritten directly; request on the latest one |
 | `USE_UNDO` / `ALREADY_UNDONE` | use the undo action / it was already undone |
@@ -51,6 +54,7 @@ Specific 409 codes the front end can branch on:
 | `ALREADY_SIGNED` / `CLOSED_FOR_SIGNING` / `PETITION_EXISTS` | petition rules |
 | `DUPLICATE_REQUEST` | the same join request is already pending |
 | `QR_MODE_OFF` | the teacher has not opened QR scanning |
+| `QR_UNKNOWN` (404) / `NOT_ENROLLED` (422) | scanned QR matches no account / the student is not in this class |
 | `NO_ROOM` / `NO_SECTION_CODE` | missing room for attendance / section code could not be built |
 
 Database deadlocks / lock wait timeouts (MySQL 1205/1213) are returned as `409 CONFLICT` "try again".
@@ -68,6 +72,17 @@ All times are `HH:MM`, 24-hour, on the **15-minute grid** between settings `sche
 - `"Reserved · <name>"` — the original holder of a class or reservation.
 - `"Scheduled · <name>"` — whoever got the slot through the queue or an overwrite.
 - Released class: the public sees the room as free, with **no teacher name**; the section sees "There's no class in this hour."
+- `WAITING_ROOM`: the teacher turned the class back on, but someone holds the room; the class waits in the queue
+  (`"Queue · <name> (schedule owner)"`) and comes back by itself when the room frees up.
+
+## Class statuses on a date
+`SCHEDULED`, `MOVED` (other room/time; `room_other` when held outside the room list; `from_attendance` when it came from
+the attendance "room used"), `ONLINE` (+ `meet_link`), `RELEASED`, `WAITING_ROOM`, `OVERWRITTEN`, `HOLIDAY`, `SUSPENDED`.
+Conflict items have `kind` CLASS, RESERVATION or ATTENDANCE (an extra meeting with no class slot) and `overwritable`.
+
+## Housekeeping
+Every API request passes `HousekeepingMiddleware`, which at most once a minute completes past bookings, expires old
+queue entries, deletes expired slot locks / rate-limit counters / remember-me tokens. No cron job needed.
 
 ## Real error examples
 **401 not logged in** (HTTP 401)

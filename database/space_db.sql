@@ -54,7 +54,7 @@ CREATE TABLE `announcements` (
 LOCK TABLES `announcements` WRITE;
 /*!40000 ALTER TABLE `announcements` DISABLE KEYS */;
 INSERT INTO `announcements` VALUES
-(1,'Welcome to SPACE','Schedules, rooms and attendance for the IT Program are now in one place.','ALL',1,'2026-12-05 17:45:48',NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,'Welcome to SPACE','Schedules, rooms and attendance for the IT Program are now in one place.','ALL',1,'2026-12-05 20:08:54',NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `announcements` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -198,7 +198,7 @@ CREATE TABLE `audit_logs` (
   KEY `idx_audit_action` (`action`),
   KEY `idx_audit_created` (`created_at`),
   CONSTRAINT `fk_audit_actor` FOREIGN KEY (`actor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -207,6 +207,13 @@ CREATE TABLE `audit_logs` (
 
 LOCK TABLES `audit_logs` WRITE;
 /*!40000 ALTER TABLE `audit_logs` DISABLE KEYS */;
+INSERT INTO `audit_logs` VALUES
+(1,1,'auth.login','user',1,'{\"remember\":false}','127.0.0.1','Python-urllib/3.13','2026-12-05 20:08:54'),
+(2,2,'auth.login','user',2,'{\"remember\":false}','127.0.0.1','Python-urllib/3.13','2026-12-05 20:08:54'),
+(3,4,'auth.login','user',4,'{\"remember\":false}','127.0.0.1','Python-urllib/3.13','2026-12-05 20:08:54'),
+(4,7,'auth.login','user',7,'{\"remember\":false}','127.0.0.1','Python-urllib/3.13','2026-12-05 20:08:54'),
+(5,6,'auth.login','user',6,'{\"remember\":false}','127.0.0.1','Python-urllib/3.13','2026-12-05 20:08:54'),
+(6,7,'user.qr_reset','user',7,NULL,'127.0.0.1','Python-urllib/3.13','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `audit_logs` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -246,11 +253,11 @@ CREATE TABLE `blocked_dates` (
 LOCK TABLES `blocked_dates` WRITE;
 /*!40000 ALTER TABLE `blocked_dates` DISABLE KEYS */;
 INSERT INTO `blocked_dates` VALUES
-(1,'2026-12-08','HOLIDAY','NAGER','Feast of the Immaculate Conception',NULL,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48'),
-(2,'2026-12-24','HOLIDAY','NAGER','Christmas Eve',NULL,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48'),
-(3,'2026-12-25','HOLIDAY','NAGER','Christmas Day',NULL,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48'),
-(4,'2026-12-30','HOLIDAY','NAGER','Rizal Day',NULL,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48'),
-(5,'2026-12-31','HOLIDAY','NAGER','Last Day of the Year',NULL,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48');
+(1,'2026-12-08','HOLIDAY','NAGER','Feast of the Immaculate Conception',NULL,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54'),
+(2,'2026-12-24','HOLIDAY','NAGER','Christmas Eve',NULL,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54'),
+(3,'2026-12-25','HOLIDAY','NAGER','Christmas Day',NULL,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54'),
+(4,'2026-12-30','HOLIDAY','NAGER','Rizal Day',NULL,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54'),
+(5,'2026-12-31','HOLIDAY','NAGER','Last Day of the Year',NULL,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `blocked_dates` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -293,12 +300,12 @@ CREATE TABLE `enrollments` (
 LOCK TABLES `enrollments` WRITE;
 /*!40000 ALTER TABLE `enrollments` DISABLE KEYS */;
 INSERT INTO `enrollments` VALUES
-(1,6,1,1,'ACTIVE',3,'2026-12-05 17:45:48',NULL,NULL,NULL),
-(2,6,2,1,'ACTIVE',3,'2026-12-05 17:45:48',NULL,NULL,NULL),
-(3,6,3,1,'ACTIVE',3,'2026-12-05 17:45:48',NULL,NULL,NULL),
-(4,7,1,2,'ACTIVE',6,'2026-12-05 17:45:48',NULL,NULL,NULL),
-(5,7,2,2,'ACTIVE',6,'2026-12-05 17:45:48',NULL,NULL,NULL),
-(6,7,3,2,'ACTIVE',6,'2026-12-05 17:45:48',NULL,NULL,NULL);
+(1,6,1,1,'ACTIVE',3,'2026-12-05 20:08:54',NULL,NULL,NULL),
+(2,6,2,1,'ACTIVE',3,'2026-12-05 20:08:54',NULL,NULL,NULL),
+(3,6,3,1,'ACTIVE',3,'2026-12-05 20:08:54',NULL,NULL,NULL),
+(4,7,1,2,'ACTIVE',6,'2026-12-05 20:08:54',NULL,NULL,NULL),
+(5,7,2,2,'ACTIVE',6,'2026-12-05 20:08:54',NULL,NULL,NULL),
+(6,7,3,2,'ACTIVE',6,'2026-12-05 20:08:54',NULL,NULL,NULL);
 /*!40000 ALTER TABLE `enrollments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -342,9 +349,9 @@ CREATE TABLE `join_requests` (
 LOCK TABLES `join_requests` WRITE;
 /*!40000 ALTER TABLE `join_requests` DISABLE KEYS */;
 INSERT INTO `join_requests` VALUES
-(1,6,'REGULAR',1,NULL,'CONFIRMED',NULL,3,'2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(2,7,'REGULAR',1,NULL,'CONFIRMED',NULL,6,'2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(3,8,'IRREGULAR',NULL,4,'PENDING',NULL,NULL,NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,6,'REGULAR',1,NULL,'CONFIRMED',NULL,3,'2026-12-05 20:08:54',NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(2,7,'REGULAR',1,NULL,'CONFIRMED',NULL,6,'2026-12-05 20:08:54',NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(3,8,'IRREGULAR',NULL,4,'PENDING',NULL,NULL,NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `join_requests` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -382,12 +389,12 @@ CREATE TABLE `meeting_slots` (
 LOCK TABLES `meeting_slots` WRITE;
 /*!40000 ALTER TABLE `meeting_slots` DISABLE KEYS */;
 INSERT INTO `meeting_slots` VALUES
-(1,1,1,'08:00:00','10:00:00',1,'LEC','2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(2,1,3,'08:00:00','09:00:00',1,'LEC','2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(3,2,2,'13:00:00','16:00:00',3,'LAB','2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(4,3,4,'10:00:00','12:00:00',2,'LEC','2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(5,4,1,'10:00:00','12:00:00',1,'LEC','2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(6,5,5,'13:00:00','16:00:00',4,'LAB','2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,1,1,'08:00:00','10:00:00',1,'LEC','2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(2,1,3,'08:00:00','09:00:00',1,'LEC','2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(3,2,2,'13:00:00','16:00:00',3,'LAB','2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(4,3,4,'10:00:00','12:00:00',2,'LEC','2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(5,4,1,'10:00:00','12:00:00',1,'LEC','2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(6,5,5,'13:00:00','16:00:00',4,'LAB','2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `meeting_slots` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -412,12 +419,13 @@ CREATE TABLE `migrations` (
 LOCK TABLES `migrations` WRITE;
 /*!40000 ALTER TABLE `migrations` DISABLE KEYS */;
 INSERT INTO `migrations` VALUES
-('001_identity.sql','2026-12-05 17:45:48'),
-('002_rooms.sql','2026-12-05 17:45:48'),
-('003_academic.sql','2026-12-05 17:45:48'),
-('004_attendance_audit.sql','2026-12-05 17:45:48'),
-('005_scheduling.sql','2026-12-05 17:45:48'),
-('006_subjects_attendance_qr.sql','2026-12-05 17:45:48');
+('001_identity.sql','2026-12-05 20:08:54'),
+('002_rooms.sql','2026-12-05 20:08:54'),
+('003_academic.sql','2026-12-05 20:08:54'),
+('004_attendance_audit.sql','2026-12-05 20:08:54'),
+('005_scheduling.sql','2026-12-05 20:08:54'),
+('006_subjects_attendance_qr.sql','2026-12-05 20:08:54'),
+('007_toggle_queue_room_used.sql','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -488,11 +496,11 @@ CREATE TABLE `offerings` (
 LOCK TABLES `offerings` WRITE;
 /*!40000 ALTER TABLE `offerings` DISABLE KEYS */;
 INSERT INTO `offerings` VALUES
-(1,1,1,4,'2026-12-05 17:45:48',3,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(2,1,2,NULL,NULL,3,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(3,1,3,5,'2026-12-05 17:45:48',3,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(4,2,1,4,'2026-12-05 17:45:48',3,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(5,3,4,NULL,NULL,3,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,1,1,4,'2026-12-05 20:08:54',3,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(2,1,2,NULL,NULL,3,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(3,1,3,5,'2026-12-05 20:08:54',3,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(4,2,1,4,'2026-12-05 20:08:54',3,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(5,3,4,NULL,NULL,3,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `offerings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -619,8 +627,8 @@ CREATE TABLE `petition_signatures` (
 LOCK TABLES `petition_signatures` WRITE;
 /*!40000 ALTER TABLE `petition_signatures` DISABLE KEYS */;
 INSERT INTO `petition_signatures` VALUES
-(1,1,7,'Failed last term','2026-12-05 17:45:48'),
-(2,1,8,NULL,'2026-12-05 17:45:48');
+(1,1,7,'Failed last term','2026-12-05 20:08:54'),
+(2,1,8,NULL,'2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `petition_signatures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -668,7 +676,7 @@ CREATE TABLE `petitions` (
 LOCK TABLES `petitions` WRITE;
 /*!40000 ALTER TABLE `petitions` DISABLE KEYS */;
 INSERT INTO `petitions` VALUES
-(1,2,3,'REGULAR','OPEN',3,7,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,2,3,'REGULAR','OPEN',3,7,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `petitions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -699,9 +707,9 @@ CREATE TABLE `pre_electives` (
 LOCK TABLES `pre_electives` WRITE;
 /*!40000 ALTER TABLE `pre_electives` DISABLE KEYS */;
 INSERT INTO `pre_electives` VALUES
-(1,'BAN','BAN Track','Placeholder description — replace with the official track name',1,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(2,'MGD','MGD Track','Placeholder description — replace with the official track name',1,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(3,'MMD','MMD Track','Placeholder description — replace with the official track name',1,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,'BAN','BAN Track','Placeholder description — replace with the official track name',1,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(2,'MGD','MGD Track','Placeholder description — replace with the official track name',1,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(3,'MMD','MMD Track','Placeholder description — replace with the official track name',1,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `pre_electives` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -726,6 +734,11 @@ CREATE TABLE `rate_limits` (
 
 LOCK TABLES `rate_limits` WRITE;
 /*!40000 ALTER TABLE `rate_limits` DISABLE KEYS */;
+INSERT INTO `rate_limits` VALUES
+('user:1','2026-12-05 20:08:54',5),
+('user:2','2026-12-05 20:08:55',4),
+('user:4','2026-12-05 20:08:54',3),
+('user:7','2026-12-05 20:08:54',12);
 /*!40000 ALTER TABLE `rate_limits` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -777,10 +790,11 @@ CREATE TABLE `reservation_queue` (
   `start_time` time NOT NULL,
   `end_time` time NOT NULL,
   `user_id` int(10) unsigned NOT NULL,
-  `type` enum('MAKEUP','SPECIAL','DEFENSE','REVIEW','ORG') NOT NULL,
+  `type` enum('MAKEUP','SPECIAL','DEFENSE','REVIEW','ORG','CLASS') NOT NULL COMMENT 'CLASS = a class owner waiting to turn their class back on',
   `purpose` varchar(255) NOT NULL,
   `offering_id` int(10) unsigned DEFAULT NULL,
   `section_id` int(10) unsigned DEFAULT NULL,
+  `meeting_slot_id` int(10) unsigned DEFAULT NULL,
   `status` enum('WAITING','SCHEDULED','CANCELLED','EXPIRED') NOT NULL DEFAULT 'WAITING',
   `scheduled_reservation_id` int(10) unsigned DEFAULT NULL COMMENT 'The booking made when promoted',
   `created_at` datetime(3) NOT NULL DEFAULT current_timestamp(3) COMMENT 'Queue order (ms precision)',
@@ -791,6 +805,8 @@ CREATE TABLE `reservation_queue` (
   KEY `fk_queue_offering` (`offering_id`),
   KEY `fk_queue_section` (`section_id`),
   KEY `fk_queue_reservation` (`scheduled_reservation_id`),
+  KEY `idx_queue_meeting_slot` (`meeting_slot_id`,`queue_date`,`status`),
+  CONSTRAINT `fk_queue_meeting_slot` FOREIGN KEY (`meeting_slot_id`) REFERENCES `meeting_slots` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_queue_offering` FOREIGN KEY (`offering_id`) REFERENCES `offerings` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_queue_reservation` FOREIGN KEY (`scheduled_reservation_id`) REFERENCES `reservations` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_queue_room` FOREIGN KEY (`room_id`) REFERENCES `rooms` (`id`),
@@ -865,9 +881,9 @@ CREATE TABLE `reservations` (
 LOCK TABLES `reservations` WRITE;
 /*!40000 ALTER TABLE `reservations` DISABLE KEYS */;
 INSERT INTO `reservations` VALUES
-(1,2,'MAKEUP','2026-12-09','13:00:00','15:00:00',4,'Make-up class for IT 101',1,1,'DIRECT',NULL,'APPROVED',NULL,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48','2|2026-12-09|13:00:00'),
-(2,4,'DEFENSE','2026-12-10','13:00:00','15:00:00',5,'Capstone title defense',NULL,NULL,'DIRECT',NULL,'PENDING',NULL,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL),
-(3,5,'REVIEW','2026-12-11','15:00:00','17:00:00',6,'Midterm review session',NULL,1,'DIRECT',NULL,'PENDING',NULL,NULL,NULL,NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL);
+(1,2,'MAKEUP','2026-12-09','13:00:00','15:00:00',4,'Make-up class for IT 101',1,1,'DIRECT',NULL,'APPROVED',NULL,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54','2|2026-12-09|13:00:00'),
+(2,4,'DEFENSE','2026-12-10','13:00:00','15:00:00',5,'Capstone title defense',NULL,NULL,'DIRECT',NULL,'PENDING',NULL,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54',NULL),
+(3,5,'REVIEW','2026-12-11','15:00:00','17:00:00',6,'Midterm review session',NULL,1,'DIRECT',NULL,'PENDING',NULL,NULL,NULL,NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54',NULL);
 /*!40000 ALTER TABLE `reservations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -967,11 +983,11 @@ CREATE TABLE `rooms` (
 LOCK TABLES `rooms` WRITE;
 /*!40000 ALTER TABLE `rooms` DISABLE KEYS */;
 INSERT INTO `rooms` VALUES
-(1,'RM-0001','RM-101','Room 101','IT Building',1,40,'CLASSROOM',1,'Projector',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(2,'RM-0002','RM-102','Room 102','IT Building',1,40,'CLASSROOM',1,NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(3,'RM-0003','LAB-201','Computer Lab 1','IT Building',2,35,'LABORATORY',1,'PCs not working; used as a plain room',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(4,'RM-0004','LAB-202','Computer Lab 2','IT Building',2,35,'LABORATORY',1,NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(5,'RM-0005','RM-103','Room 103','IT Building',1,30,'CLASSROOM',1,NULL,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,'RM-0001','RM-101','Room 101','IT Building',1,40,'CLASSROOM',1,'Projector',NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(2,'RM-0002','RM-102','Room 102','IT Building',1,40,'CLASSROOM',1,NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(3,'RM-0003','LAB-201','Computer Lab 1','IT Building',2,35,'LABORATORY',1,'PCs not working; used as a plain room',NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(4,'RM-0004','LAB-202','Computer Lab 2','IT Building',2,35,'LABORATORY',1,NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(5,'RM-0005','RM-103','Room 103','IT Building',1,30,'CLASSROOM',1,NULL,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `rooms` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1015,9 +1031,9 @@ CREATE TABLE `sections` (
 LOCK TABLES `sections` WRITE;
 /*!40000 ALTER TABLE `sections` DISABLE KEYS */;
 INSERT INTO `sections` VALUES
-(1,1,1,NULL,'X','IT1X',3,6,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(2,1,1,NULL,'Y','IT1Y',3,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(3,1,3,1,'X','ITBAN3X',3,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,1,1,NULL,'X','IT1X',3,6,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(2,1,1,NULL,'Y','IT1Y',3,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(3,1,3,1,'X','ITBAN3X',3,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `sections` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1047,18 +1063,18 @@ CREATE TABLE `settings` (
 LOCK TABLES `settings` WRITE;
 /*!40000 ALTER TABLE `settings` DISABLE KEYS */;
 INSERT INTO `settings` VALUES
-('api_rate_limit_per_minute','120','Requests per minute per user / API key / IP',NULL,'2026-12-05 17:45:48'),
-('booking_approval_types','SPECIAL,DEFENSE,ORG','Reservation types that wait for the Program Head',NULL,'2026-12-05 17:45:48'),
-('booking_max_minutes','300','Longest single booking, in minutes',NULL,'2026-12-05 17:45:48'),
-('booking_min_lead_minutes','30','A booking must be made at least this many minutes ahead',NULL,'2026-12-05 17:45:48'),
-('default_signup_role','STUDENT','Role given to a brand-new Google login',NULL,'2026-12-05 17:45:48'),
-('petition_min_default','15','Petitioners needed before a petition reaches its threshold',NULL,'2026-12-05 17:45:48'),
-('qr_late_after_minutes','15','QR scans later than this after the start are marked LATE',NULL,'2026-12-05 17:45:48'),
-('schedule_day_end','22:00','Latest time on the 15-minute grid (To)',NULL,'2026-12-05 17:45:48'),
-('schedule_day_start','07:00','Earliest time on the 15-minute grid (From)',NULL,'2026-12-05 17:45:48'),
-('slot_lock_seconds','90','How long \"[Name] is claiming this room…\" holds a slot',NULL,'2026-12-05 17:45:48'),
-('student_id_example','2026-0001','Example shown to students on the profile form',NULL,'2026-12-05 17:45:48'),
-('student_id_pattern','^[0-9]{4}-[0-9]{4}$','Regular expression a Student ID must match (no delimiters)',NULL,'2026-12-05 17:45:48');
+('api_rate_limit_per_minute','120','Requests per minute per user / API key / IP',NULL,'2026-12-05 20:08:54'),
+('booking_approval_types','SPECIAL,DEFENSE,ORG','Reservation types that wait for the Program Head',NULL,'2026-12-05 20:08:54'),
+('booking_max_minutes','300','Longest single booking, in minutes',NULL,'2026-12-05 20:08:54'),
+('booking_min_lead_minutes','30','A booking must be made at least this many minutes ahead',NULL,'2026-12-05 20:08:54'),
+('default_signup_role','STUDENT','Role given to a brand-new Google login',NULL,'2026-12-05 20:08:54'),
+('petition_min_default','15','Petitioners needed before a petition reaches its threshold',NULL,'2026-12-05 20:08:54'),
+('qr_late_after_minutes','15','QR scans later than this after the start are marked LATE',NULL,'2026-12-05 20:08:54'),
+('schedule_day_end','22:00','Latest time on the 15-minute grid (To)',NULL,'2026-12-05 20:08:54'),
+('schedule_day_start','07:00','Earliest time on the 15-minute grid (From)',NULL,'2026-12-05 20:08:54'),
+('slot_lock_seconds','90','How long \"[Name] is claiming this room…\" holds a slot',NULL,'2026-12-05 20:08:54'),
+('student_id_example','2026-0001','Example shown to students on the profile form',NULL,'2026-12-05 20:08:54'),
+('student_id_pattern','^[0-9]{4}-[0-9]{4}$','Regular expression a Student ID must match (no delimiters)',NULL,'2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `settings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1075,10 +1091,12 @@ CREATE TABLE `slot_changes` (
   `change_date` date NOT NULL,
   `change_type` enum('MOVED','ONLINE') NOT NULL,
   `new_room_id` int(10) unsigned DEFAULT NULL COMMENT 'MOVED only',
+  `new_room_other` varchar(100) DEFAULT NULL COMMENT 'MOVED to a place outside the room list ("Others…")',
   `new_start_time` time DEFAULT NULL COMMENT 'MOVED only; NULL = same time',
   `new_end_time` time DEFAULT NULL,
   `meet_link` varchar(255) DEFAULT NULL COMMENT 'ONLINE only, e.g. https://meet.google.com/abc-defg-hij',
   `reason` varchar(255) DEFAULT NULL,
+  `attendance_session_id` int(10) unsigned DEFAULT NULL COMMENT 'Set when the change came from the attendance "room used"',
   `created_by` int(10) unsigned DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
@@ -1086,8 +1104,10 @@ CREATE TABLE `slot_changes` (
   UNIQUE KEY `uq_slot_changes` (`meeting_slot_id`,`change_date`),
   KEY `idx_slot_changes_room_date` (`new_room_id`,`change_date`),
   KEY `fk_slot_changes_creator` (`created_by`),
+  KEY `fk_slot_changes_session` (`attendance_session_id`),
   CONSTRAINT `fk_slot_changes_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_slot_changes_room` FOREIGN KEY (`new_room_id`) REFERENCES `rooms` (`id`),
+  CONSTRAINT `fk_slot_changes_session` FOREIGN KEY (`attendance_session_id`) REFERENCES `attendance_sessions` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_slot_changes_slot` FOREIGN KEY (`meeting_slot_id`) REFERENCES `meeting_slots` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1193,10 +1213,10 @@ CREATE TABLE `student_profiles` (
 LOCK TABLES `student_profiles` WRITE;
 /*!40000 ALTER TABLE `student_profiles` DISABLE KEYS */;
 INSERT INTO `student_profiles` VALUES
-(6,'2026-0001',1,NULL,'REGULAR','2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(7,'2026-0002',1,NULL,'REGULAR','2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(8,'2025-0003',2,NULL,'IRREGULAR','2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(9,'2024-0004',3,1,'REGULAR','2026-12-05 17:45:48','2026-12-05 17:45:48');
+(6,'2026-0001',1,NULL,'REGULAR','2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(7,'2026-0002',1,NULL,'REGULAR','2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(8,'2025-0003',2,NULL,'IRREGULAR','2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(9,'2024-0004',3,1,'REGULAR','2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `student_profiles` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1240,10 +1260,10 @@ CREATE TABLE `subjects` (
 LOCK TABLES `subjects` WRITE;
 /*!40000 ALTER TABLE `subjects` DISABLE KEYS */;
 INSERT INTO `subjects` VALUES
-(1,'SUBJ-0001','IT 101','Introduction to Computing','Placeholder description','LEC_LAB',3.0,2.0,3.0,1,'FIRST',NULL,1,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(2,'SUBJ-0002','IT 102','Computer Programming 1','Placeholder description','LEC_LAB',3.0,2.0,3.0,1,'FIRST',NULL,1,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(3,'SUBJ-0003','IT 103','Discrete Mathematics','Placeholder description','LECTURE',3.0,3.0,0.0,1,'FIRST',NULL,1,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(4,'SUBJ-0004','IT 301','Sample Track Subject (BAN)','Placeholder description','LEC_LAB',3.0,2.0,3.0,3,'FIRST',1,1,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,'SUBJ-0001','IT 101','Introduction to Computing','Placeholder description','LEC_LAB',3.0,2.0,3.0,1,'FIRST',NULL,1,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(2,'SUBJ-0002','IT 102','Computer Programming 1','Placeholder description','LEC_LAB',3.0,2.0,3.0,1,'FIRST',NULL,1,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(3,'SUBJ-0003','IT 103','Discrete Mathematics','Placeholder description','LECTURE',3.0,3.0,0.0,1,'FIRST',NULL,1,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(4,'SUBJ-0004','IT 301','Sample Track Subject (BAN)','Placeholder description','LEC_LAB',3.0,2.0,3.0,3,'FIRST',1,1,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `subjects` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1280,8 +1300,8 @@ CREATE TABLE `terms` (
 LOCK TABLES `terms` WRITE;
 /*!40000 ALTER TABLE `terms` DISABLE KEYS */;
 INSERT INTO `terms` VALUES
-(1,'2026-2027','FIRST','1st Sem 2026-2027','2026-08-10','2026-12-18',1,1,'2026-12-05 17:45:48','2026-12-05 17:45:48'),
-(2,'2026-2027','SECOND','2nd Sem 2026-2027','2027-01-11','2027-05-28',0,NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48');
+(1,'2026-2027','FIRST','1st Sem 2026-2027','2026-08-10','2026-12-18',1,1,'2026-12-05 20:08:54','2026-12-05 20:08:54'),
+(2,'2026-2027','SECOND','2nd Sem 2026-2027','2027-01-11','2027-05-28',0,NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `terms` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1313,18 +1333,18 @@ CREATE TABLE `user_roles` (
 LOCK TABLES `user_roles` WRITE;
 /*!40000 ALTER TABLE `user_roles` DISABLE KEYS */;
 INSERT INTO `user_roles` VALUES
-(1,6,NULL,'2026-12-05 17:45:48'),
-(2,3,1,'2026-12-05 17:45:48'),
-(2,5,1,'2026-12-05 17:45:48'),
-(3,3,1,'2026-12-05 17:45:48'),
-(3,4,1,'2026-12-05 17:45:48'),
-(4,3,1,'2026-12-05 17:45:48'),
-(5,3,1,'2026-12-05 17:45:48'),
-(6,1,1,'2026-12-05 17:45:48'),
-(6,2,1,'2026-12-05 17:45:48'),
-(7,1,1,'2026-12-05 17:45:48'),
-(8,1,1,'2026-12-05 17:45:48'),
-(9,1,1,'2026-12-05 17:45:48');
+(1,6,NULL,'2026-12-05 20:08:54'),
+(2,3,1,'2026-12-05 20:08:54'),
+(2,5,1,'2026-12-05 20:08:54'),
+(3,3,1,'2026-12-05 20:08:54'),
+(3,4,1,'2026-12-05 20:08:54'),
+(4,3,1,'2026-12-05 20:08:54'),
+(5,3,1,'2026-12-05 20:08:54'),
+(6,1,1,'2026-12-05 20:08:54'),
+(6,2,1,'2026-12-05 20:08:54'),
+(7,1,1,'2026-12-05 20:08:54'),
+(8,1,1,'2026-12-05 20:08:54'),
+(9,1,1,'2026-12-05 20:08:54');
 /*!40000 ALTER TABLE `user_roles` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1367,15 +1387,15 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,NULL,'admin@school.edu.ph','Admin','System',NULL,1,NULL,NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL),
-(2,NULL,'programhead@school.edu.ph','Head','Program','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL),
-(3,NULL,'adviser1@school.edu.ph','Adviser','Batch','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL),
-(4,NULL,'faculty1@school.edu.ph','Faculty','One','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL),
-(5,NULL,'faculty2@school.edu.ph','Faculty','Two',NULL,1,'Jr.',NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL),
-(6,NULL,'mayor1@school.edu.ph','Mayor','Class','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL),
-(7,NULL,'student1@school.edu.ph','Student','One','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL),
-(8,NULL,'student2@school.edu.ph','Student','Two',NULL,1,NULL,NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL),
-(9,NULL,'student3@school.edu.ph','Student','Three','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 17:45:48',NULL,'2026-12-05 17:45:48','2026-12-05 17:45:48',NULL,NULL);
+(1,'dev-d823b4c1da45d0188c706a1d5a0f00a050001c8ab17ab022e6a0e3d0c31f341f','admin@school.edu.ph','Admin','System',NULL,1,NULL,NULL,'ACTIVE','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54',NULL,NULL),
+(2,'dev-586c4eaa563221cd34c8100b5961a1719f638c70168dbfd20eeface916209c4b','programhead@school.edu.ph','Head','Program','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54',NULL,NULL),
+(3,NULL,'adviser1@school.edu.ph','Adviser','Batch','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 20:08:54',NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54',NULL,NULL),
+(4,'dev-a4b1fc5af63fccbb07ad57f0c46616b2dc899742cf6728e27d768ea9c7069f2d','faculty1@school.edu.ph','Faculty','One','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54',NULL,NULL),
+(5,NULL,'faculty2@school.edu.ph','Faculty','Two',NULL,1,'Jr.',NULL,'ACTIVE','2026-12-05 20:08:54',NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54',NULL,NULL),
+(6,'dev-ad49299b6b4dae2fb18695239f0e4eff8699da7fe24b145a735708ce8272b3ef','mayor1@school.edu.ph','Mayor','Class','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54',NULL,NULL),
+(7,'dev-a7a2087853a28c031546d39b37a14114614284904f103485aac14b0e8f8c0a1c','student1@school.edu.ph','Student','One','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54','2026-12-05 20:08:54','pYdl85HXRQgNJt5AuqXFY4EYFgLZSO6J','2026-12-05 20:08:54'),
+(8,NULL,'student2@school.edu.ph','Student','Two',NULL,1,NULL,NULL,'ACTIVE','2026-12-05 20:08:54',NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54',NULL,NULL),
+(9,NULL,'student3@school.edu.ph','Student','Three','Sample',0,NULL,NULL,'ACTIVE','2026-12-05 20:08:54',NULL,'2026-12-05 20:08:54','2026-12-05 20:08:54',NULL,NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -75,11 +75,6 @@ final class Session
         return $_SESSION[$key] ?? $default;
     }
 
-    public static function has(string $key): bool
-    {
-        return isset($_SESSION[$key]);
-    }
-
     public static function remove(string $key): void
     {
         unset($_SESSION[$key]);
@@ -108,11 +103,6 @@ final class Session
     public static function userId(): ?int
     {
         return isset($_SESSION[self::USER_ID]) ? (int) $_SESSION[self::USER_ID] : null;
-    }
-
-    public static function isLoggedIn(): bool
-    {
-        return self::userId() !== null;
     }
 
     public static function activeRole(): ?string

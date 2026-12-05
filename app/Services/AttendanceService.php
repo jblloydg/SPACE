@@ -24,6 +24,11 @@ use App\Models\Offering;
  *    "Others" in reports). If that room belonged to someone else at that time,
  *    an automatic overwrite is recorded (OverwriteService::fromAttendance).
  *    Changing the room later undoes and redoes those overwrites.
+ *  - Round 2: when the room used is NOT where the class is scheduled that day,
+ *    the class is recorded as MOVED to the room used for that date
+ *    (slot_changes linked to the session): the old room is freed (queue
+ *    promoted), students see MOVED, and the room used shows the class.
+ *    Changing the room used or deleting the session takes that back.
  *  - QR attendance (account QR): the teacher scans; the section's mayor can
  *    scan only after the teacher turns on QR mode TEACHER_MAYOR, and the mayor
  *    never sees the attendance list (scan() returns only the scanned name).
@@ -60,6 +65,7 @@ final class AttendanceService
                 throw new ValidationException(['meeting_slot_id' => ['That meeting slot is not part of this offering.']]);
             }
         }
+        $data['meeting_slot_id'] ??= self::guessMeetingSlot((int) $offering['id'], $data['session_date'], $data['start_time']);
         $default = $data['default_status'] ?? 'PRESENT';
         [$roomId, $roomOther] = self::resolveRoomUsed($data);
         $end = self::endTimeFor($data);
@@ -88,6 +94,7 @@ final class AttendanceService
                 [$sessionId, $default, $user->id, $offering['id']]
             );
             $session = AttendanceSession::find($sessionId);
+            $session['class_moved'] = self::syncClassRoom($db, $session, $user);
             $session['auto_overwrites'] = $roomId === null ? []
                 : OverwriteService::fromAttendance($session, $user->id, $roomId, $session['start_time'], $end);
             AuditLogger::log(AuditLogger::ATTENDANCE_ROOM, 'attendance_session', $sessionId, [
@@ -126,6 +133,63 @@ final class AttendanceService
             'others_label'    => 'Others…',
             'time_grid'       => ['step_minutes' => TimeGrid::STEP_MINUTES, 'from' => TimeGrid::dayStart(), 'to' => TimeGrid::dayEnd()],
         ];
+    }
+
+    /**
+     * Keep the schedule in line with the room used (decision Dec 5, round 2).
+     * Removes this session's previous automatic MOVED change, then, if the class
+     * that day is somewhere else than the room used, records it as MOVED there.
+     * The freed room goes to the queue. Returns the change made, or null.
+     */
+    private static function syncClassRoom(Database $db, array $session, User $user): ?array
+    {
+        $db->execute('DELETE FROM slot_changes WHERE attendance_session_id = ?', [$session['id']]);
+        if (empty($session['meeting_slot_id'])) {
+            return null; // an extra meeting: no class to move (OccupancyService counts the session itself)
+        }
+        $date = $session['session_date'];
+        $occurrence = null;
+        foreach (OccupancyService::classesOn($date, ['offering_ids' => [(int) $session['offering_id']]]) as $c) {
+            if ($c['meeting_slot_id'] === (int) $session['meeting_slot_id']) {
+                $occurrence = $c;
+            }
+        }
+        if ($occurrence === null || in_array($occurrence['status'], ['RELEASED', 'WAITING_ROOM', 'HOLIDAY', 'SUSPENDED'], true)) {
+            return null;
+        }
+        $usedRoomId = $session['room_id'] === null ? null : (int) $session['room_id'];
+        $sameRoom = $usedRoomId !== null
+            ? (int) ($occurrence['room']['id'] ?? 0) === $usedRoomId
+            : ($occurrence['room'] === null && $occurrence['room_other'] === $session['room_other']);
+        if ($sameRoom && $occurrence['status'] !== 'ONLINE') {
+            return null;
+        }
+        $oldRoomId = $occurrence['room']['id'] ?? ($occurrence['original']['room']['id'] ?? null);
+        $db->execute('DELETE FROM slot_changes WHERE meeting_slot_id = ? AND change_date = ?', [$session['meeting_slot_id'], $date]);
+        $id = $db->insert(
+            "INSERT INTO slot_changes (meeting_slot_id, change_date, change_type, new_room_id, new_room_other, reason, attendance_session_id, created_by)
+             VALUES (?, ?, 'MOVED', ?, ?, 'Room used (attendance)', ?, ?)",
+            [$session['meeting_slot_id'], $date, $usedRoomId, $usedRoomId === null ? $session['room_other'] : null, $session['id'], $user->id]
+        );
+        AuditLogger::log(AuditLogger::SLOT_CHANGE, 'slot_change', $id, ['meeting_slot_id' => (int) $session['meeting_slot_id'], 'date' => $date, 'type' => 'MOVED', 'from_attendance' => true]);
+        if ($oldRoomId !== null && $oldRoomId !== $usedRoomId) {
+            QueueService::promote((int) $oldRoomId, $date);
+        }
+        return $db->fetch('SELECT * FROM slot_changes WHERE id = ?', [$id]);
+    }
+
+    /** The class meeting of this offering on that date that overlaps the start time, if any. */
+    private static function guessMeetingSlot(int $offeringId, string $date, string $start): ?int
+    {
+        foreach (OccupancyService::classesOn($date, ['offering_ids' => [$offeringId]]) as $c) {
+            $from = TimeGrid::toMinutes($c['original']['start_time'] ?? $c['start_time']) - 30;
+            $to = TimeGrid::toMinutes($c['original']['end_time'] ?? $c['end_time']);
+            $at = TimeGrid::toMinutes(substr($start, 0, 5));
+            if ($at >= $from && $at < $to) {
+                return $c['meeting_slot_id'];
+            }
+        }
+        return null;
     }
 
     /** Exactly one of room_id / room_other must be given (the room used is required). */
@@ -179,6 +243,7 @@ final class AttendanceService
             AttendanceSession::update($sessionId, $data);
             $updated = AttendanceSession::find($sessionId);
             if ($roomChanged) {
+                $updated['class_moved'] = self::syncClassRoom(Database::getInstance(), $updated, $user);
                 $updated['auto_overwrites'] = $updated['room_id'] === null ? []
                     : OverwriteService::fromAttendance($updated, $user->id, (int) $updated['room_id'], $updated['start_time'], (string) $updated['end_time']);
                 AuditLogger::log(AuditLogger::ATTENDANCE_ROOM, 'attendance_session', $sessionId, [
@@ -324,7 +389,13 @@ final class AttendanceService
         $session = AttendanceSession::findOrFail($sessionId, 'Attendance session');
         self::assertTeacher($user, $session);
         self::assertOpen($session);
-        AttendanceSession::delete($sessionId); // records go with it (ON DELETE CASCADE)
+        Database::getInstance()->transaction(function () use ($user, $sessionId) {
+            // Give rooms back first: the overwrite rows would otherwise be deleted by
+            // the cascade and leave the original bookings OVERWRITTEN for good.
+            OverwriteService::undoForSession($sessionId, $user);
+            // Records and the automatic MOVED change go with it (ON DELETE CASCADE).
+            AttendanceSession::delete($sessionId);
+        });
     }
 
     private static function assertOpen(array $session): void

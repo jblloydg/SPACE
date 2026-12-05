@@ -266,6 +266,7 @@ digraph ERD {
     <tr><td align="left"> </td><td align="left" port="purpose">purpose</td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
     <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="offering_id">offering_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
     <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="section_id">section_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="meeting_slot_id">meeting_slot_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
     <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="scheduled_reservation_id">scheduled_reservation_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime(3)</font></td></tr>
@@ -331,10 +332,12 @@ digraph ERD {
     <tr><td align="left"> </td><td align="left" port="change_date">change_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="change_type">change_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
     <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="new_room_id">new_room_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="new_room_other">new_room_other<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="new_start_time">new_start_time<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">time</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="new_end_time">new_end_time<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">time</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="meet_link">meet_link<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="reason">reason<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="attendance_session_id">attendance_session_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
     <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="created_by">created_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
@@ -453,6 +456,7 @@ digraph ERD {
   enrollments:student_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
   slot_changes:created_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
   slot_changes:new_room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  slot_changes:attendance_session_id -> attendance_sessions [dir=both, arrowtail=crowodot, arrowhead=teeodot];
   slot_changes:meeting_slot_id -> meeting_slots [dir=both, arrowtail=crowodot, arrowhead=teetee];
   settings:updated_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
   notifications:user_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
@@ -486,6 +490,7 @@ digraph ERD {
   sections:term_id -> terms [dir=both, arrowtail=crowodot, arrowhead=teetee];
   blocked_dates:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teeodot];
   blocked_dates:created_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservation_queue:meeting_slot_id -> meeting_slots [dir=both, arrowtail=crowodot, arrowhead=teeodot];
   reservation_queue:offering_id -> offerings [dir=both, arrowtail=crowodot, arrowhead=teeodot];
   reservation_queue:scheduled_reservation_id -> reservations [dir=both, arrowtail=crowodot, arrowhead=teeodot];
   reservation_queue:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teetee];

@@ -108,7 +108,9 @@ GET /api/v1/me/timetable  same, for the logged-in teacher
           "meet_link": null,
           "original": null,
           "overwrite": null,
-          "time_status": "NEXT"
+          "time_status": "NEXT",
+          "room_other": null,
+          "from_attendance": false
         }
       ],
       "Tuesday": [
@@ -136,7 +138,9 @@ GET /api/v1/me/timetable  same, for the logged-in teacher
           "meet_link": null,
           "original": null,
           "overwrite": null,
-          "time_status": "UPCOMING"
+          "time_status": "UPCOMING",
+          "room_other": null,
+          "from_attendance": false
         }
       ],
       "Wednesday": [
@@ -164,13 +168,7 @@ GET /api/v1/me/timetable  same, for the logged-in teacher
           "meet_link": null,
           "original": null,
           "overwrite": null,
-          "time_status": "UPCOMING"
-        }
-      ],
-      "Thursday": [
-        {
-          "meeting_slot_id": 4,
-          "offering_id": 3,
-          "subject_code": "IT 103",
-          "subject_tit
+          "time_status": "UPCOMING",
+          "room_other": null,
+    
 ```

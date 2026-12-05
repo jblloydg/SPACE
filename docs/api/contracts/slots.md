@@ -1,4 +1,4 @@
-# API contract — Release, moved / online class, overwrite a class date
+# API contract — Class on/off toggle (release), moved / online class, overwrite a class date
 
 Owner: BE-2 · Status: **implemented** (generated from the code on 2026-12-05)
 
@@ -22,8 +22,10 @@ Conventions (envelope, error codes, auth, time grid): see [`_conventions.md`](_c
 
 ```text
 One-date changes to a class, by its teacher.
-  POST   /meeting-slots/{id}/release   {"date","reason"?}  "There's no class in this hour" (anonymous, no notification)
-  DELETE /meeting-slots/{id}/release   ?date=              take it back (if the room is still free)
+  POST   /meeting-slots/{id}/release   {"date","scope"?:"DATE|WEEKLY","reason"?}  class OFF — "There's no class in this hour"
+                                       (anonymous, no notification). WEEKLY = that date and every later one this term.
+  DELETE /meeting-slots/{id}/release   ?date=&scope=DATE|WEEKLY   class back ON; if the room was booked meanwhile,
+                                       the teacher joins the queue (status QUEUED) and the class returns when it frees up
   POST   /meeting-slots/{id}/changes   {"date","change_type":"MOVED","room_id"?,"start_time"?,"end_time"?,"reason"?}
                                        {"date","change_type":"ONLINE","meet_link"?:"https://meet.google.com/…","reason"?}
   GET    /slot-changes                 ?meeting_slot_id&date&change_type&mine=1

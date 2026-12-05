@@ -12,7 +12,6 @@ namespace App\Core;
 final class Request
 {
     private array $body;
-    private array $routeParams = [];
 
     public function __construct()
     {
@@ -92,16 +91,6 @@ final class Request
     {
         $key = 'HTTP_' . strtoupper(str_replace('-', '_', $name));
         return $_SERVER[$key] ?? null;
-    }
-
-    public function setRouteParams(array $params): void
-    {
-        $this->routeParams = $params;
-    }
-
-    public function param(string $name): ?string
-    {
-        return $this->routeParams[$name] ?? null;
     }
 
     public function ip(): string

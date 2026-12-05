@@ -37,7 +37,7 @@ Postman: [`docs/api/SPACE.postman_collection.json`](api/SPACE.postman_collection
 | /sections `?term_id&year_level&pre_elective_id&adviser_id` | everyone | Batch Adviser (own sections), Program Head, Admin |
 | GET /sections/preview-code `?year_level&pre_elective_id&letter` | everyone | — |
 | /offerings `?term_id&section_id&teacher_id&unclaimed=1&mine=1` | everyone | Adviser of the section, Program Head, Admin |
-| /meeting-slots `?offering_id&room_id&day_of_week&section_id` | everyone | Adviser of the section, Program Head, Admin (room clash → 409) |
+| /meeting-slots `?offering_id&room_id&day_of_week&section_id` | everyone | Claiming teacher, adviser of the section, Program Head, Admin. Room, teacher and section must be free every week (409 `WEEKLY_CONFLICT`). A change tells the students; dates already booked in the new room wait in the queue (`effects.queued_dates`) |
 
 Section code: left empty → generated (`IT1X`, `ITBAN3X`); typed → kept (uppercased). Unique per term.
 
@@ -73,7 +73,7 @@ No personal schedule-conflict check (overlaps are only reported in the schedule'
 | Method | Path | Who |
 |---|---|---|
 | GET | /attendance-sessions `?offering_id&section_id&session_date&status` | teacher (own), adviser (own sections), Program Head/Admin |
-| POST | /attendance-sessions `{"offering_id","session_date","start_time","end_time?","room_id" or "room_other","meeting_slot_id?","topic?","default_status?"}` | assigned teacher only; pre-fills a record per enrolled student. **Room used** is required; if it is not the class's own room and someone else holds it, the system auto-overwrites it and notifies the holder |
+| POST | /attendance-sessions `{"offering_id","session_date","start_time","end_time?","room_id" or "room_other","meeting_slot_id?","topic?","default_status?"}` | assigned teacher only; pre-fills a record per enrolled student. **Room used** is required; if it is not where the class is that day, the class is recorded as **MOVED** there for that date (old room freed); if someone else holds the room used, it is auto-overwritten (holder notified). `meeting_slot_id` is found by itself when left out |
 | GET | /attendance-sessions/room-suggestion `?offering_id&date&start_time` | the room the schedule expects (pre-fills the picker) |
 | PUT | /attendance-sessions/{id}/qr-mode `{"mode":"OFF|TEACHER|TEACHER_MAYOR"}` | assigned teacher; mayor can scan only in TEACHER_MAYOR |
 | POST | /attendance-sessions/{id}/scan `{"qr":"SPACE-QR:…"}` | teacher, or the section mayor when opened for them (no list access) |
@@ -131,7 +131,8 @@ Without `week_of`: weekly pattern. With it: that Monday–Sunday, entries marked
 ## Class dates (BE-2)
 | Method | Path | Who |
 |---|---|---|
-| POST/DELETE | /meeting-slots/{id}/release `{"date"}` | claiming teacher — anonymous, no notification |
+| POST | /meeting-slots/{id}/release `{"date","scope":"DATE|WEEKLY"}` | claiming teacher — class **off** (WEEKLY = rest of the term); anonymous, no notification |
+| DELETE | /meeting-slots/{id}/release `?date=&scope=DATE|WEEKLY` | class back **on**; dates whose room was booked meanwhile → `QUEUED` (schedule owner waits in the queue, class returns by itself) |
 | POST | /meeting-slots/{id}/changes `{"date","change_type":"MOVED|ONLINE","room_id?","start_time?","meet_link?"}` | claiming teacher; students notified |
 | POST | /meeting-slots/{id}/overwrite `{"date","reason"}` | another teacher takes that one date |
 | GET/DELETE | /slot-changes[/{id}], GET /slot-releases | teacher; Program Head/Admin see release details (instructor rule) |

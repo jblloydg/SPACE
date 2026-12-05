@@ -65,8 +65,43 @@ final class BlockedDateService
         NotificationService::notifyMany(array_column($rows, 'requested_by'), 'SUSPENSION', 'Booking cancelled: ' . $b['name'],
             "Classes are suspended on {$b['blocked_date']}" . ($b['start_time'] ? ' from ' . substr($b['start_time'], 0, 5) : '') . '.');
 
-        // Students and teachers with classes that day.
-        $classes = OccupancyService::classesOn($b['blocked_date']);
+        // Bookings already OVERWRITTEN in the covered range are closed too, so undoing
+        // their overwrite later cannot bring them back on a suspended day.
+        $oSql = "UPDATE reservations SET status = 'CANCELLED', cancelled_by = ?, cancel_reason = ?
+                  WHERE status = 'OVERWRITTEN' AND reservation_date = ?";
+        $oParams = [$user->id, 'Class suspension: ' . $b['name'], $b['blocked_date']];
+        if ($b['room_id'] !== null) {
+            $oSql .= ' AND room_id = ?';
+            $oParams[] = $b['room_id'];
+        }
+        if ($b['start_time'] !== null) {
+            $oSql .= ' AND end_time > ?';
+            $oParams[] = $b['start_time'];
+        }
+        $db->execute($oSql, $oParams);
+        // Nobody can get a suspended slot from the queue: close those entries and tell them.
+        $qSql = "SELECT id, user_id FROM reservation_queue WHERE queue_date = ? AND status = 'WAITING'";
+        $qParams = [$b['blocked_date']];
+        if ($b['room_id'] !== null) {
+            $qSql .= ' AND room_id = ?';
+            $qParams[] = $b['room_id'];
+        }
+        if ($b['start_time'] !== null) {
+            $qSql .= ' AND end_time > ?';
+            $qParams[] = $b['start_time'];
+        }
+        $waiting = $db->fetchAll($qSql, $qParams);
+        foreach ($waiting as $q) {
+            $db->execute("UPDATE reservation_queue SET status = 'CANCELLED' WHERE id = ?", [$q['id']]);
+        }
+        NotificationService::notifyMany(array_column($waiting, 'user_id'), 'SUSPENSION', 'Queue closed: ' . $b['name'],
+            "Classes are suspended on {$b['blocked_date']}, so the room you were waiting for will not free up.");
+
+        // Students and teachers of the classes it really hits (that room / that time).
+        $classes = array_filter(
+            OccupancyService::classesOn($b['blocked_date']),
+            static fn ($c) => OccupancyService::blockFor([$b], $c['room']['id'] ?? ($c['original']['room']['id'] ?? null), $c['end_time']) !== null
+        );
         $offerings = array_unique(array_column($classes, 'offering_id'));
         $people = array_filter(array_column($classes, 'teacher_id'));
         if ($offerings !== []) {

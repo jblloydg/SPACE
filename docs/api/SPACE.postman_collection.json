@@ -3654,7 +3654,7 @@
       ]
     },
     {
-      "name": "Release, moved / online class, overwrite a class date",
+      "name": "Class on/off toggle (release), moved / online class, overwrite a class date",
       "item": [
         {
           "name": "POST /meeting-slots/{id}/release",
@@ -3691,7 +3691,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"date\": \"2026-12-14\",\n  \"reason\": \"Seminar\"\n}"
+              "raw": "{\n  \"date\": \"2026-12-14\",\n  \"scope\": \"DATE\",\n  \"reason\": \"Seminar\"\n}"
             }
           }
         },

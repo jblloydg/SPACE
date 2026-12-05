@@ -90,6 +90,18 @@ final class RoomService
                     'holder_label' => ($r['source'] === 'DIRECT' ? 'Reserved' : 'Scheduled') . ' · ' . NameFormatter::firstLast($r),
                 ];
             }
+            foreach (OccupancyService::extraSessionsIn($roomId, $d) as $t) {
+                $items[] = [
+                    'kind'         => 'ATTENDANCE',
+                    'id'           => (int) $t['id'],
+                    'start_time'   => substr($t['start_time'], 0, 5),
+                    'end_time'     => substr((string) $t['end_time'], 0, 5),
+                    'status'       => 'HELD',
+                    'label'        => "{$t['subject_code']} · {$t['section_code']} (attendance)",
+                    'holder_label' => 'Reserved · ' . NameFormatter::firstLast($t),
+                    'uses_room'    => true,
+                ];
+            }
             usort($items, static fn ($a, $b) => strcmp($a['start_time'], $b['start_time']));
             $blocks = array_values(array_filter(
                 OccupancyService::blocksOn($d),
@@ -100,6 +112,9 @@ final class RoomService
                 'day_name'  => $day->format('l'),
                 'blocked'   => array_map(static fn ($b) => ['type' => $b['type'], 'name' => $b['name'], 'from' => $b['start_time'] === null ? null : substr($b['start_time'], 0, 5)], $blocks),
                 'items'     => $items,
+                // Who waits for this room that day, in order; a class owner is named
+                // as the schedule owner (decision Dec 5, round 2).
+                'queue'     => QueueService::forRoom($roomId, $d),
                 'free'      => $blocks !== [] && $blocks[0]['start_time'] === null ? [] : self::freeRanges($items),
             ];
         }
@@ -150,6 +165,10 @@ final class RoomService
             'overwrite'    => $c['overwrite'],
             'uses_room'    => $usesRoom,
         ];
+        if ($c['status'] === 'WAITING_ROOM') {
+            // Turned back on but the room is held: the owner waits in the queue, by name.
+            $item['holder_label'] = 'Queue · ' . ($c['teacher_name'] ?? 'teacher') . ' (schedule owner)';
+        }
         if ($seeAll && $c['status'] === 'RELEASED') {
             $item['released_by'] = $c['released_by'];
             $item['release_reason'] = $c['release_reason'];

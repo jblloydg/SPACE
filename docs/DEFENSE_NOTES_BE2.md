@@ -19,6 +19,10 @@ Logger( RateLimit( ApiKey( Auth( Role( Csrf( ControllerHandler ))))))
 Each layer can stop the request (throw 401/403/429) or let it through. The router only calls
 `Pipeline::build(...)->handle()`.
 
+`HousekeepingMiddleware` (between Logger and RateLimit) runs `HousekeepingService::run()` at most once a minute:
+past bookings → COMPLETED, old queue entries → EXPIRED, expired locks / rate-limit rows / remember-me tokens deleted.
+That is how statuses stay true without a cron job on XAMPP.
+
 **Benefit:** adding a check (say, maintenance mode) = one new class + one line in `Pipeline`, no controller edits.
 
 ---
@@ -83,6 +87,8 @@ is a new class, and the service code never changes.
 
 - `execute()` — marks the old booking OVERWRITTEN, creates the new one ("Scheduled · name"), links the chain.
 - `undo()` — gives the slot back to the previous holder ("Reserved · name"), marks the row UNDONE.
+  A request that was still PENDING when it was overwritten comes back as PENDING (undo never skips the approval);
+  in a chain, the slot goes back to the previous Scheduled person, who is notified.
 
 **Rules to say:** no approval needed (teachers are trusted); an overwrite cannot be overwritten directly — you
 request on the latest one (`CHAIN_NOT_LAST`); **only the Scheduled or the Reserved person can undo — the Program
@@ -129,6 +135,14 @@ Test: `tests/be2_scheduling_test.php` fires parallel requests and checks exactly
 ---
 
 ## 10. Business rules quick reference (BE-2)
+
+- **Class on/off toggle:** a teacher turns a class off for one date or WEEKLY (rest of the term). Turning it back on
+  when someone booked the room meanwhile puts the teacher in the queue as the schedule owner (named in the queue); the
+  class shows `WAITING_ROOM` and comes back by itself when the room frees up (`QueueService::promote()`).
+- **Room used ≠ scheduled room:** the class is recorded as MOVED there for that date (`AttendanceService::syncClassRoom()`);
+  the old room goes to the queue. Deleting the session or changing the room used takes it back.
+- **Weekly edits:** room, teacher and section must be free every week (`MeetingSlotService::assertWeeklyFree()`);
+  students are told; dates already booked in the new room wait in the queue.
 
 - **Time grid:** 15-minute steps, 07:00–22:00 (settings). Booking rules: lead time 30 min, max 300 min.
 - **Approval needed:** SPECIAL, DEFENSE, ORG (setting `booking_approval_types`); others go straight to Approved.

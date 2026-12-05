@@ -8,7 +8,7 @@ use App\Core\Database;
 use App\Core\HttpException;
 use App\Core\ValidationException;
 use App\Domain\User;
-use App\Models\MeetingSlot;
+use App\Models\Term;
 use App\Patterns\State\Petition\PetitionState;
 use App\Patterns\Strategy\BestSlot\BestSlotStrategy;
 use App\Patterns\Strategy\BestSlot\MostPetitionersFit;
@@ -36,7 +36,10 @@ final class PetitionService
     public static function create(User $user, array $data): array
     {
         self::assertStudent($user);
-        $termId = (int) ($data['term_id'] ?? self::db()->fetchValue('SELECT id FROM terms WHERE is_active = 1'));
+        $termId = (int) ($data['term_id'] ?? (Term::active()['id'] ?? 0));
+        if ($termId === 0) {
+            throw new ValidationException(['term_id' => ['There is no active term; give term_id.']]);
+        }
         $kind = $data['kind'] ?? 'SUMMER';
         $existing = self::db()->fetchValue(
             "SELECT id FROM petitions WHERE term_id = ? AND subject_id = ? AND kind = ? AND status IN ('OPEN','THRESHOLD_REACHED')",
@@ -162,19 +165,19 @@ final class PetitionService
             $p = self::lockedPetition($id);
             $new = PetitionState::for($p['status'])->schedule();
             $db->fetch('SELECT id FROM rooms WHERE id = ? FOR UPDATE', [$data['room_id']]);
-            $clash = MeetingSlot::findRoomClash((int) $data['room_id'], (int) $data['day_of_week'], $data['start_time'] . ':00', $data['end_time'] . ':00', (int) $p['term_id']);
-            if ($clash !== null) {
-                throw HttpException::conflict("Room is already used by {$clash['section_code']} {$clash['subject_code']} at that time.", 'BOOKING_CONFLICT');
-            }
             $sectionId = !empty($data['section_id']) ? (int) $data['section_id'] : self::petitionSection($db, $p);
             $offeringId = (int) ($db->fetchValue('SELECT id FROM offerings WHERE section_id = ? AND subject_id = ?', [$sectionId, $p['subject_id']]) ?: $db->insert(
                 'INSERT INTO offerings (section_id, subject_id, teacher_id, claimed_at, assigned_by) VALUES (?, ?, ?, NOW(), ?)',
                 [$sectionId, $p['subject_id'], $p['claimed_by'], $user->id]
             ));
-            $db->insert(
+            // Same weekly check as any class: room, teacher and section must be free (§4.6).
+            $slot = ['offering_id' => $offeringId, 'day_of_week' => $data['day_of_week'], 'start_time' => $data['start_time'], 'end_time' => $data['end_time'], 'room_id' => $data['room_id']];
+            MeetingSlotService::assertWeeklyFree($slot, (int) $p['term_id'], null);
+            $slotId = $db->insert(
                 "INSERT INTO meeting_slots (offering_id, day_of_week, start_time, end_time, room_id, slot_type) VALUES (?, ?, ?, ?, ?, 'LEC')",
                 [$offeringId, $data['day_of_week'], $data['start_time'], $data['end_time'], $data['room_id']]
             );
+            MeetingSlotService::afterSave($user, null, $slotId); // dates already booked in that room -> queue
             $db->execute('UPDATE petitions SET status = ?, offering_id = ? WHERE id = ?', [$new, $offeringId, $id]);
             $signers = array_column($db->fetchAll('SELECT student_id FROM petition_signatures WHERE petition_id = ?', [$id]), 'student_id');
             $room = $db->fetchValue('SELECT code FROM rooms WHERE id = ?', [$data['room_id']]);
@@ -204,7 +207,8 @@ final class PetitionService
             $new = PetitionState::for($p['status'])->cancel();
             $db->execute('UPDATE petitions SET status = ?, status_note = ? WHERE id = ?', [$new, $note ?? 'Cancelled – low demand', $id]);
             $signers = array_column($db->fetchAll('SELECT student_id FROM petition_signatures WHERE petition_id = ?', [$id]), 'student_id');
-            NotificationService::notifyMany(array_diff($signers, [$user->id]), 'PETITION_CANCELLED', "Petition {$p['subject_code']} was cancelled", $note ?? 'Low demand.');
+            $tell = array_diff(array_merge($signers, $p['claimed_by'] === null ? [] : [(int) $p['claimed_by']]), [$user->id]);
+            NotificationService::notifyMany($tell, 'PETITION_CANCELLED', "Petition {$p['subject_code']} was cancelled", $note ?? 'Low demand.');
             AuditLogger::log(AuditLogger::PETITION, 'petition', $id, ['action' => 'cancel', 'note' => $note]);
         });
         return self::show($user, $id);
@@ -260,7 +264,7 @@ final class PetitionService
     /** Demand per subject across a term (dashboard chart). */
     public static function demandBySubject(?int $termId): array
     {
-        $termId ??= (int) self::db()->fetchValue('SELECT id FROM terms WHERE is_active = 1');
+        $termId ??= (int) (Term::active()['id'] ?? 0);
         $rows = self::db()->fetchAll(
             "SELECT p.id, sub.code AS subject_code, p.status, p.min_required, COUNT(ps.id) AS signatures
                FROM petitions p JOIN subjects sub ON sub.id = p.subject_id

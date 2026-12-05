@@ -99,11 +99,13 @@ final class ReservationService
                     throw HttpException::conflict('That overwrite is no longer active.', 'NOT_ACTIVE');
                 }
                 ReservationState::for($res['status'])->approve(); // must still be PENDING
+                self::assertNotStarted($res, 'accepted');
                 OverwriteService::acceptRequest($res, $previous);
                 return;
             }
             self::assertApprover($user);
             $new = ReservationState::for($res['status'])->approve();
+            self::assertNotStarted($res, 'approved');
             // The room must still be free when it is approved.
             $type = ReservationTypes::for($res['type']);
             $requester = \App\Domain\UserFactory::fromId((int) $res['requested_by']);
@@ -137,6 +139,11 @@ final class ReservationService
             NotificationService::notify((int) $res['requested_by'], 'RESERVATION_REJECTED', 'Room request declined',
                 "{$res['purpose']}" . ($note ? " — $note" : ''), "/reservations/$id");
             AuditLogger::log(AuditLogger::APPROVAL, 'reservation', $id, ['decision' => 'REJECTED', 'note' => $note]);
+            // A PENDING request keeps the room busy (OccupancyService), so declining
+            // it frees the slot: the first person waiting in the queue gets it.
+            if ($res['on_overwrite_id'] === null) {
+                QueueService::promote((int) $res['room_id'], $res['reservation_date']);
+            }
         });
         return self::show($user, $id);
     }
@@ -176,18 +183,25 @@ final class ReservationService
         return self::show($user, $id);
     }
 
-    /** Past approved bookings become COMPLETED (State: APPROVED -> COMPLETED). Cheap, run on every list. */
-    public static function completePast(): void
+    /**
+     * Past approved bookings become COMPLETED. The target status comes from the
+     * State classes (APPROVED -> complete() -> COMPLETED), done as one UPDATE.
+     * Called by lists/show and by HousekeepingService once a minute.
+     */
+    public static function completePast(): int
     {
-        self::db()->execute(
-            "UPDATE reservations SET status = 'COMPLETED'
-              WHERE status = 'APPROVED' AND (reservation_date < CURDATE() OR (reservation_date = CURDATE() AND end_time <= CURTIME()))"
+        $completed = ReservationState::for('APPROVED')->complete();
+        return self::db()->execute(
+            "UPDATE reservations SET status = ?
+              WHERE status = 'APPROVED' AND (reservation_date < CURDATE() OR (reservation_date = CURDATE() AND end_time <= CURTIME()))",
+            [$completed]
         );
     }
 
     /** One booking with names, labels and the overwrite chain when it has one. */
     public static function show(User $user, int $id): array
     {
+        self::completePast();
         $row = self::db()->fetch(self::selectSql() . ' WHERE r.id = ?', [$id]) ?? throw HttpException::notFound('Reservation');
         $row = self::present($row);
         $overwrite = self::db()->fetch('SELECT id FROM overwrites WHERE reservation_id = ? OR new_reservation_id = ? ORDER BY id DESC LIMIT 1', [$id, $id]);
@@ -212,6 +226,8 @@ final class ReservationService
             $params[] = $user->id;
         } elseif (($q['pending_approval'] ?? '') === '1') {
             $where[] = "r.status = 'PENDING'";
+            // Too late to decide once the booking has started (approve() refuses it).
+            $where[] = '(r.reservation_date > CURDATE() OR (r.reservation_date = CURDATE() AND r.start_time > CURTIME()))';
             if (!$user->can('reservations.approve')) {
                 $where[] = 'r.on_overwrite_id IN (SELECT id FROM overwrites WHERE scheduled_by = ?)';
                 $params[] = $user->id;
@@ -313,7 +329,9 @@ final class ReservationService
     {
         $blocked = array_filter($conflicts, static fn ($c) => $c['kind'] === 'BLOCKED');
         $roomOnly = array_filter($conflicts, static fn ($c) => $c['check'] === 'ROOM');
-        $overwritable = array_values(array_filter($roomOnly, static fn ($c) => ($c['holder_label'] ?? '') === 'Reserved'));
+        // Anything except a slot held through an active overwrite can be overwritten
+        // (that one needs a new request on it instead, §4.9).
+        $overwritable = array_values(array_filter($roomOnly, static fn ($c) => !empty($c['overwritable'])));
         return [
             'ok_to_book'     => $conflicts === [],
             'needs_approval' => $type->needsApproval($user),
@@ -368,6 +386,7 @@ final class ReservationService
             if ((int) $o['scheduled_by'] === $user->id) {
                 throw HttpException::conflict('You already hold this slot.', 'OWN_SLOT');
             }
+            self::assertNotStarted(['reservation_date' => $o['overwrite_date'], 'start_time' => $o['start_time']], 'requested');
             $db->fetch('SELECT id FROM rooms WHERE id = ? FOR UPDATE', [$o['room_id']]);
             if ($db->fetchValue("SELECT 1 FROM reservations WHERE on_overwrite_id = ? AND requested_by = ? AND status = 'PENDING'", [$o['id'], $user->id])) {
                 throw HttpException::conflict('You already sent a request on this slot.', 'DUPLICATE_REQUEST');
@@ -405,6 +424,14 @@ final class ReservationService
             'section_id' => $r['section_id'] === null ? null : (int) $r['section_id'],
             'teacher_id' => (int) $r['requested_by'], 'ignore_reservation_ids' => [(int) $r['id']],
         ];
+    }
+
+    /** 409 TOO_LATE once the booking's start time has passed. */
+    public static function assertNotStarted(array $res, string $verb): void
+    {
+        if (strtotime($res['reservation_date'] . ' ' . substr((string) $res['start_time'], 0, 5)) <= time()) {
+            throw HttpException::conflict("This slot has already started, so it can no longer be $verb.", 'TOO_LATE');
+        }
     }
 
     private static function assertApprover(User $user): void

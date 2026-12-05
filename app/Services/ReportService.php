@@ -110,6 +110,7 @@ final class ReportService
                 'held'     => ($totals['SCHEDULED'] ?? 0) + ($totals['MOVED'] ?? 0) + ($totals['OVERWRITTEN'] ?? 0),
                 'online'   => $totals['ONLINE'] ?? 0,
                 'no_class' => ($totals['RELEASED'] ?? 0) + ($totals['HOLIDAY'] ?? 0) + ($totals['SUSPENDED'] ?? 0),
+                'waiting_room' => $totals['WAITING_ROOM'] ?? 0,
             ],
             'classes' => $rows,
             'faculty' => array_values($faculty),
@@ -376,6 +377,7 @@ final class ReportService
         return [
             'SCHEDULED' => 'Holding class', 'MOVED' => 'Moved', 'ONLINE' => 'Online class', 'RELEASED' => 'No class',
             'HOLIDAY' => 'Holiday', 'SUSPENDED' => 'Suspended', 'OVERWRITTEN' => 'Room overwritten',
+            'WAITING_ROOM' => 'Waiting for the room (queue)',
         ][$status] ?? $status;
     }
 

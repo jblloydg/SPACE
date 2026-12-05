@@ -17,6 +17,10 @@ use DateTimeImmutable;
  *   - it is ONLINE (slot_changes)    -> no room used, Meet link instead
  *   - a holiday / class suspension   -> no class (blocked_dates)
  *   - someone OVERWROTE its room     -> the class lost the room that day
+ *   - released, then turned back ON while someone else held the room
+ *                                    -> WAITING_ROOM: the teacher is in the queue
+ *                                       (reservation_queue type CLASS); the room
+ *                                       stays with the current holder meanwhile
  *
  * classesOn() applies all of that and returns the effective class occurrences of
  * one date. roomConflicts(), teacherConflicts() and sectionConflicts() use it for
@@ -45,7 +49,7 @@ final class OccupancyService
     {
         $day = (int) (new DateTimeImmutable($date))->format('N'); // 1 = Monday
         $where = ['ms.day_of_week = ?'];
-        $params = [$date, $date, $date, $day];
+        $params = [$date, $date, $date, $date, $day];
 
         if (!empty($filter['teacher_id'])) {
             $where[] = 'o.teacher_id = ?';
@@ -72,7 +76,10 @@ final class OccupancyService
                     r.code AS room_code, r.name AS room_name,
                     rel.id AS release_id, rel.released_by, rel.reason AS release_reason,
                     ch.id AS change_id, ch.change_type, ch.new_room_id, ch.new_start_time, ch.new_end_time,
-                    ch.meet_link, ch.reason AS change_reason, nr.code AS new_room_code, nr.name AS new_room_name,
+                    ch.meet_link, ch.reason AS change_reason, ch.new_room_other, ch.attendance_session_id AS change_session_id,
+                    nr.code AS new_room_code, nr.name AS new_room_name,
+                    (SELECT q.id FROM reservation_queue q
+                      WHERE q.meeting_slot_id = ms.id AND q.queue_date = ? AND q.status = \'WAITING\' LIMIT 1) AS waiting_queue_id,
                     u.first_name, u.middle_name, u.last_name, u.suffix
                FROM meeting_slots ms
                JOIN offerings o  ON o.id = ms.offering_id
@@ -118,13 +125,20 @@ final class OccupancyService
                 'released_by'     => $r['released_by'] === null ? null : (int) $r['released_by'],
                 'release_reason'  => $r['release_reason'],
                 'overwrite'       => null,
+                'room_other'      => null,   // MOVED to a place outside the room list
+                'from_attendance' => false,  // MOVED because attendance was taken elsewhere
+                'queue_id'        => null,   // WAITING_ROOM: the class owner's queue entry
             ];
 
             if ($r['change_type'] === 'MOVED') {
                 $entry['original'] = ['room' => $entry['room'], 'start_time' => $entry['start_time'], 'end_time' => $entry['end_time']];
                 if ($r['new_room_id'] !== null) {
                     $entry['room'] = ['id' => (int) $r['new_room_id'], 'code' => $r['new_room_code'], 'name' => $r['new_room_name']];
+                } elseif ($r['new_room_other'] !== null) {
+                    $entry['room'] = null; // held outside the room list ("Others…")
+                    $entry['room_other'] = $r['new_room_other'];
                 }
+                $entry['from_attendance'] = $r['change_session_id'] !== null;
                 $entry['start_time'] = $r['new_start_time'] !== null ? substr($r['new_start_time'], 0, 5) : $entry['start_time'];
                 $entry['end_time'] = $r['new_end_time'] !== null ? substr($r['new_end_time'], 0, 5) : $entry['end_time'];
                 $entry['status'] = 'MOVED';
@@ -140,13 +154,22 @@ final class OccupancyService
                 $entry['status'] = 'RELEASED';
                 $entry['note'] = "There's no class in this hour.";
                 $entry['meet_link'] = null;
+                if ($r['waiting_queue_id'] !== null) {
+                    // Turned back on, but someone holds the room: the teacher waits in the queue.
+                    $entry['status'] = 'WAITING_ROOM';
+                    $entry['note'] = 'Waiting for the room (in the queue).';
+                    $entry['queue_id'] = (int) $r['waiting_queue_id'];
+                }
             }
             $block = self::blockFor($blocks, $entry['room']['id'] ?? null, $entry['end_time']);
             if ($block !== null) {
                 $entry['status'] = $block['type'] === 'SUSPENSION' ? 'SUSPENDED' : 'HOLIDAY';
                 $entry['note'] = $block['name'];
             }
-            if (isset($overwrites[$entry['meeting_slot_id']]) && in_array($entry['status'], self::USES_ROOM, true)) {
+            // An overwrite took the class's room at that time: it only applies while the
+            // class is still in that room (a class MOVED elsewhere keeps its new room).
+            if (isset($overwrites[$entry['meeting_slot_id']]) && in_array($entry['status'], self::USES_ROOM, true)
+                && $overwrites[$entry['meeting_slot_id']]['room_id'] === ($entry['room']['id'] ?? null)) {
                 $o = $overwrites[$entry['meeting_slot_id']];
                 $entry['status'] = 'OVERWRITTEN';
                 $entry['overwrite'] = $o;
@@ -195,6 +218,7 @@ final class OccupancyService
                     'label'           => "{$c['subject_code']} {$c['section_code']}",
                     'holder'          => $c['teacher_id'] === null ? null : ['id' => $c['teacher_id'], 'name' => $c['teacher_name']],
                     'holder_label'    => 'Reserved',
+                    'overwritable'    => true,
                 ];
             }
         }
@@ -208,9 +232,44 @@ final class OccupancyService
                 'status'       => $r['status'],
                 'holder'       => ['id' => (int) $r['requested_by'], 'name' => NameFormatter::firstLast($r)],
                 'holder_label' => $r['source'] === 'DIRECT' ? 'Reserved' : 'Scheduled',
+                // A slot held through an overwrite needs a new request instead (§4.9).
+                'overwritable' => $r['source'] !== 'OVERWRITE',
+            ];
+        }
+        // An attendance session that is not one of the room's own classes (an
+        // extra meeting with no meeting slot) also keeps the room busy.
+        foreach (self::extraSessionsIn($roomId, $date, $start, $end) as $t) {
+            $found[] = [
+                'kind'         => 'ATTENDANCE',
+                'id'           => (int) $t['id'],
+                'start_time'   => substr($t['start_time'], 0, 5),
+                'end_time'     => substr((string) $t['end_time'], 0, 5),
+                'label'        => "{$t['subject_code']} {$t['section_code']} (attendance)",
+                'holder'       => $t['teacher_id'] === null ? null : ['id' => (int) $t['teacher_id'], 'name' => NameFormatter::firstLast($t)],
+                'holder_label' => 'Reserved',
+                'overwritable' => false,
             ];
         }
         return $found;
+    }
+
+    /** Attendance sessions with no meeting slot held in $roomId on $date (optionally overlapping a range). */
+    public static function extraSessionsIn(int $roomId, string $date, ?string $start = null, ?string $end = null): array
+    {
+        $sql = "SELECT t.id, t.start_time, t.end_time, o.teacher_id, s.code AS section_code, sub.code AS subject_code,
+                       u.first_name, u.middle_name, u.last_name, u.suffix
+                  FROM attendance_sessions t
+                  JOIN offerings o ON o.id = t.offering_id
+                  JOIN sections s ON s.id = o.section_id
+                  JOIN subjects sub ON sub.id = o.subject_id
+                  LEFT JOIN users u ON u.id = o.teacher_id
+                 WHERE t.room_id = ? AND t.session_date = ? AND t.meeting_slot_id IS NULL";
+        $params = [$roomId, $date];
+        if ($start !== null && $end !== null) {
+            $sql .= ' AND t.start_time < ? AND ? < t.end_time';
+            array_push($params, $end, $start);
+        }
+        return self::db()->fetchAll($sql . ' ORDER BY t.start_time', $params);
     }
 
     /** The teacher is busy if they hold a class (incl. online) or a booking at that time. */
@@ -321,6 +380,7 @@ final class OccupancyService
         return [
             'id'        => (int) $o['id'],
             'source'    => $o['source'],
+            'room_id'   => (int) $o['room_id'],
             'reserved'  => $o['reserved_by'] === null ? null : ['id' => (int) $o['reserved_by'], 'name' => $name($o['r_first'], $o['r_middle'], $o['r_last'], $o['r_suffix'])],
             'scheduled' => ['id' => (int) $o['scheduled_by'], 'name' => $name($o['s_first'], $o['s_middle'], $o['s_last'], $o['s_suffix'])],
             'reason'    => $o['reason'],

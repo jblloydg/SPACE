@@ -46,6 +46,7 @@ final class OverwriteService
             if ((int) $res['requested_by'] === $user->id) {
                 throw HttpException::conflict('This booking is already yours.', 'OWN_SLOT');
             }
+            self::assertNotOver($res['reservation_date'], $res['end_time']);
             $active = self::activeOverwriteHolding($reservationId);
             if ($res['source'] === 'OVERWRITE' && $active !== null) {
                 throw HttpException::conflict(
@@ -103,6 +104,7 @@ final class OverwriteService
             if ($occurrence['teacher_id'] === $user->id) {
                 throw HttpException::conflict('This is your own class.', 'OWN_SLOT');
             }
+            self::assertNotOver($data['date'], $occurrence['end_time']);
             LockService::assertNotHeldByOther(LockService::roomKey($occurrence['room']['id'], $data['date']), $user);
 
             $row = (new OverwriteCommand([
@@ -144,6 +146,9 @@ final class OverwriteService
             if ($c['kind'] === 'CLASS' && (int) $c['id'] === (int) ($session['meeting_slot_id'] ?? 0)) {
                 continue; // the session's own meeting slot
             }
+            if ($c['kind'] === 'ATTENDANCE') {
+                continue; // another attendance session: both classes really were there; nothing to take
+            }
             $spec = [
                 'source'                => 'ATTENDANCE',
                 'date'                  => $session['session_date'],
@@ -159,6 +164,14 @@ final class OverwriteService
                 $spec += ['target_type' => 'CLASS', 'meeting_slot_id' => (int) $c['id']];
             } else {
                 $spec += ['target_type' => 'RESERVATION', 'reservation_id' => (int) $c['id']];
+                // The booking itself came from an overwrite: continue that chain, so the
+                // older overwrite cannot be undone underneath this one (CHAIN_NOT_LAST)
+                // and Reserved stays the original holder.
+                $active = self::activeOverwriteHolding((int) $c['id']);
+                if ($active !== null) {
+                    $spec['previous_overwrite_id'] = (int) $active['id'];
+                    $spec['reserved_by'] = $active['reserved_by'] === null ? null : (int) $active['reserved_by'];
+                }
             }
             $created[] = self::present((new OverwriteCommand($spec))->execute());
         }
@@ -314,6 +327,14 @@ final class OverwriteService
     }
 
     // ------------------------------------------------------------------
+
+    /** A slot that has already ended cannot be taken any more. */
+    private static function assertNotOver(string $date, string $end): void
+    {
+        if (strtotime($date . ' ' . substr($end, 0, 5)) <= time()) {
+            throw HttpException::conflict('That slot has already ended.', 'TOO_LATE');
+        }
+    }
 
     private static function assertTeacher(User $user): void
     {

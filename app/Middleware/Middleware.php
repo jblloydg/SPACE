@@ -8,7 +8,7 @@ namespace App\Middleware;
  * DECORATOR PATTERN — every middleware wraps another Handler and adds one job
  * before (or after) passing the request on:
  *
- *   Logger( RateLimit( ApiKey( Auth( Role( Csrf( ControllerHandler ))))))
+ *   Logger( Housekeeping( RateLimit( ApiKey( Auth( Role( Csrf( ControllerHandler )))))))
  *
  * Each layer has the same interface as the thing it wraps, so layers can be
  * added, removed or reordered without touching the controllers. The chain is

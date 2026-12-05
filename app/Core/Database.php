@@ -73,11 +73,6 @@ final class Database
         throw new \LogicException('Cannot unserialize a singleton.');
     }
 
-    public function pdo(): PDO
-    {
-        return $this->pdo;
-    }
-
     /**
      * Prepare + execute in one call.
      * Use "?" or ":name" placeholders — never concatenate values into $sql.

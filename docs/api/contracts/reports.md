@@ -45,7 +45,8 @@ Conventions (envelope, error codes, auth, time grid): see [`_conventions.md`](_c
       "classes": 2,
       "held": 2,
       "online": 0,
-      "no_class": 0
+      "no_class": 0,
+      "waiting_room": 0
     },
     "classes": [
       {

@@ -108,7 +108,8 @@ final class AttendanceSessionController extends Controller
     /** PUT /attendance-sessions/{id}/qr-mode {"mode":"TEACHER_MAYOR"} */
     public function qrMode(string $id): void
     {
-        $data = $this->validate(['mode' => 'required|in:OFF,TEACHER,TEACHER_MAYOR']);
+        // false = full validation even though this is a PUT: "mode" is always required.
+        $data = $this->validate(['mode' => 'required|in:OFF,TEACHER,TEACHER_MAYOR'], false);
         $this->json(AttendanceService::setQrMode($this->user(), (int) $id, $data['mode']));
     }
 

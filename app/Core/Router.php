@@ -101,8 +101,8 @@ final class Router
                 continue;
             }
 
+            // Named parts of the path ({id}) are passed to the controller method as arguments.
             $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
-            $request->setRouteParams($params);
             Pipeline::build($route['handler'], $params, $route['options'])->handle($request);
             return;
         }

@@ -6,7 +6,7 @@ namespace App\Middleware;
 
 /**
  * Builds the decorator chain for one route, innermost first:
- *   ControllerHandler -> Csrf -> Role -> Auth -> ApiKey -> RateLimit -> Logger
+ *   ControllerHandler -> Csrf -> Role -> Auth -> ApiKey -> RateLimit -> Housekeeping -> Logger
  * so a request passes Logger first and reaches the controller last.
  */
 final class Pipeline
@@ -18,6 +18,7 @@ final class Pipeline
         AuthMiddleware::class,
         ApiKeyMiddleware::class,
         RateLimitMiddleware::class,
+        HousekeepingMiddleware::class,
         LoggerMiddleware::class,
     ];
 

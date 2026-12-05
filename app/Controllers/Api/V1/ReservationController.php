@@ -49,7 +49,13 @@ final class ReservationController extends Controller
     public function types(): void
     {
         $this->user();
-        $this->json(ReservationTypes::all());
+        // meta.time_grid feeds the From/To pickers (15-minute steps, decision Dec 5).
+        $this->json(ReservationTypes::all(), 200, ['time_grid' => [
+            'step_minutes' => \App\Services\TimeGrid::STEP_MINUTES,
+            'from'         => \App\Services\TimeGrid::dayStart(),
+            'to'           => \App\Services\TimeGrid::dayEnd(),
+            'steps'        => \App\Services\TimeGrid::steps(),
+        ]]);
     }
 
     public function show(string $id): void

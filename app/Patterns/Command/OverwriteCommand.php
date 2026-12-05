@@ -75,8 +75,8 @@ final class OverwriteCommand implements Command
             $n = $s['new_reservation'];
             $newReservationId = $this->db->insert(
                 "INSERT INTO reservations (room_id, type, reservation_date, start_time, end_time, requested_by, purpose,
-                                           offering_id, section_id, source, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'OVERWRITE', 'APPROVED')",
+                                           offering_id, section_id, source, status, decided_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'OVERWRITE', 'APPROVED', NOW())",
                 [$s['room_id'], $n['type'], $s['date'], $s['start_time'], $s['end_time'], $s['scheduled_by'],
                  $n['purpose'], $n['offering_id'] ?? null, $n['section_id'] ?? null]
             );
@@ -143,8 +143,10 @@ final class OverwriteCommand implements Command
             );
         }
         if ($o['target_type'] === 'RESERVATION' && $o['reservation_id'] !== null) {
+            // Back to what it was: a request that was never decided (decided_at NULL)
+            // returns as PENDING, so an undo never skips the Program Head's approval.
             $this->db->execute(
-                "UPDATE reservations SET status = 'APPROVED' WHERE id = ? AND status = 'OVERWRITTEN'",
+                "UPDATE reservations SET status = IF(decided_at IS NULL, 'PENDING', 'APPROVED') WHERE id = ? AND status = 'OVERWRITTEN'",
                 [$o['reservation_id']]
             );
         }
@@ -153,13 +155,22 @@ final class OverwriteCommand implements Command
             [$by->id, $note === null ? null : mb_substr($note, 0, 255), $o['id']]
         );
 
-        $other = $by->id === (int) $o['scheduled_by'] ? $o['reserved_by'] : $o['scheduled_by'];
+        // Who gets the slot back: the previous Scheduled person in a chain, else Reserved.
+        $backTo = $o['previous_overwrite_id'] !== null
+            ? (int) $this->db->fetchValue('SELECT scheduled_by FROM overwrites WHERE id = ?', [$o['previous_overwrite_id']])
+            : ($o['reserved_by'] === null ? null : (int) $o['reserved_by']);
+        $backLabel = $o['previous_overwrite_id'] !== null ? 'the previous Scheduled holder' : 'Reserved';
         $room = $this->db->fetchValue('SELECT code FROM rooms WHERE id = ?', [$o['room_id']]);
-        NotificationService::notify(
-            $other === null ? null : (int) $other,
+        $tell = array_unique(array_filter([
+            $by->id === (int) $o['scheduled_by'] ? null : (int) $o['scheduled_by'],
+            $o['reserved_by'] === null || $by->id === (int) $o['reserved_by'] ? null : (int) $o['reserved_by'],
+            $backTo === $by->id ? null : $backTo,
+        ]));
+        NotificationService::notifyMany(
+            $tell,
             'OVERWRITE_UNDONE',
             "Overwrite of $room was undone",
-            "The slot on {$o['overwrite_date']} " . substr($o['start_time'], 0, 5) . ' is back with Reserved.' . ($note ? " Note: $note" : ''),
+            "The slot on {$o['overwrite_date']} " . substr($o['start_time'], 0, 5) . " is back with $backLabel." . ($note ? " Note: $note" : ''),
             "/overwrites/{$o['id']}"
         );
         AuditLogger::log(AuditLogger::OVERWRITE_UNDO, 'overwrite', (int) $o['id'], ['note' => $note]);

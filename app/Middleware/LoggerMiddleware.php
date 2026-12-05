@@ -43,9 +43,10 @@ final class LoggerMiddleware extends Middleware
         }
         $who = Auth::apiKey() !== null ? 'key:' . Auth::apiKey()['id'] : (Auth::id() !== null ? 'user:' . Auth::id() : 'guest');
         $line = sprintf(
-            "%s %s %s %d %dms %s %s\n",
+            "%s %s %s %d %dms %s %s \"%s\"\n",
             date('Y-m-d H:i:s'), $request->method(), $request->path(), $status,
-            (int) round((microtime(true) - $started) * 1000), $who, $request->ip()
+            (int) round((microtime(true) - $started) * 1000), $who, $request->ip(),
+            str_replace('"', "'", mb_substr($request->userAgent(), 0, 120))
         );
         @file_put_contents("$dir/api.log", $line, FILE_APPEND | LOCK_EX);
     }

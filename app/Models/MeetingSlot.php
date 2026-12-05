@@ -24,24 +24,4 @@ final class MeetingSlot extends Model
                   JOIN sections s ON s.id = o.section_id
                   LEFT JOIN rooms r ON r.id = t.room_id';
     }
-
-    /**
-     * Another class already in this room at an overlapping time, same day, same term?
-     * Two ranges overlap when startA < endB AND startB < endA.
-     */
-    public static function findRoomClash(int $roomId, int $day, string $start, string $end, int $termId, ?int $ignoreSlotId = null): ?array
-    {
-        return self::db()->fetch(
-            "SELECT ms.id, s.code AS section_code, sub.code AS subject_code, ms.start_time, ms.end_time
-               FROM meeting_slots ms
-               JOIN offerings o ON o.id = ms.offering_id
-               JOIN sections s ON s.id = o.section_id
-               JOIN subjects sub ON sub.id = o.subject_id
-              WHERE ms.room_id = ? AND ms.day_of_week = ? AND s.term_id = ?
-                AND ms.start_time < ? AND ? < ms.end_time
-                AND ms.id <> ?
-              LIMIT 1",
-            [$roomId, $day, $termId, $end, $start, $ignoreSlotId ?? 0]
-        );
-    }
 }

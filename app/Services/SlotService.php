@@ -13,7 +13,10 @@ use DateTimeImmutable;
 
 /**
  * One-date changes to a class, made by its teacher:
- *   release()  no class that day — anonymous; NO notification (CLAUDE.md §4.7)
+ *   release()  class OFF that day (or WEEKLY: for the rest of the term) —
+ *              anonymous; NO notification (CLAUDE.md §4.7)
+ *   unrelease() class back ON; if the room was booked meanwhile, the teacher
+ *              joins the queue and the class returns when the room frees up
  *   change()   MOVED (other room/time) or ONLINE (+ Google Meet link) that day;
  *              the class's students are notified (objective 6)
  * A release or ONLINE frees the room, so the queue is checked right away.
@@ -25,47 +28,114 @@ final class SlotService
         return Database::getInstance();
     }
 
-    public static function release(User $user, int $slotId, string $date, ?string $reason): array
+    /**
+     * Turn a class OFF (release) — "There's no class in this hour".
+     *   scope DATE   = just $date
+     *   scope WEEKLY = $date and every later meeting date until the term ends
+     * Anonymous, no notification (CLAUDE.md §4.7). The freed room goes to the
+     * queue. Turning off a class that is waiting in the queue just leaves the queue.
+     * Returns {scope, results:[{date, status: RELEASED|ALREADY_OFF|LEFT_QUEUE}]}.
+     */
+    public static function release(User $user, int $slotId, string $date, ?string $reason, string $scope = 'DATE'): array
     {
         $slot = self::slotForTeacher($user, $slotId, $date);
-        return self::db()->transaction(function (Database $db) use ($user, $slot, $date, $reason) {
+        $dates = $scope === 'WEEKLY' ? self::meetingDatesFrom($slot, $date) : [$date];
+        return self::db()->transaction(function (Database $db) use ($user, $slot, $dates, $reason, $scope) {
             if ($slot['room_id'] !== null) {
                 $db->fetch('SELECT id FROM rooms WHERE id = ? FOR UPDATE', [$slot['room_id']]);
             }
-            if ($db->fetchValue('SELECT 1 FROM slot_releases WHERE meeting_slot_id = ? AND release_date = ?', [$slot['id'], $date])) {
-                throw HttpException::conflict('This class is already released for that date.', 'ALREADY_RELEASED');
+            $results = [];
+            foreach ($dates as $d) {
+                $waiting = $db->fetchValue(
+                    "SELECT id FROM reservation_queue WHERE meeting_slot_id = ? AND queue_date = ? AND status = 'WAITING'",
+                    [$slot['id'], $d]
+                );
+                if ($waiting) {
+                    QueueService::cancelForClass((int) $slot['id'], $d); // was waiting to come back on
+                    $results[] = ['date' => $d, 'status' => 'LEFT_QUEUE'];
+                    continue;
+                }
+                if ($db->fetchValue('SELECT 1 FROM slot_releases WHERE meeting_slot_id = ? AND release_date = ?', [$slot['id'], $d])) {
+                    if ($scope === 'DATE') {
+                        throw HttpException::conflict('This class is already off for that date.', 'ALREADY_RELEASED');
+                    }
+                    $results[] = ['date' => $d, 'status' => 'ALREADY_OFF'];
+                    continue;
+                }
+                $db->execute('DELETE FROM slot_changes WHERE meeting_slot_id = ? AND change_date = ?', [$slot['id'], $d]); // off wins
+                $id = $db->insert(
+                    'INSERT INTO slot_releases (meeting_slot_id, release_date, reason, released_by) VALUES (?, ?, ?, ?)',
+                    [$slot['id'], $d, $reason, $user->id]
+                );
+                AuditLogger::log(AuditLogger::SLOT_RELEASE, 'slot_release', $id, ['meeting_slot_id' => (int) $slot['id'], 'date' => $d, 'scope' => $scope]);
+                // No notification (anonymous release). The freed room goes to the queue.
+                if ($slot['room_id'] !== null) {
+                    QueueService::promote((int) $slot['room_id'], $d);
+                }
+                $results[] = ['date' => $d, 'status' => 'RELEASED', 'release_id' => $id];
             }
-            $db->execute('DELETE FROM slot_changes WHERE meeting_slot_id = ? AND change_date = ?', [$slot['id'], $date]); // released wins
-            $id = $db->insert(
-                'INSERT INTO slot_releases (meeting_slot_id, release_date, reason, released_by) VALUES (?, ?, ?, ?)',
-                [$slot['id'], $date, $reason, $user->id]
-            );
-            AuditLogger::log(AuditLogger::SLOT_RELEASE, 'slot_release', $id, ['meeting_slot_id' => (int) $slot['id'], 'date' => $date]);
-            // No notification (anonymous release). The freed room goes to the queue.
-            if ($slot['room_id'] !== null) {
-                QueueService::promote((int) $slot['room_id'], $date);
-            }
-            return ['id' => $id, 'meeting_slot_id' => (int) $slot['id'], 'release_date' => $date, 'note' => "There's no class in this hour."];
+            return [
+                'scope'           => $scope,
+                'meeting_slot_id' => (int) $slot['id'],
+                'results'         => $results,
+                'note'            => "There's no class in this hour.",
+            ];
         });
     }
 
-    /** Take a release back, only if the room is still free at that time. */
-    public static function unrelease(User $user, int $slotId, string $date): void
+    /**
+     * Turn a class back ON (scope DATE or WEEKLY like release()).
+     * Room still free -> the release is removed, the class is on again.
+     * Someone booked the room meanwhile -> the teacher joins the queue for that
+     * date (the room keeps showing the current holder; the queue shows the
+     * schedule owner by name) and the class comes back when the room frees up.
+     * Returns {scope, results:[{date, status: ON|QUEUED|WAS_ON, queue?}]}.
+     */
+    public static function unrelease(User $user, int $slotId, string $date, string $scope = 'DATE'): array
     {
         $slot = self::slotForTeacher($user, $slotId, $date);
-        self::db()->transaction(function (Database $db) use ($slot, $date) {
-            $rel = $db->fetch('SELECT * FROM slot_releases WHERE meeting_slot_id = ? AND release_date = ?', [$slot['id'], $date])
-                ?? throw HttpException::notFound('Release');
+        $dates = $scope === 'WEEKLY' ? self::meetingDatesFrom($slot, $date) : [$date];
+        $teacher = $slot['teacher_id'] !== null ? (\App\Domain\UserFactory::fromId((int) $slot['teacher_id']) ?? $user) : $user;
+        return self::db()->transaction(function (Database $db) use ($slot, $dates, $scope, $teacher) {
             if ($slot['room_id'] !== null) {
                 $db->fetch('SELECT id FROM rooms WHERE id = ? FOR UPDATE', [$slot['room_id']]);
-                $taken = OccupancyService::reservationsIn((int) $slot['room_id'], $date, substr($slot['start_time'], 0, 5), substr($slot['end_time'], 0, 5));
-                if ($taken !== []) {
-                    throw HttpException::conflict('Someone already booked the room in that hour, so the release cannot be taken back.', 'ROOM_TAKEN');
-                }
             }
-            $db->execute('DELETE FROM slot_releases WHERE id = ?', [$rel['id']]);
-            AuditLogger::log(AuditLogger::SLOT_RELEASE_UNDO, 'slot_release', (int) $rel['id'], ['meeting_slot_id' => (int) $slot['id'], 'date' => $date]);
+            $results = [];
+            foreach ($dates as $d) {
+                $rel = $db->fetch('SELECT * FROM slot_releases WHERE meeting_slot_id = ? AND release_date = ?', [$slot['id'], $d]);
+                if ($rel === null) {
+                    if ($scope === 'DATE') {
+                        throw HttpException::notFound('Release');
+                    }
+                    $results[] = ['date' => $d, 'status' => 'WAS_ON'];
+                    continue;
+                }
+                $taken = $slot['room_id'] === null ? []
+                    : OccupancyService::roomConflicts((int) $slot['room_id'], $d, substr($slot['start_time'], 0, 5), substr($slot['end_time'], 0, 5));
+                if ($taken !== []) {
+                    $entry = QueueService::joinForClass($teacher, $slot, $d);
+                    $results[] = ['date' => $d, 'status' => 'QUEUED', 'queue' => $entry, 'held_by' => $taken[0]['holder'] ?? null];
+                    continue;
+                }
+                $db->execute('DELETE FROM slot_releases WHERE id = ?', [$rel['id']]);
+                AuditLogger::log(AuditLogger::SLOT_RELEASE_UNDO, 'slot_release', (int) $rel['id'], ['meeting_slot_id' => (int) $slot['id'], 'date' => $d]);
+                $results[] = ['date' => $d, 'status' => 'ON'];
+            }
+            return ['scope' => $scope, 'meeting_slot_id' => (int) $slot['id'], 'results' => $results];
         });
+    }
+
+    /** $from and every later date the slot meets on, up to the end of its term. */
+    private static function meetingDatesFrom(array $slot, string $from): array
+    {
+        $term = self::db()->fetch('SELECT end_date FROM terms WHERE id = ?', [$slot['term_id']]);
+        $dates = [];
+        $d = new DateTimeImmutable($from);
+        $last = $term === null ? $d : new DateTimeImmutable($term['end_date']);
+        for (; $d <= $last; $d = $d->modify('+7 days')) {
+            $dates[] = $d->format('Y-m-d');
+        }
+        return $dates;
     }
 
     /**

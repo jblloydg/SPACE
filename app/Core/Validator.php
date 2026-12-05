@@ -61,6 +61,13 @@ final class Validator
                 continue;
             }
 
+            // A list or object where one value is expected (e.g. "date": ["x"]) is
+            // refused here, so no rule below ever turns an array into a string.
+            if (is_array($value) && !in_array('array', $ruleList, true)) {
+                $errors[$field][] = 'Must be a single value, not a list.';
+                continue;
+            }
+
             foreach ($ruleList as $rule) {
                 [$name, $arg] = array_pad(explode(':', $rule, 2), 2, null);
                 $error = self::check($name, $arg, $value);
