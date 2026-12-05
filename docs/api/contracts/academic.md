@@ -110,8 +110,8 @@ The batch adviser creates offerings; teachers claim them.
       "pre_elective_id": null,
       "is_active": 1,
       "deleted_at": null,
-      "created_at": "2026-12-05 20:08:54",
-      "updated_at": "2026-12-05 20:08:54"
+      "created_at": "2026-12-05 20:19:04",
+      "updated_at": "2026-12-05 20:19:04"
     }
   ],
   "meta": {
@@ -134,11 +134,11 @@ The batch adviser creates offerings; teachers claim them.
       "section_id": 1,
       "subject_id": 1,
       "teacher_id": 4,
-      "claimed_at": "2026-12-05 20:08:54",
+      "claimed_at": "2026-12-05 20:19:04",
       "assigned_by": 3,
       "capacity": null,
-      "created_at": "2026-12-05 20:08:54",
-      "updated_at": "2026-12-05 20:08:54",
+      "created_at": "2026-12-05 20:19:04",
+      "updated_at": "2026-12-05 20:19:04",
       "section_code": "IT1X",
       "term_id": 1,
       "year_level": 1,
@@ -173,8 +173,8 @@ The batch adviser creates offerings; teachers claim them.
       "end_time": "10:00:00",
       "room_id": 1,
       "slot_type": "LEC",
-      "created_at": "2026-12-05 20:08:54",
-      "updated_at": "2026-12-05 20:08:54",
+      "created_at": "2026-12-05 20:19:04",
+      "updated_at": "2026-12-05 20:19:04",
       "room_code": "RM-101",
       "room_name": "Room 101",
       "section_id": 1,

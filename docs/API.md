@@ -101,7 +101,7 @@ Without `week_of`: weekly pattern. With it: that Monday–Sunday, entries marked
 | PUT | /users/{id} | Admin (names, `status`) |
 | DELETE | /users/{id} | Admin — disables, keeps history |
 | PUT | /users/{id}/roles `{"roles":["FACULTY","BATCH_ADVISER"]}` | Admin |
-| GET/PUT | /settings | read: everyone; write: Admin (`student_id_pattern`, `student_id_example`, `default_signup_role`) |
+| GET/PUT | /settings | read: everyone; write: Admin (`student_id_pattern`, `student_id_example`, `default_signup_role`, scheduling keys). `booking_approval_required` `1`/`0`: do defense / special class / org activity bookings wait for the Program Head? Only a signed-in admin account can change it (not an API key). `GET /reservations/types` shows `meta.approval_required` and `needs_approval` per type |
 | GET | /audit-logs `?action&entity_type&entity_id&actor_id` | Program Head, Admin |
 
 

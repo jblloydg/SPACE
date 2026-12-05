@@ -35,6 +35,7 @@ GET /api/v1/audit-logs ?action= ?entity_type= ?entity_id= ?actor_id= ?page=
   "ok": true,
   "data": {
     "api_rate_limit_per_minute": "120",
+    "booking_approval_required": "1",
     "booking_approval_types": "SPECIAL,DEFENSE,ORG",
     "booking_max_minutes": "300",
     "booking_min_lead_minutes": "30",

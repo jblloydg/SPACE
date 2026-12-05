@@ -25,7 +25,7 @@ Error:
 | 200 / 201 / 204 | — | OK / created / deleted (hidden) |
 | 400 | `BAD_REQUEST` | malformed JSON or query |
 | 401 | `UNAUTHENTICATED` | no session and no valid API key |
-| 403 | `FORBIDDEN`, `CSRF_INVALID`, `SCOPE_MISSING` | role/permission missing, bad CSRF token, key lacks the scope |
+| 403 | `FORBIDDEN`, `CSRF_INVALID`, `SCOPE_MISSING`, `ADMIN_ACCOUNT_ONLY` | role/permission missing, bad CSRF token, key lacks the scope, the approval switch sent with an API key |
 | 404 | `NOT_FOUND` | unknown id (hidden rows count as not found) |
 | 405 | `METHOD_NOT_ALLOWED` | wrong method |
 | 409 | `CONFLICT` and specific codes (below) | business-rule clash; a state machine refuses a move |

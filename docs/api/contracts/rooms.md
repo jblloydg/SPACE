@@ -56,8 +56,8 @@ Conventions (envelope, error codes, auth, time grid): see [`_conventions.md`](_c
       "is_active": 1,
       "notes": "PCs not working; used as a plain room",
       "deleted_at": null,
-      "created_at": "2026-12-05 20:08:54",
-      "updated_at": "2026-12-05 20:08:54",
+      "created_at": "2026-12-05 20:19:04",
+      "updated_at": "2026-12-05 20:19:04",
       "photo_count": 0
     }
   ],

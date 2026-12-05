@@ -94,10 +94,12 @@ The first waiting person is promoted automatically ("Scheduled · name") when th
   "data": [
     {
       "code": "MAKEUP",
-      "label": "Make-up class"
+      "label": "Make-up class",
+      "needs_approval": false
     }
   ],
   "meta": {
+    "approval_required": true,
     "time_grid": {
       "step_minutes": 15,
       "from": "07:00",
@@ -207,7 +209,7 @@ The first waiting person is promoted automatically ("Scheduled · name") when th
       "decided_at": null,
       "decision_note": null,
       "cancel_reason": null,
-      "created_at": "2026-12-05 20:08:54"
+      "created_at": "2026-12-05 20:19:04"
     }
   ],
   "meta": {

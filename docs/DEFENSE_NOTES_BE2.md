@@ -145,7 +145,10 @@ Test: `tests/be2_scheduling_test.php` fires parallel requests and checks exactly
   students are told; dates already booked in the new room wait in the queue.
 
 - **Time grid:** 15-minute steps, 07:00–22:00 (settings). Booking rules: lead time 30 min, max 300 min.
-- **Approval needed:** SPECIAL, DEFENSE, ORG (setting `booking_approval_types`); others go straight to Approved.
+- **Approval needed:** a global admin switch `booking_approval_required`. On: SPECIAL, DEFENSE, ORG (setting
+  `booking_approval_types`) wait for the Program Head; others go straight to Approved. Off: every type is booked
+  straight away; the type and purpose are just the reason. Only a signed-in admin account can flip it
+  (`SettingsController::update()` refuses it from an API key; `ReservationType::needsApproval()` reads it).
 - **Release:** anonymous, no notification; public sees the room free, the section sees "There's no class in this hour".
   Program Head/Admin can see who (instructor's rule).
 - **Moved / online class:** teacher posts a room/time change or a Google Meet link for one date; students notified.

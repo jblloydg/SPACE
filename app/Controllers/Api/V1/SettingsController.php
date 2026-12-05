@@ -26,6 +26,10 @@ final class SettingsController extends Controller
         if ($input === []) {
             throw new ValidationException(['settings' => ['Nothing to update.']]);
         }
+        // The approval switch is changed only by a signed-in admin account, never through an API key.
+        if (array_key_exists('booking_approval_required', $input) && \App\Core\Auth::apiKey() !== null) {
+            throw new \App\Core\HttpException(403, 'Only an admin account (signed in) can turn booking approval on or off, not an API key.', [], 'ADMIN_ACCOUNT_ONLY');
+        }
         foreach ($input as $key => $value) {
             SettingsService::set((string) $key, trim((string) $value), $admin->id);
         }

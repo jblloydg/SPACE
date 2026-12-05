@@ -32,11 +32,17 @@ abstract class ReservationType
     abstract public function checks(User $user): array;
 
     /**
-     * Program Head approval? Admin setting booking_approval_types decides
-     * (default SPECIAL, DEFENSE, ORG); a mayor's booking always waits.
+     * Program Head approval?
+     *  - Global admin switch booking_approval_required = off -> never (every
+     *    type is booked straight away; the type/purpose is just the reason).
+     *  - On: the types in booking_approval_types wait (default SPECIAL,
+     *    DEFENSE, ORG), and a mayor's booking always waits.
      */
     public function needsApproval(User $user): bool
     {
+        if (!SettingsService::approvalRequired()) {
+            return false;
+        }
         if (!$user->hasRole('FACULTY') && !$user->isAdmin()) {
             return true;
         }

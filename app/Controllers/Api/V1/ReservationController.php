@@ -48,9 +48,14 @@ final class ReservationController extends Controller
 
     public function types(): void
     {
-        $this->user();
+        $user = $this->user();
+        // needs_approval is for this user under the current admin switch.
+        $types = array_map(
+            static fn ($t) => $t + ['needs_approval' => ReservationTypes::for($t['code'])->needsApproval($user)],
+            ReservationTypes::all()
+        );
         // meta.time_grid feeds the From/To pickers (15-minute steps, decision Dec 5).
-        $this->json(ReservationTypes::all(), 200, ['time_grid' => [
+        $this->json($types, 200, ['approval_required' => \App\Services\SettingsService::approvalRequired(), 'time_grid' => [
             'step_minutes' => \App\Services\TimeGrid::STEP_MINUTES,
             'from'         => \App\Services\TimeGrid::dayStart(),
             'to'           => \App\Services\TimeGrid::dayEnd(),

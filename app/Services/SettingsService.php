@@ -17,7 +17,7 @@ final class SettingsService
         'student_id_pattern', 'student_id_example', 'default_signup_role',
         // Scheduling engine (BE-2), see database/seeds/002_scheduling_seed.sql
         'schedule_day_start', 'schedule_day_end', 'booking_min_lead_minutes', 'booking_max_minutes',
-        'booking_approval_types', 'slot_lock_seconds', 'petition_min_default', 'qr_late_after_minutes',
+        'booking_approval_required', 'booking_approval_types', 'slot_lock_seconds', 'petition_min_default', 'qr_late_after_minutes',
         'api_rate_limit_per_minute',
     ];
 
@@ -30,6 +30,12 @@ final class SettingsService
         'qr_late_after_minutes'     => [0, 120],
         'api_rate_limit_per_minute' => [10, 10000],
     ];
+
+    /** Do bookings of the approval types wait for the Program Head? (global admin switch, default on) */
+    public static function approvalRequired(): bool
+    {
+        return self::get('booking_approval_required', '1') !== '0';
+    }
 
     /** Typed getter for the whole-number settings above. */
     public static function int(string $key, int $default): int
@@ -78,6 +84,16 @@ final class SettingsService
             if ($end <= $start) {
                 throw new ValidationException([$key => ['The day must end after it starts.']]);
             }
+        }
+        if ($key === 'booking_approval_required') {
+            // On/off switch: store it as '1' or '0' whatever the admin page sends.
+            $on = ['1', 'true', 'on', 'yes'];
+            $off = ['0', 'false', 'off', 'no'];
+            $v = strtolower($value);
+            if (!in_array($v, array_merge($on, $off), true)) {
+                throw new ValidationException([$key => ['Must be on (1) or off (0).']]);
+            }
+            $value = in_array($v, $on, true) ? '1' : '0';
         }
         if ($key === 'booking_approval_types') {
             $types = array_filter(array_map('trim', explode(',', strtoupper($value))));

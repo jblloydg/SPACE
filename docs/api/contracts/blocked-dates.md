@@ -47,7 +47,7 @@ INTEGRATION: the leader's HolidayAdapter (Nager.Date) inserts rows with source N
       "start_time": null,
       "created_by": null,
       "deleted_at": null,
-      "created_at": "2026-12-05 20:08:54"
+      "created_at": "2026-12-05 20:19:04"
     }
   ],
   "meta": {}

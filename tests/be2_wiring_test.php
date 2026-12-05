@@ -258,5 +258,27 @@ $f1->call('GET', '/api/v1/me');
 check('past APPROVED booking -> COMPLETED', $one('SELECT status FROM reservations WHERE id = ?', [$past]) === 'COMPLETED');
 check('expired lock deleted', $one("SELECT COUNT(*) FROM slot_locks WHERE lock_key = 'room:5:2000-01-01'") === '0' || $one("SELECT COUNT(*) FROM slot_locks WHERE lock_key = 'room:5:2000-01-01'") === 0);
 
+echo "\n[Admin switch: do defense / special / org bookings need approval?]\n";
+$t = $f1->call('GET', '/api/v1/reservations/types');
+check('switch is on by default', ($t[1]['meta']['approval_required'] ?? null) === true);
+check('defense needs approval while on', in_array(['code' => 'DEFENSE', 'needs_approval' => true], array_map(fn ($x) => ['code' => $x['code'], 'needs_approval' => $x['needs_approval']], $t[1]['data']), true));
+expect('Program Head cannot change it -> 403', $head->call('PUT', '/api/v1/settings', ['booking_approval_required' => '0']), 403);
+$key = expect('admin makes an API key with every scope', $admin->call('POST', '/api/v1/api-keys', ['name' => 'switch test', 'scopes' => ['*']]), 201)['key'] ?? '';
+$ch = curl_init("$base/api/v1/settings");
+curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => 'PUT', CURLOPT_RETURNTRANSFER => true, CURLOPT_POSTFIELDS => json_encode(['booking_approval_required' => '0']),
+    CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Accept: application/json', "X-API-Key: $key"]]);
+$raw = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+check('an API key cannot flip it -> 403 ADMIN_ACCOUNT_ONLY', $code === 403 && str_contains((string) $raw, 'ADMIN_ACCOUNT_ONLY'), (string) $raw);
+expect('bad value -> 422', $admin->call('PUT', '/api/v1/settings', ['booking_approval_required' => 'maybe']), 422);
+$set = expect('admin turns approval off', $admin->call('PUT', '/api/v1/settings', ['booking_approval_required' => 'off']), 200);
+check('stored as 0', ($set['booking_approval_required'] ?? '') === '0');
+$b = expect('Faculty Two books a defense', $f2->call('POST', '/api/v1/reservations', ['room_id' => 5, 'type' => 'DEFENSE', 'date' => '2026-12-18', 'start_time' => '13:00', 'end_time' => '14:00', 'purpose' => 'Defense F']), 201);
+check('booked straight away (APPROVED)', ($b['status'] ?? '') === 'APPROVED', $b['status'] ?? '');
+$m = expect('the mayor books an org activity', $mayor->call('POST', '/api/v1/reservations', ['room_id' => 5, 'type' => 'ORG', 'date' => '2026-12-18', 'start_time' => '15:00', 'end_time' => '16:00', 'purpose' => 'Org meeting', 'section_id' => 1]), 201);
+check('mayor booking also direct while off', ($m['status'] ?? '') === 'APPROVED', $m['status'] ?? '');
+expect('admin turns approval back on', $admin->call('PUT', '/api/v1/settings', ['booking_approval_required' => '1']), 200);
+$b2 = expect('Faculty Two books another defense', $f2->call('POST', '/api/v1/reservations', ['room_id' => 5, 'type' => 'DEFENSE', 'date' => '2026-12-18', 'start_time' => '09:00', 'end_time' => '10:00', 'purpose' => 'Defense G']), 201);
+check('waits for the Program Head again (PENDING)', ($b2['status'] ?? '') === 'PENDING', $b2['status'] ?? '');
+
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);
