@@ -75,7 +75,7 @@
 3. Provide a conflict-safe room reservation process with queueing, anonymous release and a transparent overwrite record.
 4. Record class attendance to confirm subject membership.
 5. Measure demand for petition and summer classes and turn approved petitions into scheduled classes.
-6. Provide the Program Head with reports on room usage and scheduling.
+6. Keep students and faculty informed through email and in-app notifications when classes, rooms or petitions change. *(Final proposal wording chosen by the leader on Dec 3; room-usage reports stay as an admin dashboard feature.)*
 
 ---
 
