@@ -81,7 +81,7 @@
 <text text-anchor="start" x="1772.5" y="-2634.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">datetime</text>
 </g>
 <!-- users -->
-<g id="node32" class="node">
+<g id="node33" class="node">
 <title>users</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1932,-2383.37 1932,-2706.37 2144,-2706.37 2144,-2383.37 1932,-2383.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1932,-2686.87 1932,-2705.87 2144,-2705.87 2144,-2686.87 1932,-2686.87"/>
@@ -499,7 +499,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="2031.49,-2710.7 2031.34,-2714.7 "/>
 </g>
 <!-- meeting_slots -->
-<g id="node9" class="node">
+<g id="node10" class="node">
 <title>meeting_slots</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1166.5,-1059.87 1166.5,-1249.87 1314.5,-1249.87 1314.5,-1059.87 1166.5,-1059.87"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1166.5,-1230.87 1166.5,-1249.87 1314.5,-1249.87 1314.5,-1230.87 1166.5,-1230.87"/>
@@ -572,7 +572,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="1168.42" cy="-1054.1" rx="3.2" ry="3.2"/>
 </g>
 <!-- offerings -->
-<g id="node11" class="node">
+<g id="node12" class="node">
 <title>offerings</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1423.5,-1917.87 1423.5,-2107.87 1581.5,-2107.87 1581.5,-1917.87 1423.5,-1917.87"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1423.5,-2088.87 1423.5,-2107.87 1581.5,-2107.87 1581.5,-2088.87 1423.5,-2088.87"/>
@@ -649,7 +649,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="1496.79,-1913.5 1496.56,-1909.51 "/>
 </g>
 <!-- rooms -->
-<g id="node22" class="node">
+<g id="node23" class="node">
 <title>rooms</title>
 <polygon fill="#fff7e0" stroke="transparent" points="1422,-931.87 1422,-1197.87 1583,-1197.87 1583,-931.87 1422,-931.87"/>
 <polygon fill="#7a5c00" stroke="transparent" points="1422.5,-1178.87 1422.5,-1197.87 1583.5,-1197.87 1583.5,-1178.87 1422.5,-1178.87"/>
@@ -936,8 +936,73 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="2018.39,-2706.47 2017.57,-2710.38 "/>
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="2016.91" cy="-2713.51" rx="3.2" ry="3.2"/>
 </g>
-<!-- enrollments -->
+<!-- calendar_events -->
 <g id="node7" class="node">
+<title>calendar_events</title>
+<polygon fill="#eef3fb" stroke="transparent" points="27,-2384.87 27,-2574.87 204,-2574.87 204,-2384.87 27,-2384.87"/>
+<polygon fill="#1f4e9b" stroke="transparent" points="27.5,-2555.87 27.5,-2574.87 204.5,-2574.87 204.5,-2555.87 27.5,-2555.87"/>
+<polygon fill="none" stroke="black" points="27.5,-2555.87 27.5,-2574.87 204.5,-2574.87 204.5,-2555.87 27.5,-2555.87"/>
+<text text-anchor="start" x="69.5" y="-2563.87" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">calendar_events</text>
+<polygon fill="none" stroke="black" points="27.5,-2536.87 27.5,-2555.87 51.5,-2555.87 51.5,-2536.87 27.5,-2536.87"/>
+<text text-anchor="start" x="31.5" y="-2543.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#b42318">PK</text>
+<polygon fill="none" stroke="black" points="51.5,-2536.87 51.5,-2555.87 133.5,-2555.87 133.5,-2536.87 51.5,-2536.87"/>
+<text text-anchor="start" x="55.5" y="-2544.87" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">id</text>
+<polygon fill="none" stroke="black" points="133.5,-2536.87 133.5,-2555.87 204.5,-2555.87 204.5,-2536.87 133.5,-2536.87"/>
+<text text-anchor="start" x="137.5" y="-2543.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">int(10)</text>
+<polygon fill="none" stroke="black" points="27.5,-2517.87 27.5,-2536.87 51.5,-2536.87 51.5,-2517.87 27.5,-2517.87"/>
+<text text-anchor="start" x="31.5" y="-2524.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="51.5,-2517.87 51.5,-2536.87 133.5,-2536.87 133.5,-2517.87 51.5,-2517.87"/>
+<text text-anchor="start" x="55.5" y="-2524.87" font-family="Helvetica,sans-Serif" font-size="10.00">source_type</text>
+<polygon fill="none" stroke="black" points="133.5,-2517.87 133.5,-2536.87 204.5,-2536.87 204.5,-2517.87 133.5,-2517.87"/>
+<text text-anchor="start" x="137.5" y="-2524.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">enum</text>
+<polygon fill="none" stroke="black" points="27.5,-2498.87 27.5,-2517.87 51.5,-2517.87 51.5,-2498.87 27.5,-2498.87"/>
+<text text-anchor="start" x="31.5" y="-2505.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="51.5,-2498.87 51.5,-2517.87 133.5,-2517.87 133.5,-2498.87 51.5,-2498.87"/>
+<text text-anchor="start" x="55.5" y="-2505.87" font-family="Helvetica,sans-Serif" font-size="10.00">source_id</text>
+<polygon fill="none" stroke="black" points="133.5,-2498.87 133.5,-2517.87 204.5,-2517.87 204.5,-2498.87 133.5,-2498.87"/>
+<text text-anchor="start" x="137.5" y="-2505.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">int(10)</text>
+<polygon fill="none" stroke="black" points="27.5,-2479.87 27.5,-2498.87 51.5,-2498.87 51.5,-2479.87 27.5,-2479.87"/>
+<text text-anchor="start" x="31.5" y="-2486.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#b42318">UQ</text>
+<polygon fill="none" stroke="black" points="51.5,-2479.87 51.5,-2498.87 133.5,-2498.87 133.5,-2479.87 51.5,-2479.87"/>
+<text text-anchor="start" x="55.5" y="-2486.87" font-family="Helvetica,sans-Serif" font-size="10.00">event_id</text>
+<polygon fill="none" stroke="black" points="133.5,-2479.87 133.5,-2498.87 204.5,-2498.87 204.5,-2479.87 133.5,-2479.87"/>
+<text text-anchor="start" x="137.5" y="-2486.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">varchar(100)</text>
+<polygon fill="none" stroke="black" points="27.5,-2460.87 27.5,-2479.87 51.5,-2479.87 51.5,-2460.87 27.5,-2460.87"/>
+<text text-anchor="start" x="31.5" y="-2467.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="51.5,-2460.87 51.5,-2479.87 133.5,-2479.87 133.5,-2460.87 51.5,-2460.87"/>
+<text text-anchor="start" x="55.5" y="-2468.87" font-family="Helvetica,sans-Serif" font-size="10.00">payload_hash</text>
+<text text-anchor="start" x="123.5" y="-2468.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#8a94a3">?</text>
+<polygon fill="none" stroke="black" points="133.5,-2460.87 133.5,-2479.87 204.5,-2479.87 204.5,-2460.87 133.5,-2460.87"/>
+<text text-anchor="start" x="137.5" y="-2467.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">char(32)</text>
+<polygon fill="none" stroke="black" points="27.5,-2441.87 27.5,-2460.87 51.5,-2460.87 51.5,-2441.87 27.5,-2441.87"/>
+<text text-anchor="start" x="31.5" y="-2448.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="51.5,-2441.87 51.5,-2460.87 133.5,-2460.87 133.5,-2441.87 51.5,-2441.87"/>
+<text text-anchor="start" x="55.5" y="-2449.87" font-family="Helvetica,sans-Serif" font-size="10.00">synced_at</text>
+<text text-anchor="start" x="105.5" y="-2449.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#8a94a3">?</text>
+<polygon fill="none" stroke="black" points="133.5,-2441.87 133.5,-2460.87 204.5,-2460.87 204.5,-2441.87 133.5,-2441.87"/>
+<text text-anchor="start" x="137.5" y="-2448.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">datetime</text>
+<polygon fill="none" stroke="black" points="27.5,-2422.87 27.5,-2441.87 51.5,-2441.87 51.5,-2422.87 27.5,-2422.87"/>
+<text text-anchor="start" x="31.5" y="-2429.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="51.5,-2422.87 51.5,-2441.87 133.5,-2441.87 133.5,-2422.87 51.5,-2422.87"/>
+<text text-anchor="start" x="55.5" y="-2430.87" font-family="Helvetica,sans-Serif" font-size="10.00">last_error</text>
+<text text-anchor="start" x="102.5" y="-2430.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#8a94a3">?</text>
+<polygon fill="none" stroke="black" points="133.5,-2422.87 133.5,-2441.87 204.5,-2441.87 204.5,-2422.87 133.5,-2422.87"/>
+<text text-anchor="start" x="137.5" y="-2429.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">varchar(255)</text>
+<polygon fill="none" stroke="black" points="27.5,-2403.87 27.5,-2422.87 51.5,-2422.87 51.5,-2403.87 27.5,-2403.87"/>
+<text text-anchor="start" x="31.5" y="-2410.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="51.5,-2403.87 51.5,-2422.87 133.5,-2422.87 133.5,-2403.87 51.5,-2403.87"/>
+<text text-anchor="start" x="55.5" y="-2410.87" font-family="Helvetica,sans-Serif" font-size="10.00">created_at</text>
+<polygon fill="none" stroke="black" points="133.5,-2403.87 133.5,-2422.87 204.5,-2422.87 204.5,-2403.87 133.5,-2403.87"/>
+<text text-anchor="start" x="137.5" y="-2410.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">timestamp</text>
+<polygon fill="none" stroke="black" points="27.5,-2384.87 27.5,-2403.87 51.5,-2403.87 51.5,-2384.87 27.5,-2384.87"/>
+<text text-anchor="start" x="31.5" y="-2391.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="51.5,-2384.87 51.5,-2403.87 133.5,-2403.87 133.5,-2384.87 51.5,-2384.87"/>
+<text text-anchor="start" x="55.5" y="-2391.87" font-family="Helvetica,sans-Serif" font-size="10.00">updated_at</text>
+<polygon fill="none" stroke="black" points="133.5,-2384.87 133.5,-2403.87 204.5,-2403.87 204.5,-2384.87 133.5,-2384.87"/>
+<text text-anchor="start" x="137.5" y="-2391.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">timestamp</text>
+</g>
+<!-- enrollments -->
+<g id="node8" class="node">
 <title>enrollments</title>
 <polygon fill="#eef3fb" stroke="transparent" points="874,-1579.37 874,-1788.37 1059,-1788.37 1059,-1579.37 874,-1579.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="874.5,-1768.87 874.5,-1787.87 1059.5,-1787.87 1059.5,-1768.87 874.5,-1768.87"/>
@@ -1010,7 +1075,7 @@
 <text text-anchor="start" x="992.5" y="-1585.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">varchar(255)</text>
 </g>
 <!-- join_requests -->
-<g id="node8" class="node">
+<g id="node9" class="node">
 <title>join_requests</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1153.5,-2142.37 1153.5,-2389.37 1327.5,-2389.37 1327.5,-2142.37 1153.5,-2142.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1153.5,-2369.87 1153.5,-2388.87 1327.5,-2388.87 1327.5,-2369.87 1153.5,-2369.87"/>
@@ -1158,7 +1223,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="1418.03" cy="-2092.54" rx="3.2" ry="3.2"/>
 </g>
 <!-- sections -->
-<g id="node24" class="node">
+<g id="node25" class="node">
 <title>sections</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1670,-3758.37 1670,-3967.37 1845,-3967.37 1845,-3758.37 1670,-3758.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1670.5,-3947.87 1670.5,-3966.87 1845.5,-3966.87 1845.5,-3947.87 1670.5,-3947.87"/>
@@ -1281,7 +1346,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="1414.82" cy="-1083.96" rx="3.2" ry="3.2"/>
 </g>
 <!-- notifications -->
-<g id="node10" class="node">
+<g id="node11" class="node">
 <title>notifications</title>
 <polygon fill="#fff7e0" stroke="transparent" points="1681.5,-3324.37 1681.5,-3495.37 1833.5,-3495.37 1833.5,-3324.37 1681.5,-3324.37"/>
 <polygon fill="#7a5c00" stroke="transparent" points="1681.5,-3475.87 1681.5,-3494.87 1833.5,-3494.87 1833.5,-3475.87 1681.5,-3475.87"/>
@@ -1362,7 +1427,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="1668.31,-3754.62 1666.58,-3751.01 "/>
 </g>
 <!-- subjects -->
-<g id="node30" class="node">
+<g id="node31" class="node">
 <title>subjects</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1665.5,-4842.37 1665.5,-5165.37 1849.5,-5165.37 1849.5,-4842.37 1665.5,-4842.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1665.5,-5145.87 1665.5,-5164.87 1849.5,-5164.87 1849.5,-5145.87 1665.5,-5145.87"/>
@@ -1503,7 +1568,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="2004.39" cy="-2376.15" rx="3.2" ry="3.2"/>
 </g>
 <!-- overwrites -->
-<g id="node12" class="node">
+<g id="node13" class="node">
 <title>overwrites</title>
 <polygon fill="#fff7e0" stroke="transparent" points="577,-163.37 577,-562.37 795,-562.37 795,-163.37 577,-163.37"/>
 <polygon fill="#7a5c00" stroke="transparent" points="577,-542.87 577,-561.87 795,-561.87 795,-542.87 577,-542.87"/>
@@ -1670,7 +1735,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="722.22" cy="-568.91" rx="3.2" ry="3.2"/>
 </g>
 <!-- reservations -->
-<g id="node19" class="node">
+<g id="node20" class="node">
 <title>reservations</title>
 <polygon fill="#fff7e0" stroke="transparent" points="310,-313.87 310,-731.87 498,-731.87 498,-313.87 310,-313.87"/>
 <polygon fill="#7a5c00" stroke="transparent" points="310,-712.87 310,-731.87 498,-731.87 498,-712.87 310,-712.87"/>
@@ -1875,7 +1940,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="2035.68" cy="-2375.81" rx="3.2" ry="3.2"/>
 </g>
 <!-- petitions -->
-<g id="node13" class="node">
+<g id="node14" class="node">
 <title>petitions</title>
 <polygon fill="#fff7e0" stroke="transparent" points="1138,-4101.87 1138,-4367.87 1343,-4367.87 1343,-4101.87 1138,-4101.87"/>
 <polygon fill="#7a5c00" stroke="transparent" points="1138.5,-4348.87 1138.5,-4367.87 1343.5,-4367.87 1343.5,-4348.87 1138.5,-4348.87"/>
@@ -1986,7 +2051,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="1662.95,-4882.26 1660.51,-4879.09 "/>
 </g>
 <!-- terms -->
-<g id="node31" class="node">
+<g id="node32" class="node">
 <title>terms</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1951.5,-4978.37 1951.5,-5187.37 2124.5,-5187.37 2124.5,-4978.37 1951.5,-4978.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1952,-5167.87 1952,-5186.87 2125,-5186.87 2125,-5167.87 1952,-5167.87"/>
@@ -2098,7 +2163,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="2030.93,-2710.71 2030.77,-2714.7 "/>
 </g>
 <!-- petition_availability -->
-<g id="node14" class="node">
+<g id="node15" class="node">
 <title>petition_availability</title>
 <polygon fill="#eef3fb" stroke="transparent" points="612,-4092.87 612,-4206.87 760,-4206.87 760,-4092.87 612,-4092.87"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="612,-4187.87 612,-4206.87 760,-4206.87 760,-4187.87 612,-4187.87"/>
@@ -2136,7 +2201,7 @@
 <text text-anchor="start" x="710" y="-4099.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">time</text>
 </g>
 <!-- petition_signatures -->
-<g id="node15" class="node">
+<g id="node16" class="node">
 <title>petition_signatures</title>
 <polygon fill="#eef3fb" stroke="transparent" points="890.5,-4102.87 890.5,-4216.87 1042.5,-4216.87 1042.5,-4102.87 890.5,-4102.87"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="890.5,-4197.87 890.5,-4216.87 1042.5,-4216.87 1042.5,-4197.87 890.5,-4197.87"/>
@@ -2208,7 +2273,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="2028.64,-2710.58 2028.42,-2714.58 "/>
 </g>
 <!-- pre_electives -->
-<g id="node16" class="node">
+<g id="node17" class="node">
 <title>pre_electives</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1956,-4647.87 1956,-4799.87 2120,-4799.87 2120,-4647.87 1956,-4647.87"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1956,-4780.87 1956,-4799.87 2120,-4799.87 2120,-4780.87 1956,-4780.87"/>
@@ -2259,33 +2324,33 @@
 <text text-anchor="start" x="2053" y="-4654.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">datetime</text>
 </g>
 <!-- rate_limits -->
-<g id="node17" class="node">
+<g id="node18" class="node">
 <title>rate_limits</title>
-<polygon fill="#eef3fb" stroke="transparent" points="32.5,-2384.87 32.5,-2460.87 198.5,-2460.87 198.5,-2384.87 32.5,-2384.87"/>
-<polygon fill="#1f4e9b" stroke="transparent" points="32.5,-2441.87 32.5,-2460.87 198.5,-2460.87 198.5,-2441.87 32.5,-2441.87"/>
-<polygon fill="none" stroke="black" points="32.5,-2441.87 32.5,-2460.87 198.5,-2460.87 198.5,-2441.87 32.5,-2441.87"/>
-<text text-anchor="start" x="85" y="-2449.87" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">rate_limits</text>
-<polygon fill="none" stroke="black" points="32.5,-2422.87 32.5,-2441.87 53.5,-2441.87 53.5,-2422.87 32.5,-2422.87"/>
-<text text-anchor="start" x="36.5" y="-2429.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#b42318">PK</text>
-<polygon fill="none" stroke="black" points="53.5,-2422.87 53.5,-2441.87 127.5,-2441.87 127.5,-2422.87 53.5,-2422.87"/>
-<text text-anchor="start" x="57.5" y="-2430.87" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">bucket</text>
-<polygon fill="none" stroke="black" points="127.5,-2422.87 127.5,-2441.87 198.5,-2441.87 198.5,-2422.87 127.5,-2422.87"/>
-<text text-anchor="start" x="131.5" y="-2429.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">varchar(100)</text>
-<polygon fill="none" stroke="black" points="32.5,-2403.87 32.5,-2422.87 53.5,-2422.87 53.5,-2403.87 32.5,-2403.87"/>
-<text text-anchor="start" x="36.5" y="-2410.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
-<polygon fill="none" stroke="black" points="53.5,-2403.87 53.5,-2422.87 127.5,-2422.87 127.5,-2403.87 53.5,-2403.87"/>
-<text text-anchor="start" x="57.5" y="-2410.87" font-family="Helvetica,sans-Serif" font-size="10.00">window_start</text>
-<polygon fill="none" stroke="black" points="127.5,-2403.87 127.5,-2422.87 198.5,-2422.87 198.5,-2403.87 127.5,-2403.87"/>
-<text text-anchor="start" x="131.5" y="-2410.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">datetime</text>
-<polygon fill="none" stroke="black" points="32.5,-2384.87 32.5,-2403.87 53.5,-2403.87 53.5,-2384.87 32.5,-2384.87"/>
-<text text-anchor="start" x="36.5" y="-2391.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
-<polygon fill="none" stroke="black" points="53.5,-2384.87 53.5,-2403.87 127.5,-2403.87 127.5,-2384.87 53.5,-2384.87"/>
-<text text-anchor="start" x="57.5" y="-2391.87" font-family="Helvetica,sans-Serif" font-size="10.00">hits</text>
-<polygon fill="none" stroke="black" points="127.5,-2384.87 127.5,-2403.87 198.5,-2403.87 198.5,-2384.87 127.5,-2384.87"/>
-<text text-anchor="start" x="131.5" y="-2391.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">int(10)</text>
+<polygon fill="#eef3fb" stroke="transparent" points="32.5,-2610.87 32.5,-2686.87 198.5,-2686.87 198.5,-2610.87 32.5,-2610.87"/>
+<polygon fill="#1f4e9b" stroke="transparent" points="32.5,-2667.87 32.5,-2686.87 198.5,-2686.87 198.5,-2667.87 32.5,-2667.87"/>
+<polygon fill="none" stroke="black" points="32.5,-2667.87 32.5,-2686.87 198.5,-2686.87 198.5,-2667.87 32.5,-2667.87"/>
+<text text-anchor="start" x="85" y="-2675.87" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00" fill="white">rate_limits</text>
+<polygon fill="none" stroke="black" points="32.5,-2648.87 32.5,-2667.87 53.5,-2667.87 53.5,-2648.87 32.5,-2648.87"/>
+<text text-anchor="start" x="36.5" y="-2655.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#b42318">PK</text>
+<polygon fill="none" stroke="black" points="53.5,-2648.87 53.5,-2667.87 127.5,-2667.87 127.5,-2648.87 53.5,-2648.87"/>
+<text text-anchor="start" x="57.5" y="-2656.87" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.00">bucket</text>
+<polygon fill="none" stroke="black" points="127.5,-2648.87 127.5,-2667.87 198.5,-2667.87 198.5,-2648.87 127.5,-2648.87"/>
+<text text-anchor="start" x="131.5" y="-2655.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">varchar(100)</text>
+<polygon fill="none" stroke="black" points="32.5,-2629.87 32.5,-2648.87 53.5,-2648.87 53.5,-2629.87 32.5,-2629.87"/>
+<text text-anchor="start" x="36.5" y="-2636.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="53.5,-2629.87 53.5,-2648.87 127.5,-2648.87 127.5,-2629.87 53.5,-2629.87"/>
+<text text-anchor="start" x="57.5" y="-2636.87" font-family="Helvetica,sans-Serif" font-size="10.00">window_start</text>
+<polygon fill="none" stroke="black" points="127.5,-2629.87 127.5,-2648.87 198.5,-2648.87 198.5,-2629.87 127.5,-2629.87"/>
+<text text-anchor="start" x="131.5" y="-2636.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">datetime</text>
+<polygon fill="none" stroke="black" points="32.5,-2610.87 32.5,-2629.87 53.5,-2629.87 53.5,-2610.87 32.5,-2610.87"/>
+<text text-anchor="start" x="36.5" y="-2617.87" font-family="Helvetica,sans-Serif" font-size="10.00"> </text>
+<polygon fill="none" stroke="black" points="53.5,-2610.87 53.5,-2629.87 127.5,-2629.87 127.5,-2610.87 53.5,-2610.87"/>
+<text text-anchor="start" x="57.5" y="-2617.87" font-family="Helvetica,sans-Serif" font-size="10.00">hits</text>
+<polygon fill="none" stroke="black" points="127.5,-2610.87 127.5,-2629.87 198.5,-2629.87 198.5,-2610.87 127.5,-2610.87"/>
+<text text-anchor="start" x="131.5" y="-2617.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">int(10)</text>
 </g>
 <!-- remember_tokens -->
-<g id="node18" class="node">
+<g id="node19" class="node">
 <title>remember_tokens</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1672,-3097.87 1672,-3287.87 1843,-3287.87 1843,-3097.87 1672,-3097.87"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1672.5,-3268.87 1672.5,-3287.87 1843.5,-3287.87 1843.5,-3268.87 1672.5,-3268.87"/>
@@ -2433,7 +2498,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="2033.71,-2379.27 2033.61,-2375.27 "/>
 </g>
 <!-- reservation_queue -->
-<g id="node20" class="node">
+<g id="node21" class="node">
 <title>reservation_queue</title>
 <polygon fill="#fff7e0" stroke="transparent" points="0,-2044.87 0,-2348.87 231,-2348.87 231,-2044.87 0,-2044.87"/>
 <polygon fill="#7a5c00" stroke="transparent" points="0.5,-2329.87 0.5,-2348.87 231.5,-2348.87 231.5,-2329.87 0.5,-2329.87"/>
@@ -2597,7 +2662,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="2027.97,-2710.57 2027.73,-2714.56 "/>
 </g>
 <!-- roles -->
-<g id="node21" class="node">
+<g id="node22" class="node">
 <title>roles</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1956,-4516.37 1956,-4611.37 2120,-4611.37 2120,-4516.37 1956,-4516.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1956,-4591.87 1956,-4610.87 2120,-4610.87 2120,-4591.87 1956,-4591.87"/>
@@ -2630,7 +2695,7 @@
 <text text-anchor="start" x="2053" y="-4522.87" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#5b6573">varchar(255)</text>
 </g>
 <!-- room_photos -->
-<g id="node23" class="node">
+<g id="node24" class="node">
 <title>room_photos</title>
 <polygon fill="#fff7e0" stroke="transparent" points="1160,-742.37 1160,-875.37 1321,-875.37 1321,-742.37 1160,-742.37"/>
 <polygon fill="#7a5c00" stroke="transparent" points="1160.5,-855.87 1160.5,-874.87 1321.5,-874.87 1321.5,-855.87 1160.5,-855.87"/>
@@ -2727,7 +2792,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="2029.08" cy="-2713.63" rx="3.2" ry="3.2"/>
 </g>
 <!-- settings -->
-<g id="node25" class="node">
+<g id="node26" class="node">
 <title>settings</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1671,-2873.87 1671,-2987.87 1844,-2987.87 1844,-2873.87 1671,-2873.87"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1671.5,-2968.87 1671.5,-2987.87 1844.5,-2987.87 1844.5,-2968.87 1671.5,-2968.87"/>
@@ -2778,7 +2843,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="1964.5" cy="-2712.95" rx="3.2" ry="3.2"/>
 </g>
 <!-- slot_changes -->
-<g id="node26" class="node">
+<g id="node27" class="node">
 <title>slot_changes</title>
 <polygon fill="#eef3fb" stroke="transparent" points="577,-811.37 577,-1096.37 795,-1096.37 795,-811.37 577,-811.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="577,-1076.87 577,-1095.87 795,-1095.87 795,-1076.87 577,-1076.87"/>
@@ -2919,7 +2984,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="2028.87" cy="-2375.9" rx="3.2" ry="3.2"/>
 </g>
 <!-- slot_locks -->
-<g id="node27" class="node">
+<g id="node28" class="node">
 <title>slot_locks</title>
 <polygon fill="#fff7e0" stroke="transparent" points="1684.5,-2139.87 1684.5,-2253.87 1830.5,-2253.87 1830.5,-2139.87 1684.5,-2139.87"/>
 <polygon fill="#7a5c00" stroke="transparent" points="1684.5,-2234.87 1684.5,-2253.87 1830.5,-2253.87 1830.5,-2234.87 1684.5,-2234.87"/>
@@ -2968,7 +3033,7 @@
 <polyline fill="none" stroke="#5b6573" stroke-width="1.1" points="1932.88,-2380.02 1930.55,-2376.77 "/>
 </g>
 <!-- slot_releases -->
-<g id="node28" class="node">
+<g id="node29" class="node">
 <title>slot_releases</title>
 <polygon fill="#fff7e0" stroke="transparent" points="877,-1824.37 877,-1957.37 1056,-1957.37 1056,-1824.37 877,-1824.37"/>
 <polygon fill="#7a5c00" stroke="transparent" points="877.5,-1937.87 877.5,-1956.87 1056.5,-1956.87 1056.5,-1937.87 877.5,-1937.87"/>
@@ -3035,7 +3100,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="1926.69" cy="-2395.88" rx="3.2" ry="3.2"/>
 </g>
 <!-- student_profiles -->
-<g id="node29" class="node">
+<g id="node30" class="node">
 <title>student_profiles</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1662,-4653.87 1662,-4805.87 1853,-4805.87 1853,-4653.87 1662,-4653.87"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1662.5,-4786.87 1662.5,-4805.87 1853.5,-4805.87 1853.5,-4786.87 1662.5,-4786.87"/>
@@ -3117,7 +3182,7 @@
 <ellipse fill="none" stroke="#5b6573" stroke-width="1.1" cx="1949.78" cy="-4782.4" rx="3.2" ry="3.2"/>
 </g>
 <!-- user_roles -->
-<g id="node33" class="node">
+<g id="node34" class="node">
 <title>user_roles</title>
 <polygon fill="#eef3fb" stroke="transparent" points="1674.5,-4522.37 1674.5,-4617.37 1840.5,-4617.37 1840.5,-4522.37 1674.5,-4522.37"/>
 <polygon fill="#1f4e9b" stroke="transparent" points="1674.5,-4597.87 1674.5,-4616.87 1840.5,-4616.87 1840.5,-4597.87 1674.5,-4597.87"/>

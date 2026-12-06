@@ -53,6 +53,7 @@ final class AuditLogger
     public const API_KEY_CREATE    = 'api_key.create';
     public const API_KEY_REVOKE    = 'api_key.revoke';
     public const PETITION          = 'petition';
+    public const INTEGRATION       = 'integration';   // test email, calendar sync, holiday sync, imports/exports
 
     public static function log(string $action, string $entityType, ?int $entityId = null, array $details = [], ?int $actorId = null): void
     {

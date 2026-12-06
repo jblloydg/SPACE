@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Patterns\Observer\EventBus;
 use App\Core\Database;
 use App\Core\HttpException;
 use App\Core\ValidationException;
@@ -73,6 +74,7 @@ final class ReservationService
                 [$req['room_id'], $type->code(), $req['date'], $req['start_time'], $req['end_time'], $user->id,
                  $data['purpose'], $req['offering_id'], $req['section_id'], $status, $status === 'APPROVED' ? date('Y-m-d H:i:s') : null]
             );
+            EventBus::publish('reservation.changed', ['ids' => [$id]]); // approved straight away -> shared calendar
             LockService::release(LockService::roomKey($req['room_id'], $req['date']), $user);
 
             if ($status === 'PENDING') {
@@ -117,7 +119,8 @@ final class ReservationService
             NotificationService::notify((int) $res['requested_by'], 'RESERVATION_APPROVED', 'Room request approved',
                 "{$res['purpose']} · {$res['reservation_date']} " . substr($res['start_time'], 0, 5), "/reservations/$id");
             AuditLogger::log(AuditLogger::APPROVAL, 'reservation', $id, ['decision' => 'APPROVED', 'note' => $note]);
-            // INTEGRATION: Observer -> CalendarAdapter adds approved bookings to the shared IT calendar.
+            // Observer: the approved booking goes on the shared IT calendar (after commit).
+            EventBus::publish('reservation.changed', ['ids' => [$id]]);
         });
         return self::show($user, $id);
     }
@@ -139,6 +142,7 @@ final class ReservationService
             NotificationService::notify((int) $res['requested_by'], 'RESERVATION_REJECTED', 'Room request declined',
                 "{$res['purpose']}" . ($note ? " — $note" : ''), "/reservations/$id");
             AuditLogger::log(AuditLogger::APPROVAL, 'reservation', $id, ['decision' => 'REJECTED', 'note' => $note]);
+            EventBus::publish('reservation.changed', ['ids' => [$id]]);
             // A PENDING request keeps the room busy (OccupancyService), so declining
             // it frees the slot: the first person waiting in the queue gets it.
             if ($res['on_overwrite_id'] === null) {
@@ -162,6 +166,7 @@ final class ReservationService
             $new = ReservationState::for($res['status'])->cancel();
             $db->execute('UPDATE reservations SET status = ?, cancelled_by = ?, cancel_reason = ? WHERE id = ?', [$new, $user->id, $reason, $id]);
             AuditLogger::log(AuditLogger::RESERVATION_STATE, 'reservation', $id, ['status' => $new, 'reason' => $reason]);
+            EventBus::publish('reservation.changed', ['ids' => [$id]]); // off the shared calendar
             QueueService::promote((int) $res['room_id'], $res['reservation_date']);
         });
         return self::show($user, $id);
@@ -179,6 +184,7 @@ final class ReservationService
         }
         if (isset($data['purpose'])) {
             self::db()->execute('UPDATE reservations SET purpose = ? WHERE id = ?', [$data['purpose'], $id]);
+            EventBus::publish('reservation.changed', ['ids' => [$id]]); // the calendar shows the purpose
         }
         return self::show($user, $id);
     }

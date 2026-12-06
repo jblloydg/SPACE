@@ -4,6 +4,7 @@ Team of 5: Project Leader (solo) · Front-end pair (FE-1, FE-2) · Back-end pair
 
 > **Anti-bottleneck rules (CLAUDE.md §20) apply to everyone:** contract first, mock data, Fake adapters, dev-only login, one owner per shared thing, seed data early, small PRs with peer review.
 > Due dates are flexible. What matters is the **build order** (section 7), because some work depends on other work being done first.
+> **Status Dec 6, 2026:** the back end (BE-1, BE-2 and L's adapters + Observer) is **finished and merged**. FE-2 and BE-2 swapped people on Dec 5. The front-end pair now builds every page from **`docs/planning/FRONTEND-HANDOFF.md`** (pages, endpoints, statuses, UI rules) against the real API. Lines marked *(Dec 5–6)* below replace older wording.
 > Names: **L** = ______ · **FE-1** = ______ · **FE-2** = ______ · **BE-1** = ______ · **BE-2** = ______
 
 ---
@@ -73,18 +74,21 @@ Scaffold · both repos · all adapters · integrated system · milestone reports
 **Student pages**
 - Google sign-in page
 - **First-login profile form**: Last, First, Middle name, suffix, "No middle name", Student ID
-- **My Schedule**: day and week views; badges for "Overwritten / Moved / No class this hour"; change highlights
+- **My Schedule**: day and week views; badges for every class status (Scheduled, Moved, Online + Meet link, "There's no class in this hour", Waiting for the room, Overwritten, Holiday, Suspended); past classes gray, next class highlighted *(Dec 5–6)*; change highlights
 - **Download My Schedule** as an image (phone wallpaper size) and as a PDF
 - **Join requests**: regular (whole section) and irregular (pick subjects from several sections); "My Requests" status list
 - **Vacant Room Finder**: free now / chosen time and duration / minimum capacity
 - Room detail page: today's and this week's schedule
 - **Petitions**: browse petitions, sign one, pick available days and times
 - My Attendance (per subject)
+- **My QR** (account QR drawn in the browser from `GET /me/qr`; reset button) *(Dec 5–6)*
 - Notifications page and bell, announcements
 - Settings: theme, preferred timetable view (day/week)
 
 **Mayor additions**
 - Pending join requests for their section (**confirm only, no remove**)
+- **QR scan screen** for sessions where the teacher allowed the mayor (shows only the scanned name, never the list) *(Dec 5–6)*
+- Room requests for review sessions / org activities
 
 ### Deliverables
 Figma style guide and student prototype · all student and mayor pages · schedule download · screenshots of every student page
@@ -109,9 +113,9 @@ The UI flow; how pages call the API; where sessions and cookies appear (login st
 - Dashboard and **My Timetable**
 - **Claim subjects**: list of unclaimed offerings; "Claimed by [Teacher]" state
 - **Meeting slots editor**: lecture/lab, room, day, time (weekly default)
-- **Release this week's slot** (anonymous)
+- **Class on/off toggle** per date or weekly (anonymous), **Move** and **Online** (Meet link) for one date *(Dec 5–6)*
 - **Reservations**: create (by type), view conflicts and suggestions, **join the queue**, **overwrite** (shows the chain: original → overwritten by …)
-- **Attendance roll call**: open a session, mark Present / Absent / Late / Excused
+- **Attendance**: open a session with the **room used** (+ "Others…"), roll call Present / Absent / Late / Excused, QR mode + phone-camera scanner *(Dec 5–6)*
 - Enrolled students list with **Remove**; pending join requests with **Confirm**
 
 **Batch Adviser pages**
@@ -122,15 +126,16 @@ The UI flow; how pages call the API; where sessions and cookies appear (login st
 **Program Head pages**
 - Approvals queue
 - Petitions: demand dashboard (count per subject, best time slot), **open a class**, confirm a teacher's claim
-- **Overwrite disputes**: view the chain, undo an overwrite
-- Reports and **anonymous** statistics (no names on released classes)
+- ~~Overwrite disputes~~ — removed *(Dec 5: the Program Head cannot undo or change overwrites)*
+- Reports: daily class status (who teaches today, online, no class), faculty activity per month, **teaching load with student counts**, room usage; CSV / Google Sheets export *(Dec 5–6)*
+- Announcements
 
 **Admin pages**
 - Terms, pre-electives (BAN, MGD, MMD…), rooms (with photos), subjects
 - Users and role assignment (Student, Mayor, Faculty, Batch Adviser, Program Head, Admin)
 - **Blocked dates and class suspensions**
-- **Google Sheets import/export** screen
-- Settings (booking rules, petition minimum, lock timeout) and **API keys** management
+- **Import/export** screen (Google Sheet or CSV file) and **Integrations** page (fake/real services, calendar sync, test email) *(Dec 6)*
+- Settings (booking rules, **approval switch** + approval types, email notifications, petition minimum, lock timeout, QR late minutes, Student ID format) and **API keys** management; audit log
 - Admin dashboard charts: room usage, peak hours, reservations per type, petition demand
 
 ### Deliverables
@@ -263,6 +268,8 @@ Router and middleware · API key system · rooms and timetables · reservations 
 6. **BE-2:** petitions and clustering → **FE-1/FE-2:** petition pages and dashboard
 7. **Everyone:** full CRUD check, Postman, bug hunt, performance tests, security review
 8. **FE pair:** screenshots · **BE-1:** final ERD · **L:** documentation, release tag, defense
+
+*(Dec 6)* Steps 1–7 are done for the back end. What is left: FE pages (`FRONTEND-HANDOFF.md` §6) → L integrates FE handovers daily and runs the demo path → step 8.
 
 Proposal work comes **before** step 1: L (slides 1–5), FE pair (Figma prototype), BE-1 (room list + class schedule + ERD draft), BE-2 (interview + proof of the problem).
 

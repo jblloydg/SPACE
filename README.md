@@ -3,7 +3,7 @@
 
 A web-based class schedule tracking, attendance, room reservation and petition class management system for the IT Program of DOrSU.
 
-> Status: **v1.0.0 in planning.** Project scaffold comes next (Brief 00).
+> Status (Dec 6, 2026): **back end v1.0.0 finished** (API, database, outside services, tests). **Front end in progress.**
 
 ## Stack
 PHP 8 (OOP, MVC, Composer) · MySQL 8 · HTML5 / CSS3 / JavaScript (ES6) · Bootstrap 5 · Chart.js · XAMPP
@@ -11,6 +11,9 @@ PHP 8 (OOP, MVC, Composer) · MySQL 8 · HTML5 / CSS3 / JavaScript (ES6) · Boot
 **APIs:** Google OAuth 2.0 · Google Calendar · Google Sheets · Brevo · Nager.Date · Google reCAPTCHA
 
 ## Start here
+- **`docs/SYSTEM-OVERVIEW.md`**: the whole system in plain language (features, rules, pages, architecture, how to run and test).
+- **`docs/planning/FRONTEND-HANDOFF.md`**: front-end pair, start here (pages, endpoints, statuses, UI rules).
+- **`docs/API.md`** and **`docs/api/contracts/`**: every endpoint with real examples.
 - **`CLAUDE.md`**: the master project guide (requirements, features, rules, stack, database, API, workflow). Claude Code reads it automatically.
 - **`docs/planning/SPACE-Role-Assignments.md`**: who builds what.
 - **`docs/planning/SPACE-Member-Prompts.md`**: copy your own block into your AI assistant.
@@ -18,11 +21,13 @@ PHP 8 (OOP, MVC, Composer) · MySQL 8 · HTML5 / CSS3 / JavaScript (ES6) · Boot
 - **`docs/planning/COMMUNICATION.md`**: how we communicate (group chat templates, handovers, GitHub issues, working with AI).
 - **`CLAUDE.md` §20**: anti-bottleneck rules (contracts first, mocks, fake adapters, dev-only login, who owns what). **§21**: current status and next steps.
 
-## Setup (once the scaffold is pushed)
+## Setup
 1. Clone into `C:\xampp\htdocs\` (so the folder is `C:\xampp\htdocs\SPACE`).
 2. Copy `.env.example` to `.env`. Keep all drivers on `fake`/`dev`: you can work without any Google or Brevo keys. **Never commit `.env`.**
-3. Run `composer install`.
-4. Create the MySQL database `space` in phpMyAdmin and run the migrations.
+3. No `composer install` needed: `app/autoload.php` loads the classes (Composer is optional).
+4. Create the MySQL database `space` in phpMyAdmin, then `php database/migrate.php --fresh --seed` (or import `database/space_db.sql`).
+5. Open `http://localhost/SPACE/public/login` → "Log in as a seeded test user". Or `php -S 127.0.0.1:8000 -t public public/index.php`.
+6. Tests: see `tests/tools/README.md` and `docs/WIRING.md`.
 
 ## Repositories
 | Repo | Who works here |

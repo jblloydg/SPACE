@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Patterns\Observer\EventBus;
 use App\Core\Database;
 use App\Core\HttpException;
 use App\Domain\User;
@@ -124,6 +125,7 @@ final class QueueService
                  $req['offering_id'], $req['section_id'], $status, $status === 'APPROVED' ? date('Y-m-d H:i:s') : null]
             );
             $db->execute("UPDATE reservation_queue SET status = 'SCHEDULED', scheduled_reservation_id = ? WHERE id = ?", [$resId, $q['id']]);
+            EventBus::publish('reservation.changed', ['ids' => [$resId]]);
             $room = $db->fetchValue('SELECT code FROM rooms WHERE id = ?', [$roomId]);
             NotificationService::notify($user->id, 'QUEUE_SCHEDULED', "You got $room from the queue",
                 "Scheduled · you on $date {$req['start_time']}–{$req['end_time']}" . ($status === 'PENDING' ? ' (waiting for approval)' : '') . '.',

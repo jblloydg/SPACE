@@ -69,7 +69,10 @@ Use a key: header "X-API-Key: space_…" on any /api/v1 call (no login, no CSRF)
       "notifications",
       "announcements",
       "reports",
-      "api-keys"
+      "api-keys",
+      "imports",
+      "exports",
+      "integrations"
     ],
     "levels": [
       "read",

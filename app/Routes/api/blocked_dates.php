@@ -11,5 +11,6 @@ use App\Controllers\Api\V1\BlockedDateController;
 use App\Core\Router;
 
 return static function (Router $r): void {
+    $r->post('/blocked-dates/sync', [BlockedDateController::class, 'sync']); // copy public holidays (Nager.Date)
     $r->resource('/blocked-dates', BlockedDateController::class);
 };

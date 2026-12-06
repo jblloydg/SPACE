@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Web;
 
+use App\Adapters\Adapters;
 use App\Auth\GoogleAuthAdapter;
 use App\Core\Auth;
 use App\Core\Controller;
@@ -20,20 +21,28 @@ final class AuthController extends Controller
 {
     public function loginPage(): void
     {
-        if (Auth::user() !== null) {
-            Response::redirect('/demo/state');
+        if (($user = Auth::user()) !== null) {
+            Response::redirect(PageController::homeFor($user));
             return;
         }
         View::render('auth/login', [
             'flash'      => Session::getFlash(),
             'devLogin'   => self::devLoginEnabled(),
             'domain'     => Env::get('SCHOOL_EMAIL_DOMAIN'),
+            'captchaKey' => Adapters::captcha()->siteKey(), // null with the fake driver: no widget
         ]);
     }
 
     /** GET /auth/google?remember=1 -> redirect to Google. */
     public function redirectToGoogle(): void
     {
+        // reCAPTCHA (RECAPTCHA_DRIVER=google with keys set): the login form sends the widget's token.
+        $captcha = Adapters::captcha();
+        if ($captcha->enabled() && !$captcha->verify((string) $this->request->query('g-recaptcha-response', ''), $this->request->ip())) {
+            Session::flash('error', "Please tick \"I'm not a robot\" first.");
+            Response::redirect('/login');
+            return;
+        }
         try {
             $service = new LoginService(new GoogleAuthAdapter());
             header('Location: ' . $service->begin((bool) $this->request->query('remember')));
@@ -102,7 +111,7 @@ final class AuthController extends Controller
     private function afterLogin($user): void
     {
         Session::flash('success', 'Welcome, ' . ($user->row['first_name'] ?: $user->email) . '!');
-        Response::redirect($user->isProfileComplete() ? '/demo/state' : '/profile');
+        Response::redirect($user->isProfileComplete() ? PageController::homeFor($user) : '/profile');
     }
 
     /**

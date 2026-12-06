@@ -24,6 +24,8 @@ accounts.md
 !/public/uploads/.gitkeep
 /storage/cache/*
 /storage/logs/*
+/storage/fake-sheets/
+/storage/fake-calendar.json
 !/storage/**/.gitkeep
 *.log
 

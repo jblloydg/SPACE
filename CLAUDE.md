@@ -1,7 +1,7 @@
 # CLAUDE.md — SPACE v1.0.0
 ## IT Program Class Scheduling, Attendance & Room Reservation System (DOrSU IT Program)
 
-> **Handoff from Claude chat (planner/reviewer) to Claude Code (builder).** Compiled Nov 30, 2026.
+> **Handoff from Claude chat (planner/reviewer) to Claude Code (builder).** Compiled Nov 30, 2026; **updated Dec 6, 2026** with every decision made while building the back end (Dec 3–6). The full plain-language description of the finished system is `docs/SYSTEM-OVERVIEW.md`; the front end's build guide is `docs/planning/FRONTEND-HANDOFF.md`.
 > Save this file as `CLAUDE.md` at the repo root. Claude chat writes numbered **Briefs**; the project leader pastes them here; Claude Code builds and returns a **Report** (format in §17).
 > Markers: ✅ decided · 🟡 proposed/default (build it this way unless told otherwise) · ❓ open question (use the stated default until answered)
 >
@@ -83,10 +83,10 @@
 | Role | Can do |
 |---|---|
 | **Student** | Sign in; complete profile; request to join a section (regular) or individual subjects (irregular); view **My Schedule** and download it; check whether a class is held this hour; vacant-room finder; file petitions; view own attendance |
-| **Mayor** (class representative; can be assigned to a student at any time, even early) | Student + **confirm** join requests for their section (**cannot remove students**); request rooms for review sessions / org activities. ❓ Taking attendance: default **no** (teacher only) |
-| **Faculty (Teacher)** | **Claim** a section's subject; confirm or **remove** students in their subject+section; **take attendance** (manual roll call); set/maintain their weekly default schedule; release a class slot (anonymous); reserve, queue for, or **overwrite** rooms |
+| **Mayor** (class representative; can be assigned to a student at any time, even early) | Student + **confirm** join requests for their section (**cannot remove students**); request rooms for review sessions / org activities. Attendance: ✅ the mayor can **scan QR codes only when the teacher turns on QR mode "Teacher + mayor"**, and never sees the attendance list |
+| **Faculty (Teacher)** | **Claim** a section's subject; confirm or **remove** students in their subject+section; **take attendance** (roll call + QR); set/maintain their weekly default schedule; turn a class off/on (anonymous), move it or put it online for a date; reserve, queue for, or **overwrite** rooms |
 | **Batch Adviser** | Manage sections for their batch; assign **which section owns which subject**; confirm or remove students; can reassign a claimed subject (default) |
-| **Program Head** | Approve requests that need approval (e.g., petition classes opening, special room requests); resolve overwrite disputes; view reports and anonymous statistics |
+| **Program Head** | Approve requests that need approval (e.g., petition classes opening, special room requests); view reports (who teaches each day, teaching load, room usage, petition demand); post announcements. ✅ (Dec 5) **No part in overwrites**: cannot undo or change them and is not notified |
 | **Admin** (program secretary / system admin) | Terms, pre-elective list, rooms, subjects, users and role assignment, blocked dates and class suspensions, Google Sheets import/export, settings, API keys |
 
 A user may hold more than one role (e.g., a faculty member who is also a batch adviser), so use a `user_roles` table.
@@ -109,12 +109,13 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
 - **Subjects** come from the IT curriculum (code, title, units, year level, pre-elective if any).
 - An **offering** = one subject for one section in one term. The **batch adviser** decides which section owns which subject (especially for the 3rd/4th-year pre-electives).
 - **Teachers freely claim** an offering.
-  - ❓ Default: **first claim wins**; others see "Claimed by [Teacher]"; the batch adviser or admin can reassign.
+  - ✅ **First claim wins**; others see "Claimed by [Teacher]"; the batch adviser of the section or the admin can reassign.
 - ❓ **Lecture/lab split** (different teacher, room or time): default — an offering has one or more **meeting slots** (each with its own type Lecture/Lab, room, day, time), and one claiming teacher. Design the table so a per-slot teacher can be added later.
 
 ### 4.3 Weekly default schedule ✅
 - Each offering's meeting slots form a **weekly default schedule** that repeats automatically every week until changed or until the term ends; teachers never re-enter it weekly.
-- ❓ Who sets room/day/time — default: the **claiming teacher** sets or edits it, with the conflict check (§4.6); the admin can bulk-import from **Google Sheets** (CSV upload fallback).
+- ✅ Who sets room/day/time: the **claiming teacher**, the section's **batch adviser**, the Program Head or the admin, with the weekly conflict check (room, teacher and section must be free every week); the admin can bulk-import from **Google Sheets** (CSV upload fallback).
+- ✅ A permanent room/day/time change tells the enrolled students; the old room's future dates go to the queue; future dates where the new room already has a one-off booking wait in the queue (the class comes back by itself when it frees up).
 
 ### 4.4 Joining sections/subjects ✅
 - **Regular** students request to join a **whole section** (all its offerings).
@@ -140,22 +141,28 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
 - **Conflict check:** the **room** must be free; for class-related types, the **teacher** and the **section** must also be free.
 - 🟡 Smart alternatives: on a conflict, suggest other free rooms or time slots.
 - Booking rules (admin settings): operating hours, minimum lead time, maximum duration.
+- ✅ **15-minute time grid**, 07:00–22:00 by default (settings `schedule_day_start` / `schedule_day_end`); every time picker uses 15-minute steps.
+- ✅ **Approval switch (admin only, global):** setting `booking_approval_required`. **Off** → every request is approved at once (only the reason differs per type). **On** → the types in `booking_approval_types` (default SPECIAL, DEFENSE, ORG) wait for the Program Head when a teacher asks; requests from students/mayors always wait. Only an admin session can flip it (not an API key).
 - Status flow: **Pending → Approved / Rejected → Completed**, or **Cancelled / Overwritten**. Types that don't need approval go straight to Approved.
-- **Holidays and blocked dates:** synced from Nager.Date into `blocked_dates`, plus admin-added dates (Eid'l Fitr/Adha, local holidays, sudden proclamations). **Class suspensions:** the admin declares one → affected bookings are cancelled and everyone affected is notified.
+- **Holidays and blocked dates:** synced from Nager.Date into `blocked_dates` (admin button or `php database/sync_holidays.php <year>`), plus admin-added dates (Eid'l Fitr/Adha, local holidays, sudden proclamations). ✅ A holiday added later **keeps existing bookings** (only new bookings are blocked; classes show HOLIDAY). **Class suspensions:** the admin declares one → affected bookings are cancelled, queues on those dates close, and everyone affected is notified.
+- ✅ **Delete = hide:** rooms, subjects, blocked dates, announcements, users and enrollments are hidden (`deleted_at`), never really deleted, so history stays.
 
 ### 4.7 Anonymous release ✅
-- When a teacher won't hold a class, they **release** that week's slot.
+- ✅ **Class on/off toggle.** When a teacher won't hold a class, they turn it **off** for one **DATE** or **WEEKLY** (that date and every later one this term).
 - The public sees the room as **Available**, **without the teacher's name**.
 - **No notification is sent.** Anyone who checks that hour (including the section's students) sees **"There's no class in this hour."**
-- The Program Head sees only **anonymous totals**, never who released.
+- ✅ (changed Dec 5) The **Program Head and admin can see who released** (in the releases list and the daily/faculty reports, for the instructor's teaching-load requirement). Students and other teachers never see it.
+- ✅ Turning the class back **on** while someone has booked the room meanwhile puts the teacher in the **queue as the schedule owner** ("Queue · name (schedule owner)", no special priority); the class shows `WAITING_ROOM` and comes back by itself when the room frees up.
+- ✅ A teacher can also mark one date **MOVED** (other room/time) or **ONLINE** (with a Google Meet link); the old room is freed for the queue.
 
 ### 4.8 Queue ✅
-- A user can **queue** for a taken slot. If the slot is released or cancelled, the **first in the queue** gets it (or is offered it with a short acceptance window 🟡).
+- A user can **queue** for a taken slot. ✅ If the slot is released, cancelled, moved, put online or an overwrite is undone, the **first in the queue automatically gets it** ("Scheduled · name") and is notified; there is no acceptance window. Order = time of joining (milliseconds).
 
 ### 4.9 Overwrite ✅
 - A teacher can **overwrite** a room booking (e.g., the owner forgot to release it). Teachers are trusted, so no prior approval is needed.
-- The slot shows **"Overwritten by [Name]"**, and the **original owner stays visible** for disputes.
-- The original owner is notified 🟡; every overwrite goes into the audit log; the **Program Head resolves disputes** (and can undo an overwrite: Command pattern).
+- ✅ Words on screen: **"Reserved · (name)"** = the original holder; **"Scheduled · (name)"** = whoever took it (by overwrite or from the queue). The slot shows "Overwritten · Scheduled · (name)" and the **original owner stays visible**.
+- ✅ The original owner is notified; every overwrite goes into the audit log. ✅ (changed Dec 5) **Only the Scheduled or the Reserved person can undo** (Command pattern). **The Program Head cannot undo or change overwrites and is not notified about them.**
+- ✅ A teacher can overwrite a booking or one date of someone's class. The attendance "room used" can also cause one automatically (below).
 - **An overwrite cannot be overwritten directly.** To take an already-overwritten slot, the user must make a **new request on that overwritten slot**. The full chain stays visible (original → overwritten by → …).
 
 ### 4.10 Concurrency (claim / overwrite / queue) ✅
@@ -165,13 +172,13 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
   - MySQL InnoDB transactions with `SELECT … FOR UPDATE` on the slot, plus a `slot_locks` row with a **short expiry** (e.g., 60–120 s) so an abandoned attempt can't block a slot forever.
   - A unique constraint so one slot can't have two active bookings.
 
-### 4.11 Attendance (v1.0.0: manual roll call) ✅
-- The teacher opens a **session** for a class meeting and marks each enrolled student.
-  - ❓ Statuses, default: **Present / Absent / Late / Excused**.
-  - ❓ Mayor can take attendance — default: **no**.
+### 4.11 Attendance (v1.0.0: roll call + account QR) ✅
+- The teacher opens a **session** for a class meeting and marks each enrolled student (everyone starts PRESENT; the teacher marks the exceptions). Closing a session locks it.
+  - ✅ Statuses: **Present / Absent / Late / Excused**.
+  - ✅ **Room used is required**: pre-filled from the schedule, or "Others…" (typed text, counted as "Others" in reports). If that room belonged to someone else at that time, an automatic overwrite is recorded. If the room used is not the scheduled room, the class is recorded as **MOVED** there for that date (the old room is freed for the queue). Changing the room used or deleting the session takes it back.
 - Purpose: confirms students really belong to the subject; a teacher can remove those who don't.
 - Students see their own attendance.
-- **Future (not v1.0.0):** teacher and mayor scan QR codes. **Each student gets one account-level QR code** (the whole account, not per subject or section).
+- ✅ (moved into v1.0.0 on Dec 5) **Account QR:** each person has **one account-level QR** holding `SPACE-QR:<random token>` (never an id or student number). The page draws the QR in the browser from that text (Dec 6); "reset" makes a new token. QR mode per session: OFF / TEACHER / TEACHER_MAYOR. Scans after `qr_late_after_minutes` (default 15) are LATE.
 
 ### 4.12 Petition / summer classes 🟡 (proposed by the leader; include in v1.0.0 in a lean form)
 - Students file a petition for a subject (summer, or a petitioned class during a regular term), with the **days/times they can attend**.
@@ -182,6 +189,12 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
 - The Program Head **opens** the class → **teachers claim it** (Program Head confirms the claim; load limits respected) → the class is scheduled into a room through the normal conflict check → petitioners are notified.
 - Flow: **Open → Threshold Reached → Opened → Faculty Assigned → Scheduled → Closed** (or **Cancelled – low demand**).
 - It gauges **demand only; it is not enrollment** (eligibility is self-declared and verified by the Program Head).
+- ✅ The minimum comes from setting `petition_min_default` (15) unless the Program Head sets one per petition. Scheduled petition classes go on the shared Google Calendar as weekly events until the term ends.
+
+### 4.13 Daily class status, online classes, teaching load ✅ (instructor's must-haves from the Dec 3 defense)
+- **Daily class status:** each class on a date has a status — `SCHEDULED`, `MOVED`, `ONLINE` (+ Meet link), `RELEASED` ("There's no class in this hour"), `WAITING_ROOM`, `OVERWRITTEN`, `HOLIDAY`, `SUSPENDED` — and a time status `DONE` (gray), `ONGOING`, `NEXT` (highlighted), `UPCOMING`.
+- **Online classes** are marked per date with a Google Meet link; students see the link on My Schedule.
+- **Program Head / Admin dashboards:** who teaches each day (daily report) and over a month (faculty activity), **teaching load** per teacher with student counts, room usage, petition demand, all with Chart.js-ready data. A teacher sees only their own teaching load.
 
 ---
 
@@ -206,11 +219,11 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
 5. **My Schedule** (student) and teacher timetable, with day/week views and "no class this hour"
 6. Rooms, Vacant Room Finder, reservations with conflict check, blocked dates and suspensions
 7. Anonymous release, queue, overwrite with the chain record, concurrency locking
-8. Manual roll-call attendance
+8. Attendance: manual roll call + account QR scanning (teacher; mayor when allowed), room used
 9. Petition/summer classes (lean: petition with availability, demand dashboard, threshold, open, claim, schedule)
 10. Notifications: Brevo email + in-app bell; announcements
 11. Google Calendar (shared IT calendar), Google Sheets import/export, Nager.Date sync
-12. Role-based dashboards and basic reports (Chart.js)
+12. Role-based dashboards and reports (Chart.js): daily class status, faculty activity, teaching load, room usage, petition demand; CSV + Google Sheets export
 13. REST API `/api/v1` with full CRUD + API keys; audit log
 14. Sessions and cookies (§11); security checklist (§12)
 
@@ -240,7 +253,7 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
 5. Google Calendar sync (keep the adapter + fake; show it in the defense only if it works)
 
 ### Future versions (not v1.0.0)
-- Account-level student QR + attendance scanning by teacher and mayor
+- ~~Account-level student QR + attendance scanning by teacher and mayor~~ → moved into v1.0.0 (Dec 5)
 - Live updates (Pusher); room-condition reports; clickable floor map; FaCET-wide scope
 
 ---
@@ -266,6 +279,7 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
 - **Brevo replaces Gmail SMTP/PHPMailer.**
 - **Google Sheets API** was added.
 - **QR is a library, not an API.**
+- ✅ (Dec 6) **No Google API PHP Client or Brevo SDK** in the end: the adapters call the REST APIs with PHP's curl and sign the Google service-account token with `openssl_sign`, so `composer install` is not needed for them. The QR is drawn **in the browser** by a JS QR library served from our own assets.
 - Languages, libraries or APIs may be swapped if they cause problems; the plan is not rigid.
 
 ---
@@ -283,6 +297,14 @@ A user may hold more than one role (e.g., a faculty member who is also a batch a
 
 Optional later: Pusher (live status). Gemini is left out.
 
+### How the outside services are built and switched on ✅ (Dec 6)
+- Each service is an interface in `app/Adapters/Contracts/` with a **real** adapter (`Brevo/`, `Google/`, `Nager/`) and a **Fake** (`Fake/`). `App\Adapters\Adapters::mail()`, `calendar()`, `sheets()`, `holidays()`, `captcha()` pick one from `.env`: `MAIL_DRIVER=fake|brevo`, `CALENDAR_DRIVER=fake|google`, `SHEETS_DRIVER=fake|google`, `HOLIDAY_DRIVER=fake|nager`, `RECAPTCHA_DRIVER=fake|google`, `AUTH_DRIVER=dev|google`.
+- Fakes write what they would have done to `storage/logs/{mail,calendar,sheets,holidays,recaptcha}.log` (calendar: `storage/fake-calendar.json`; sheets: `storage/fake-sheets/`).
+- **No Google SDK:** the Calendar and Sheets adapters sign their own service-account token (RS256 JWT via `openssl_sign`, cached in `storage/cache/`). Keys: `GOOGLE_SERVICE_ACCOUNT_JSON_PATH`, `GOOGLE_SHARED_CALENDAR_ID`, `GOOGLE_SHEETS_SCHEDULE_ID`; Brevo: `BREVO_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME`; Nager: `HOLIDAY_COUNTRY`; reCAPTCHA: `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`. See `.env.example`.
+- **Outages never block SPACE:** email and calendar calls run **after the database commit** (`Database::afterCommit`) and inside `BestEffort` observers; failures go to `storage/logs/integrations.log`. Missed calendar updates are retried once a minute (`CalendarSyncService::reconcile`, from housekeeping); `POST /integrations/calendar-sync {"full":true}` re-sends everything. Holiday sync and Sheets import/export answer **502** (`HOLIDAY_SERVICE_DOWN`, `SHEETS_SERVICE_DOWN`) and change nothing.
+- Shared calendar event ids: `spaceres<reservation id>` (bookings) and `spacepet<slot id>` (petition classes, weekly until the term ends). Never users' own calendars.
+- Email goes out for every in-app notification when the admin setting `email_notifications` is on.
+
 ---
 
 ## 9. Design patterns (at least three per category; each member must be able to explain theirs)
@@ -291,13 +313,13 @@ Optional later: Pusher (live status). Gemini is left out.
 | Creational | **Singleton** | `Database` (one PDO connection) |
 | Creational | **Factory Method** | `UserFactory` → Student, Mayor, Faculty, BatchAdviser, ProgramHead, Admin objects |
 | Creational | **Builder** | `ScheduleBuilder` (assembles a student's My Schedule from enrollments, slots, releases and overwrites) and/or `ReservationBuilder` (multi-step form) |
-| Structural | **Adapter** | `CalendarAdapter`, `SheetsAdapter`, `MailAdapter` (Brevo), `HolidayAdapter` (Nager.Date) behind your own interfaces |
+| Structural | **Adapter** | `app/Adapters/`: `MailAdapter` (Brevo), `CalendarAdapter`, `SheetsAdapter` (Google), `HolidayAdapter` (Nager.Date), `CaptchaAdapter` (reCAPTCHA), `GoogleAuthAdapter` — each with a Fake |
 | Structural | **Facade** | `ReservationService` (validate → lock → conflict check → save → notify → log) and `EnrollmentService` |
 | Structural | **Decorator** | Middleware wrapping controllers/API handlers: auth, role check, CSRF, rate limit, logging |
 | Behavioral | **State** | Reservation status, Petition status, Join-request status |
-| Behavioral | **Observer** | Status changes → email, in-app notification, calendar sync, audit log |
+| Behavioral | **Observer** | `app/Patterns/Observer/EventBus`: events `notification`, `reservation.changed`, `petition.changed` → `InAppNotificationObserver`, `EmailNotificationObserver`, `CalendarSyncObserver` (audit log is written directly by `AuditLogger`) |
 | Behavioral | **Strategy** | Rules per reservation type; conflict checks (Room / Teacher / Section); petition best-slot selection |
-| Behavioral | **Command** | Overwrite as a stored, undoable action (Program Head can undo) |
+| Behavioral | **Command** | `OverwriteCommand`: overwrite as a stored, undoable action (only the Scheduled or Reserved person can undo) |
 
 ---
 
@@ -356,6 +378,8 @@ The ERD is built in MySQL Workbench and **finalized by Dec 15**.
 
 Plus `GET /students/{id}/schedule` and `GET /faculty/{id}/schedule`. Each resource supports GET (list/one), POST, PUT/PATCH, DELETE where it makes sense. Document everything in a Postman collection.
 
+✅ **As built (Dec 6): 168 API routes** (193 routes with the web pages). Added beyond the list above: `/me/*` (profile, schedule, timetable, QR), `/meeting-slots/{id}/changes` (MOVED/ONLINE), `/slot-changes`, `/slot-releases`, `/overwrites` (+ `/undo`), `/meeting-slots/{id}/overwrite`, `/queue`, `/slot-locks` (+ `/status`), `/reservations/check` (dry run), `/rooms/{id}/schedule`, `/attendance-sessions/{id}/qr-mode` + `/scan`, `/petitions/demand`, `/petitions/{id}/confirm-claim|schedule|close|cancel`, `/approvals`, `/reports/*`, `/settings`, `/audit-logs`, `/blocked-dates/sync`, `/imports/{rooms|schedule}`, `/exports/{report}`, `/integrations` (+ `/test-email`, `/calendar-sync`) and the public `GET /config`. Every endpoint with a real example response: `docs/api/contracts/`; Postman: `docs/api/SPACE.postman_collection.json` (169 requests); root→leaf map: `docs/WIRING.md`.
+
 ---
 
 ## 14. Team split ✅
@@ -366,6 +390,8 @@ Plus `GET /students/{id}/schedule` and `GET /faculty/{id}/schedule`. Each resour
 | **FE-2** | Front end | **Faculty, batch adviser, Program Head and admin pages**, `api.js` and shared JS components, lock indicator, charts |
 | **BE-1** | Back end | **All migrations/schema** and seed data, ERD, Database (Singleton), sessions/cookies/CSRF, login + profile, UserFactory, terms/sections/subjects/offerings/claims/joins/enrollments, ScheduleBuilder, attendance, audit log |
 | **BE-2** | Back end | Router, middleware (Decorators), API keys, rooms + Vacant Room Finder, meeting slots + weekly recurrence, reservations (Strategy/State/Facade), release, queue, overwrite (Command), locking, petitions + clustering, Postman collection |
+
+✅ Dec 5: the people in **FE-2 and BE-2 swapped**; the slots themselves are unchanged. The whole back end (BE-1, BE-2 and L's adapters/Observer) is **done and merged** as of Dec 6; the remaining work is the front end (FE-1, FE-2) plus integration and documentation (L).
 
 Details per slot: `docs/planning/SPACE-Role-Assignments.md`. Paste-ready prompts per slot: `docs/planning/SPACE-Member-Prompts.md`.
 Every member documents their own part; the leader compiles.
@@ -462,12 +488,12 @@ Supporting evidence to gather:
 ## 19. Open questions (defaults in place until answered)
 1. ~~System name~~ ✅ SPACE.
 2. **Member names** and who is in each pair.
-3. **Who sets room/day/time per offering** — default: the claiming teacher, plus admin Sheets import.
-4. **Two teachers claiming the same offering** — default: first claim wins; adviser/admin can reassign.
-5. **Lecture/lab split with different teachers** — default: one claiming teacher, multiple slots.
-6. **Batch adviser scope** — per year level, or per year level + pre-elective?
-7. **Attendance** — the mayor too? Statuses — default: teacher only; Present/Absent/Late/Excused.
-8. **Email/password login** — default: dropped (Google-only).
+3. ~~Who sets room/day/time per offering~~ ✅ claiming teacher, section's batch adviser, Program Head, admin; plus admin Sheets/CSV import.
+4. ~~Two teachers claiming the same offering~~ ✅ first claim wins; adviser/admin can reassign.
+5. ~~Lecture/lab split~~ ✅ one claiming teacher, multiple slots (LEC/LAB), each with its own room/day/time.
+6. ~~Batch adviser scope~~ ✅ per section: the adviser named on a section manages it (an adviser may hold several sections).
+7. ~~Attendance~~ ✅ teacher takes attendance; the mayor may only scan QR codes when the teacher allows it; Present/Absent/Late/Excused.
+8. ~~Email/password login~~ ✅ dropped (Google-only; dev login for local work).
 9. **Milestone tag naming** — default as in §15.
 10. **Demo hosting** method.
 11. **Instructor's OK** on the direction (pending).
@@ -540,7 +566,14 @@ Messages, handovers, requests and AI Reports follow `docs/planning/COMMUNICATION
 - 🔒 The leader's integration playbook, briefs, reports and planning-chat analysis are kept in the leader's private repo, not here.
 - ⏳ Waiting: instructor's OK on the proposal (defense **Dec 3, 6 PM**); member names per slot.
 
-**Next steps, in order:**
+**As of Dec 6, 2026 (back end finished):**
+- ✅ Proposal defended Dec 3; instructor's must-haves added (§4.13).
+- ✅ **Back end v1.0.0 complete** in `SPACE` `dev` (and `SPACE-BE` `dev`/`main`): 34 tables (`database/migrations/001–009`), 168 API routes (+ login, profile, demo and front-end page routes), all 10 patterns, adapters + Fakes for every outside service, Observer wiring, imports/exports, reports. ERD: `docs/erd/`; full SQL export: `database/space_db.sql`.
+- ✅ Tests: 7 suites, 641 checks, all passing (`tests/`); 7,680-call fuzz with 0 server errors; call graph 0 unreachable functions; 99% of functions ran under coverage (`docs/WIRING.md`).
+- ⏳ **Front end:** build every page from `docs/planning/FRONTEND-HANDOFF.md` against the real API (mocks only where needed). FE-2's paused work is on `SPACE-FE` `feature/fe-staff-mock-shell`.
+- ⏳ L: Google Cloud / Brevo / reCAPTCHA accounts and keys for the real demo; demo hosting; documentation + screenshots; tag `v1.0.0` by Dec 21.
+
+**Next steps (Nov 30 plan, kept for history):**
 1. **Proposal (before Dec 3):** L makes slides 1–5 with Claude chat (name/members, purpose/objectives, description/users, tech stack, APIs); FE pair makes the Figma key screens (login, My Schedule, Vacant Room Finder, reservation with overwrite, attendance, one admin screen); BE-1 gathers the room list + posted schedule and drafts the ERD; BE-2 does the interview and collects proof of the problem.
 2. **Accounts (L, in parallel):** Google Cloud project (External, Testing, test users; OAuth web client with `http://localhost/...` redirect URI; service account; Calendar + Sheets APIs; shared calendar shared with the service account), Brevo account with a verified sender, reCAPTCHA keys with `localhost`.
 3. **Brief 00 — Scaffold** (L, in `SPACE`): folder structure, router core, JSON envelope, adapter interfaces + Fake adapters, dev-only login, base helpers, first migration + seed script, PR template. Both teams pull it from `SPACE` `dev` afterwards (§22).
@@ -564,7 +597,9 @@ Messages, handovers, requests and AI Reports follow `docs/planning/COMMUNICATION
 |---|---|---|---|
 | `public/assets/**` (css, js, img, `mock/`) | ✅ | ❌ | ✅ |
 | `app/Views/**` | ✅ | ❌ (BE may add a minimal view only to test an endpoint, in `app/Views/_dev/`) | ✅ |
-| `app/Core/**`, `app/Middleware/**`, `app/Controllers/**`, `app/Routes/**`, `app/Models/**`, `app/Services/**`, `app/Patterns/**` | ❌ | ✅ | ✅ |
+| `app/Core/**`, `app/Middleware/**`, `app/Controllers/**`, `app/Routes/**`, `app/Models/**`, `app/Services/**`, `app/Patterns/**`, `app/Domain/**`, `app/Auth/**`, `config/**` | ❌ | ✅ | ✅ |
+| `tests/**` (test suites and tools) | ❌ (front-end tests go in `tests/fe/` after asking L) | ✅ | ✅ |
+| `storage/**` (logs, cache; git-ignored except `.gitkeep`) | ❌ | ❌ | ✅ |
 | `database/**` (migrations, seeds) | ❌ | ✅ (BE-1) | ✅ |
 | `docs/api/**` (contracts, Postman) | comment/request only | ✅ | ✅ |
 | `docs/erd/**` | ❌ | ✅ | ✅ |
@@ -594,6 +629,9 @@ L integrates handovers into `SPACE` (back end first, then front end), runs the m
 - The back-end owner writes the contract in `SPACE-BE` `docs/api/contracts/` and hands it over **as soon as it is agreed, before coding** (a contract-only handover is fine and encouraged).
 - L merges it into `SPACE` `dev` the same day; `SPACE-FE` pulls it and builds mocks from it.
 - The front end requests contract changes from the back-end owner (issue or group chat), never by editing the contract itself.
+
+### Front-end pages (Dec 6)
+The back end serves the front end's pages from view files: `app/Views/pages/<area>/<page>.php` appears at `/<area>/<page>` (`dashboard.php` at `/<area>`), where area = `student`, `mayor`, `faculty`, `adviser`, `program-head`, `admin` (role-checked) or `app` (any logged-in user). The layout is `app/Views/layout/app.php` (FE-1). So the front end never edits routes (`app/Controllers/Web/PageController.php`, `app/Routes/web/pages.php`). Details: `docs/planning/FRONTEND-HANDOFF.md` §2.
 
 ### Branches in the team repos
 `main` (handed-over, tested work) · `dev` (team integration) · `feature/<fe|be>-<name>`. `release`/`stable` exist only in `SPACE` and `SPACE-Private`.

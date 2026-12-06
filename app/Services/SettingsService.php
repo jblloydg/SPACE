@@ -17,7 +17,7 @@ final class SettingsService
         'student_id_pattern', 'student_id_example', 'default_signup_role',
         // Scheduling engine (BE-2), see database/seeds/002_scheduling_seed.sql
         'schedule_day_start', 'schedule_day_end', 'booking_min_lead_minutes', 'booking_max_minutes',
-        'booking_approval_required', 'booking_approval_types', 'slot_lock_seconds', 'petition_min_default', 'qr_late_after_minutes',
+        'booking_approval_required', 'email_notifications', 'booking_approval_types', 'slot_lock_seconds', 'petition_min_default', 'qr_late_after_minutes',
         'api_rate_limit_per_minute',
     ];
 
@@ -85,7 +85,7 @@ final class SettingsService
                 throw new ValidationException([$key => ['The day must end after it starts.']]);
             }
         }
-        if ($key === 'booking_approval_required') {
+        if (in_array($key, ['booking_approval_required', 'email_notifications'], true)) {
             // On/off switch: store it as '1' or '0' whatever the admin page sends.
             $on = ['1', 'true', 'on', 'yes'];
             $off = ['0', 'false', 'off', 'no'];

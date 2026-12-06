@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Patterns\Observer\EventBus;
 use App\Core\Database;
 use App\Core\HttpException;
 use App\Core\ValidationException;
@@ -105,7 +106,7 @@ final class PetitionService
         self::move($user, $id, 'open', function (array $p) {
             $faculty = array_column(self::db()->fetchAll("SELECT ur.user_id FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.code = 'FACULTY'"), 'user_id');
             NotificationService::notifyMany($faculty, 'PETITION_OPENED', "Petition class open to claim: {$p['subject_code']}", self::count((int) $p['id']) . ' petitioners.', "/petitions/{$p['id']}");
-            // INTEGRATION: Observer -> CalendarAdapter adds opened petition classes to the shared calendar.
+            // The class reaches the shared calendar once it is scheduled (schedule() below).
         });
         return self::show($user, $id);
     }
@@ -184,6 +185,7 @@ final class PetitionService
             NotificationService::notifyMany($signers, 'PETITION_SCHEDULED', "Petition class {$p['subject_code']} is scheduled",
                 ScheduleBuilder::dayName((int) $data['day_of_week']) . " {$data['start_time']}–{$data['end_time']}, $room. Send a join request to be enrolled.", "/petitions/$id");
             AuditLogger::log(AuditLogger::PETITION, 'petition', $id, ['action' => 'schedule', 'offering_id' => $offeringId]);
+            EventBus::publish('petition.changed', ['id' => $id]); // Observer: weekly event on the shared calendar
         });
         return self::show($user, $id);
     }

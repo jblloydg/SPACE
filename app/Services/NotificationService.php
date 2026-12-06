@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Core\Database;
+use App\Patterns\Observer\EventBus;
 
 /**
- * In-app notifications (the bell). One row per person in `notifications`.
- *
- * INTEGRATION: the leader's Observer wiring (CLAUDE.md §9) should also send the
- * same event by email (Brevo MailAdapter) and update the shared Calendar. Until
- * then this service writes the in-app row only, which works fully offline.
+ * Tell someone something. Publishes a "notification" event (OBSERVER pattern):
+ *   - InAppNotificationObserver writes the bell row (`notifications`),
+ *   - EmailNotificationObserver emails it after the change is saved (Brevo, or
+ *     storage/logs/mail.log with MAIL_DRIVER=fake; admin setting email_notifications).
  */
 final class NotificationService
 {
@@ -20,11 +19,7 @@ final class NotificationService
         if ($userId === null) {
             return;
         }
-        Database::getInstance()->insert(
-            'INSERT INTO notifications (user_id, type, title, body, link) VALUES (?, ?, ?, ?, ?)',
-            [$userId, $type, mb_substr($title, 0, 150), $body === null ? null : mb_substr($body, 0, 500), $link]
-        );
-        // INTEGRATION: Observer -> MailAdapter (Brevo) for the same event.
+        EventBus::publish('notification', ['user_id' => $userId, 'type' => $type, 'title' => $title, 'body' => $body, 'link' => $link]);
     }
 
     /** Same message to many people (duplicates removed). */

@@ -94,6 +94,6 @@ final class ProfileController extends Controller
         }
         Session::clearFormProgress(self::FORM);
         Session::flash('success', 'Profile saved: ' . $formatted['name_last_first']);
-        Response::redirect('/demo/state');
+        Response::redirect(PageController::homeFor(Auth::require()));
     }
 }

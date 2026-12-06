@@ -16,10 +16,18 @@ use App\Services\BlockedDateService;
  *                                  SUSPENSION cancels the covered bookings and notifies everyone affected
  *   PUT    /blocked-dates/{id}     admin {"name"?,"note"?}
  *   DELETE /blocked-dates/{id}     admin — hides it
- * INTEGRATION: the leader's HolidayAdapter (Nager.Date) inserts rows with source NAGER.
+ *   POST   /blocked-dates/sync     admin {"year"?} copy the year's public holidays (Nager.Date / fake list), source NAGER;
+ *                                  502 HOLIDAY_SERVICE_DOWN when it cannot be reached (add them by hand; booking still works)
  */
 final class BlockedDateController extends Controller
 {
+    public function sync(): void
+    {
+        $user = $this->authorize('blocked_dates.manage');
+        $data = $this->validate(['year' => 'nullable|int|between:2020,2100'], false);
+        $this->json(BlockedDateService::syncHolidays($user, (int) ($data['year'] ?? date('Y'))));
+    }
+
     public function index(): void
     {
         $this->user();

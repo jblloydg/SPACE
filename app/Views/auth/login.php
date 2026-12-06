@@ -3,6 +3,10 @@
     <p class="muted">Class schedules, attendance, room reservations and petition classes for the IT Program.</p>
     <form method="get" action="<?= e(url('/auth/google')) ?>">
         <label><input type="checkbox" name="remember" value="1"> Remember me on this device</label>
+        <?php if (!empty($captchaKey)): ?>
+            <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+            <div class="g-recaptcha" data-sitekey="<?= e($captchaKey) ?>"></div>
+        <?php endif; ?>
         <p><button type="submit">Sign in with Google</button></p>
         <p class="muted">Use your @<?= e($domain) ?> account.</p>
     </form>

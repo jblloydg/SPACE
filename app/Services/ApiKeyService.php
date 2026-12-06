@@ -27,7 +27,7 @@ final class ApiKeyService
         'me', 'terms', 'pre-electives', 'sections', 'subjects', 'offerings', 'meeting-slots', 'join-requests', 'enrollments',
         'users', 'attendance-sessions', 'attendance-records', 'students', 'faculty', 'settings', 'audit-logs',
         'rooms', 'reservations', 'queue', 'overwrites', 'slot-locks', 'slot-changes', 'slot-releases', 'blocked-dates',
-        'petitions', 'approvals', 'notifications', 'announcements', 'reports', 'api-keys',
+        'petitions', 'approvals', 'notifications', 'announcements', 'reports', 'api-keys', 'imports', 'exports', 'integrations',
     ];
 
     /** Creates a key; returns the row plus the plain key (shown only now). */

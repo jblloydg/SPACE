@@ -65,6 +65,10 @@ echo "SPACE web pages test against $base\n\n[Login page]\n";
 [$st, , $html] = web('GET', '/login');
 check('GET /login shows the page', $st === 200 && str_contains($html, '<html'));
 check('dev login offered (APP_ENV=local, AUTH_DRIVER=dev)', str_contains($html, '/dev/login'));
+[$st, $loc] = web('GET', '/auth/google?g-recaptcha-response=fail');
+check('a failed robot check -> back to /login (fake reCAPTCHA refuses "fail")', $st === 302 && path($loc) === '/login', "$st $loc");
+[, , $html] = web('GET', '/login');
+check('...with "I\'m not a robot" message', str_contains($html, 'not a robot'));
 [$st, $loc] = web('GET', '/auth/google');
 check('Sign in with Google without Google set up -> back to /login (no error page)', $st === 302 && path($loc) === '/login', "$st $loc");
 [, , $html] = web('GET', '/login');
@@ -108,6 +112,31 @@ check('switching to a role you do not have does nothing', $st === 302 && !str_co
 [$st, $loc] = web('POST', '/demo/active-role', ['_csrf' => $token, 'role' => 'STUDENT']);
 [, , $html] = web('GET', '/demo/state');
 check('switching to your own role works (flash shown)', $st === 302 && str_contains($html, 'Active role switched to STUDENT'));
+
+echo "\n[Front-end pages: app/Views/pages/<area>/<page>.php]\n";
+// Make two throw-away pages the way the front end will, then remove them.
+$pages = __DIR__ . '/../app/Views/pages';
+@mkdir("$pages/student", 0777, true); @mkdir("$pages/app", 0777, true);
+$made = ["$pages/student/dashboard.php", "$pages/student/zz-test.php", "$pages/app/zz-test.php"];
+foreach ($made as $f) { file_put_contents($f, '<p>PAGE-OK <?= e($area) ?>/<?= e($page) ?> csrf=<?= strlen($csrfToken) ?></p>'); }
+[$st, , $html] = web('GET', '/student');
+check('/student shows app/Views/pages/student/dashboard.php', $st === 200 && str_contains($html, 'PAGE-OK student/dashboard csrf=64'), (string) $st);
+[$st, , $html] = web('GET', '/student/zz-test');
+check('/student/zz-test shows pages/student/zz-test.php', $st === 200 && str_contains($html, 'PAGE-OK student/zz-test'), (string) $st);
+[$st, , $html] = web('GET', '/app/zz-test');
+check('/app/zz-test (shared page) works for any logged-in user', $st === 200 && str_contains($html, 'PAGE-OK app/zz-test'), (string) $st);
+[$st] = web('GET', '/student/not-made-yet');
+check('a page with no file yet -> 404', $st === 404, (string) $st);
+[$st] = web('GET', '/admin');
+check('a student opening /admin -> 403', $st === 403, (string) $st);
+[$st] = web('GET', '/student/..%2Fadmin');
+check('odd page names are refused (404)', $st === 404, (string) $st);
+[$st, $loc] = web('GET', '/login');
+check('logged in + dashboard exists: /login sends you to /student', $st === 302 && path($loc) === '/student', "$st $loc");
+foreach ($made as $f) { unlink($f); }
+@rmdir("$pages/student"); @rmdir("$pages/app");
+[$st, $loc] = web('GET', '/login');
+check('...and back to /demo/state while no dashboard exists', $st === 302 && path($loc) === '/demo/state', "$st $loc");
 
 echo "\n[Logout]\n";
 [$st, $loc, , $cookies] = web('POST', '/logout', ['_csrf' => $token]);

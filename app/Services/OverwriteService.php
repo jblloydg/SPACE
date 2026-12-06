@@ -198,7 +198,7 @@ final class OverwriteService
                 ?? throw HttpException::notFound('Overwrite');
             $db->fetch('SELECT id FROM rooms WHERE id = ? FOR UPDATE', [$roomId]);
             $row = OverwriteCommand::load($overwriteId)->undo($user, $note);
-            // INTEGRATION: queue promotion is not needed here — the slot goes back to Reserved.
+            // No queue promotion here: the slot goes straight back to its previous holder.
             return self::present($row);
         });
     }

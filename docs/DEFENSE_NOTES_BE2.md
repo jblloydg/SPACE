@@ -41,9 +41,21 @@ Show the comment at the top of the file — it lists the steps in order.
 
 ## 3. Adapter — `app/Adapters/*` (leader)
 
-External services (Google Calendar/Sheets, Brevo, Nager.Date, reCAPTCHA) sit behind our own interfaces,
-each with a **Fake** for offline work. BE-2 code only calls our interfaces — places to connect are marked
-`// INTEGRATION:` (`grep -R "INTEGRATION:" app`).
+External services sit behind **our own interfaces** (`app/Adapters/Contracts/`), so the rest of the code never
+knows which company is behind them:
+
+| Interface | Real adapter | Fake (offline) | `.env` switch |
+|---|---|---|---|
+| `MailAdapter::send()` | `Brevo/BrevoMailAdapter` (POST `/smtp/email`) | `Fake/FakeMailAdapter` → `storage/logs/mail.log` | `MAIL_DRIVER=fake\|brevo` |
+| `CalendarAdapter::upsertEvent()/deleteEvent()` | `Google/GoogleCalendarAdapter` (service account, one shared calendar) | `Fake/FakeCalendarAdapter` → `storage/fake-calendar.json` | `CALENDAR_DRIVER=fake\|google` |
+| `SheetsAdapter::readRows()/writeRows()` | `Google/GoogleSheetsAdapter` | `Fake/FakeSheetsAdapter` → `storage/fake-sheets/` | `SHEETS_DRIVER=fake\|google` |
+| `HolidayAdapter::holidays()` | `Nager/NagerHolidayAdapter` | `Fake/FakeHolidayAdapter` (9 PH holidays) | `HOLIDAY_DRIVER=fake\|nager` |
+| `CaptchaAdapter::verify()` | `Google/GoogleRecaptchaAdapter` | `Fake/FakeCaptchaAdapter` (refuses the token `fail`) | `RECAPTCHA_DRIVER=fake\|google` |
+
+`Adapters::mail()` (and `calendar()`, …) reads the switch and returns the right object — a small **factory** in
+front of the Adapter. The Google adapters sign their own service-account token (RS256 JWT with `openssl_sign`),
+so no Google SDK is needed. **If Google or Brevo is down, bookings still save**: the outside calls run after the
+database commit and failures are written to `storage/logs/integrations.log` (proved by `tests/real_drivers_test.php`).
 
 ---
 
@@ -96,11 +108,19 @@ Head cannot change it and is not notified** (group decision, Dec 5).
 
 ---
 
-## 7. Observer — INTEGRATION (leader)
+## 7. Observer — `app/Patterns/Observer/` (leader)
 
-Status changes call `NotificationService::notify()` (in-app bell). The leader's Observer wiring will make the
-same event also send Brevo email, update the shared Google Calendar and write the audit log
-(`// INTEGRATION:` in `NotificationService.php`).
+One event, many listeners. Services **publish** an event; they don't know who listens.
+
+- `EventBus::publish('notification', …)` ← `NotificationService::notify()` (every join, claim, booking, overwrite, petition change)
+  → `InAppNotificationObserver` (the bell) and `EmailNotificationObserver` (Brevo; only if the admin setting
+  `email_notifications` is on).
+- `EventBus::publish('reservation.changed', ['ids' => …])` ← `ReservationService`, `QueueService`, `OverwriteCommand`,
+  `BlockedDateService` → `CalendarSyncObserver` puts approved bookings on the shared calendar and removes cancelled ones.
+- `EventBus::publish('petition.changed', ['id' => …])` ← `PetitionService` → `CalendarSyncObserver` (weekly class events).
+- Outside observers are wrapped in `BestEffort`: an error is logged, never shown to the user, and the
+  booking is not rolled back. `Database::afterCommit()` delays the email/calendar call until the save is final.
+- Missed calendar updates are retried by `CalendarSyncService::reconcile()` once a minute (housekeeping).
 
 ---
 
@@ -167,9 +187,9 @@ Test: `tests/be2_scheduling_test.php` fires parallel requests and checks exactly
 
 - **Static proof** — `tests/tools/callgraph.php` builds a call graph from the real entry points
   (`public/index.php` → `config/routes.php` → every route → controller → services / patterns / models)
-  and the CLI scripts. Result: 724 functions, 173 routes, **0 unreachable**, 0 calls to missing functions.
-- **Run-time proof** — with code coverage (pcov), the five test suites + a 7,272-call sweep of every route ×
-  every role × bad input ran **717 of 724 functions (99%)**. The 7 that did not run are explained in
+  and the CLI scripts. Result: 806 functions, 193 routes, **0 unreachable**, 0 calls to missing functions.
+- **Run-time proof** — with code coverage (pcov), the seven test suites + a 7,680-call sweep of every route ×
+  every role × bad input ran **800 of 806 functions (99%)**. The 6 that did not run are explained in
   `docs/WIRING.md` (a real Google login, constant-only helpers, Singleton guards).
 - **The map** — `docs/WIRING.md` lists every route with the services/patterns it calls and the tables it reaches.
 - **The State diagrams as a test** — `tests/state_machine_test.php` prints every state × every action

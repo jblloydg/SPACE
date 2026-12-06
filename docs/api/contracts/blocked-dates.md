@@ -8,6 +8,7 @@ Conventions (envelope, error codes, auth, time grid): see [`_conventions.md`](_c
 
 | Method | Path | Controller action |
 |---|---|---|
+| POST | `/api/v1/blocked-dates/sync` | `BlockedDateController::sync` |
 | GET | `/api/v1/blocked-dates` | `BlockedDateController::index` |
 | GET | `/api/v1/blocked-dates/{id}` | `BlockedDateController::show` |
 | POST | `/api/v1/blocked-dates` | `BlockedDateController::store` |
@@ -25,7 +26,8 @@ Conventions (envelope, error codes, auth, time grid): see [`_conventions.md`](_c
                                  SUSPENSION cancels the covered bookings and notifies everyone affected
   PUT    /blocked-dates/{id}     admin {"name"?,"note"?}
   DELETE /blocked-dates/{id}     admin — hides it
-INTEGRATION: the leader's HolidayAdapter (Nager.Date) inserts rows with source NAGER.
+  POST   /blocked-dates/sync     admin {"year"?} copy the year's public holidays (Nager.Date / fake list), source NAGER;
+                                 502 HOLIDAY_SERVICE_DOWN when it cannot be reached (add them by hand; booking still works)
 ```
 
 ## Example responses (real, from the seed data)
@@ -47,7 +49,7 @@ INTEGRATION: the leader's HolidayAdapter (Nager.Date) inserts rows with source N
       "start_time": null,
       "created_by": null,
       "deleted_at": null,
-      "created_at": "2026-12-05 20:19:04"
+      "created_at": "2026-12-06 14:07:31"
     }
   ],
   "meta": {}

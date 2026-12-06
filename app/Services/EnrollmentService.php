@@ -72,6 +72,8 @@ final class EnrollmentService
                 'subject'     => $enrollment['subject_code'],
                 'reason'      => $reason,
             ]);
+            NotificationService::notify((int) $enrollment['student_id'], 'ENROLLMENT_REMOVED',
+                "Removed from {$enrollment['subject_code']} {$enrollment['section_code']}", $reason ?: 'Ask the teacher or batch adviser if this is a mistake.', '/me/schedule');
             return Enrollment::find((int) $enrollment['id']);
         });
     }
