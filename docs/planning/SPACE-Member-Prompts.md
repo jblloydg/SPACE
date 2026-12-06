@@ -4,6 +4,8 @@ Claude Code users: start with "Follow CLAUDE.md in this repo." Other AIs: paste 
 
 ---
 
+> **Dec 6, 2026:** the back end is finished. Front-end members: paste your block below **plus** `docs/planning/FRONTEND-HANDOFF.md` (it lists every page, endpoint, status word and UI rule). Build against the real API; mocks only when the back end isn't running.
+
 ## Shared context (already included in every block below)
 SPACE (Scheduling Platform for Academic Classes and Events) is a web-based class schedule tracking, attendance, room reservation and petition class system for the IT Program of DOrSU.
 
@@ -21,43 +23,32 @@ SPACE (Scheduling Platform for Academic Classes and Events) is a web-based class
 
 ---
 
-## 🟦 FE-1 — UI/UX Lead (student pages)
+## 🟦 FE-1 — UI/UX Lead (student and mayor pages)
 ```
-I'm the UI/UX lead (front end) for SPACE, a web-based class schedule tracking, attendance, room reservation and petition class system for our IT Program. Stack: PHP 8 MVC views, HTML5, CSS3, JavaScript (ES6), Bootstrap 5. The back end exposes a JSON REST API at /api/v1 (built by teammates). Roles: Student, Mayor, Faculty, Batch Adviser, Program Head, Admin.
+Follow CLAUDE.md and docs/planning/FRONTEND-HANDOFF.md in this repo. I'm FE-1, the UI/UX lead of SPACE (class schedule, attendance, room reservation and petition system for our IT Program). The back end is finished: a JSON REST API at /api/v1 (contracts with real examples in docs/api/contracts/). Stack for my part: PHP views, HTML5, CSS3, JavaScript (ES6), Bootstrap 5.
 
-Build these, responsive (percentage/relative sizes, phone + desktop):
-1. A design system: colors, fonts, buttons, cards, forms, tables, status badges; Bootstrap base layout (navbar, sidebar, footer, alerts, modals, empty states, 403/404/500 pages); light/dark theme toggle (the theme is saved in a cookie by the back end).
-2. Google sign-in page.
-3. First-login profile form: Last Name, First Name, Middle Name (+ "No middle name" checkbox), optional suffix, Student ID.
-4. My Schedule: day and week views; status badges ("Overwritten", "Moved", "There's no class in this hour"); highlight changed classes.
-5. Download My Schedule as an image (phone wallpaper size) and as a PDF.
-6. Join requests: regular student joins a whole section; irregular student picks individual subjects from different sections; a "My Requests" status list.
-7. Vacant Room Finder (free now / at a chosen time and duration / minimum capacity) and a room detail page with today's and this week's schedule.
-8. Petitions: browse, sign, choose the days and times I can attend.
-9. My Attendance per subject; notifications page and bell; announcements; settings (theme, preferred day/week view).
-10. Mayor view: pending join requests for my section with Confirm only (mayors cannot remove students).
-
-Use placeholder data until the API is ready, and call the API with fetch() through a shared api.js. Keep the code readable and commented so I can explain it.
-Also follow the team rules: write/follow the API contract in docs/api/contracts first; use mock JSON / Fake adapters / the dev-only login locally; only BE-1 writes migrations; work in my team repo (SPACE-FE or SPACE-BE) on my feature branch with small PRs into the team dev; only change the folders my team owns (CLAUDE.md §22); mark unfinished connections with // INTEGRATION:. At the end, give me a Report in the CLAUDE.md §17 format so I can paste it into my PR. If a rule, contract, schema or leader-only file needs changing, tell me instead of changing it.
+Build, responsive (phone + desktop), light/dark:
+1. The design system and the layout app/Views/layout/app.php (navbar, role sidebar, role switcher, notification bell with unread badge, theme toggle, logout, flash messages, 403/404/500 looks). Restyle the existing login page and 2-step profile form without changing their field names or form actions.
+2. Pages as files in app/Views/pages/<area>/<page>.php (they appear at /<area>/<page> by themselves): /student dashboard (today's classes, past = gray, next = highlighted), /student/schedule (My Schedule day/week with every class status from HANDOFF §4, Meet links, "There's no class in this hour", download as image + PDF), /student/join (regular = section, irregular = offerings; My Requests), /student/attendance, /student/petitions (file with availability, sign, withdraw), /student/qr (draw the QR in the browser from GET /me/qr; reset).
+3. Mayor: /mayor (pending joins, Confirm/Reject only, no Remove), /mayor/scan (QR scanning when the teacher allows it; name only), /mayor/rooms (room requests).
+4. Shared /app pages: rooms (Vacant Room Finder), room?id= (photos + day/week schedule with "Reserved · name"/"Scheduled · name"), notifications, announcements, settings (theme + day/week view cookies, my QR).
+Rules: 15-minute time pickers from GET /config; start every page with GET /me (CSRF token, roles, preferences); show every API error message; QR library saved in public/assets/vendor (no CDN for it). Keep the code readable and commented so I can explain it.
+Also follow the team rules: work in SPACE-FE on my feature branch with small PRs into dev; only change the folders the front end owns (public/assets/**, app/Views/**, docs/screenshots/**; CLAUDE.md §22); never edit routes, controllers or contracts (ask instead); use generic placeholder data only. At the end, give me a Report in the CLAUDE.md §17 format so I can paste it into my PR."
 ```
 
 ---
 
 ## 🟩 FE-2 — Front-end Developer (staff pages)
 ```
-I'm a front-end developer for SPACE, a web-based class schedule tracking, attendance, room reservation and petition class system for our IT Program. Stack: PHP 8 MVC views, HTML5, CSS3, JavaScript (ES6), Bootstrap 5, Chart.js. The back end exposes a JSON REST API at /api/v1. Roles: Student, Mayor, Faculty, Batch Adviser, Program Head, Admin. Follow the team's design system (made by our UI/UX lead).
+Follow CLAUDE.md and docs/planning/FRONTEND-HANDOFF.md in this repo. I'm FE-2 for SPACE (class schedule, attendance, room reservation and petition system for our IT Program). The back end is finished: a JSON REST API at /api/v1 (contracts with real examples in docs/api/contracts/). Start from my paused branch feature/fe-staff-mock-shell (api.js, ui.js, data-table.js, timetable.js, lock-indicator.js, charts.js, app.js) and switch api.js to the real API (USE_MOCKS off). Stack: PHP views, JavaScript (ES6), Bootstrap 5, Chart.js; use FE-1's layout and design system.
 
-Build these, responsive:
-1. api.js: one fetch() wrapper for all API calls (JSON, error handling, CSRF header); reusable components: searchable tables, confirmation modals, toasts, a weekly timetable grid.
-2. Faculty: dashboard and My Timetable; claim unclaimed subject offerings ("Claimed by [Teacher]" when taken); meeting slot editor (Lecture/Lab, room, day, time, repeating weekly); release this week's slot (anonymous); enrolled students list with Remove; pending join requests with Confirm.
-3. Reservations: create by type (make-up, special class, defense, review session, org activity); show conflicts and suggested alternatives; join the queue for a taken slot; overwrite a booking. While someone is claiming or overwriting, show "[Name] is claiming this room…" by polling the lock-status endpoint. Show the overwrite chain (original owner → overwritten by …).
-4. Attendance roll call: open a session and mark Present / Absent / Late / Excused.
-5. Batch Adviser: section manager with a code builder (year level → pre-elective dropdown only for 3rd/4th year: BAN, MGD, MMD → letter → editable generated code; 1st/2nd year = IT + year + letter; 3rd/4th = IT + pre-elective + year + letter); assign subjects to sections; reassign a claimed subject; confirm or remove students.
-6. Program Head: approvals queue; petition demand dashboard (count per subject, best time slot); open a petition class and confirm a teacher's claim; overwrite disputes (view chain, undo); reports with anonymous statistics only.
-7. Admin: terms, pre-electives, rooms (with photos), subjects, users and role assignment, blocked dates and class suspensions, Google Sheets import/export screen, settings (booking rules, petition minimum, lock timeout), API key management, and dashboard charts (room usage, peak hours, reservations per type, petition demand).
-
-Use placeholder data until the endpoints exist. Keep the code readable and commented so I can explain it.
-Also follow the team rules: write/follow the API contract in docs/api/contracts first; use mock JSON / Fake adapters / the dev-only login locally; only BE-1 writes migrations; work in my team repo (SPACE-FE or SPACE-BE) on my feature branch with small PRs into the team dev; only change the folders my team owns (CLAUDE.md §22); mark unfinished connections with // INTEGRATION:. At the end, give me a Report in the CLAUDE.md §17 format so I can paste it into my PR. If a rule, contract, schema or leader-only file needs changing, tell me instead of changing it.
+Build pages as files in app/Views/pages/<area>/<page>.php (HANDOFF §6 lists each page and its endpoints):
+1. Faculty: dashboard, timetable with the class on/off toggle (date or weekly), Move and Online (Meet link) per date; claim offerings (lock indicator "[Name] is claiming…"); weekly meeting-slot editor; reservations (check first → conflicts, suggestions, join queue, overwrite with a reason, request on an overwritten slot, chain view, undo for Scheduled/Reserved); attendance (room used + "Others…", roll call, QR mode + phone-camera scanner, close); class list with Remove and pending joins; claim petition classes.
+2. Batch Adviser: sections with the code builder (year → pre-elective for 3rd/4th → letter → editable preview), offerings + reassign, students (confirm/remove, set mayor).
+3. Program Head: dashboard (today's classes), approvals inbox, petitions (demand chart, best slots, open → confirm claim → schedule → close), reports (daily, faculty activity, teaching load with student counts, room usage; CSV + Google Sheets export), announcements. No overwrite page (the Program Head cannot undo overwrites).
+4. Admin: dashboard charts, terms, pre-electives, subjects, rooms + photos, users + roles, blocked dates (suspensions, Sync holidays), import/export (Sheet or CSV), integrations (fake/real, test email, calendar sync), settings (approval switch and types, email notifications, booking rules, petition minimum, lock time, QR late minutes, Student ID format), API keys (secret shown once), audit log.
+Rules: 15-minute time pickers; never hard-code which bookings need approval (read the returned status); show every API error message; Chart.js data comes ready from /reports/* ("charts" blocks). Keep the code readable and commented so I can explain it.
+Also follow the team rules: work in SPACE-FE on my feature branch with small PRs into dev; only change the folders the front end owns (public/assets/**, app/Views/**, docs/screenshots/**; CLAUDE.md §22); never edit routes, controllers or contracts (ask instead); use generic placeholder data only. At the end, give me a Report in the CLAUDE.md §17 format so I can paste it into my PR."
 ```
 
 ---

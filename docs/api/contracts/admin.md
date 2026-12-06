@@ -40,6 +40,7 @@ GET /api/v1/audit-logs ?action= ?entity_type= ?entity_id= ?actor_id= ?page=
     "booking_max_minutes": "300",
     "booking_min_lead_minutes": "30",
     "default_signup_role": "STUDENT",
+    "email_notifications": "1",
     "petition_min_default": "15",
     "qr_late_after_minutes": "15",
     "schedule_day_end": "22:00",

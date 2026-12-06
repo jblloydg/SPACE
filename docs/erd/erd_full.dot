@@ -84,6 +84,18 @@ digraph ERD {
     <tr><td align="left"> </td><td align="left" port="deleted_at">deleted_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
     <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
   </table>>];
+  calendar_events [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>calendar_events</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="source_type">source_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="source_id">source_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="event_id">event_id</td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="payload_hash">payload_hash<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">char(32)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="synced_at">synced_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="last_error">last_error<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">timestamp</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">timestamp</font></td></tr>
+  </table>>];
   enrollments [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
     <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>enrollments</b></font></td></tr>
     <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>

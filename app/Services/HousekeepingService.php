@@ -16,6 +16,7 @@ use App\Core\Database;
  *   - expired "[Name] is reserving…" locks are deleted
  *   - old rate-limit counters are deleted
  *   - expired remember-me tokens are deleted       (RememberMeService::purgeExpired)
+ *   - the shared calendar is brought in line         (CalendarSyncService::reconcile)
  */
 final class HousekeepingService
 {
@@ -40,6 +41,12 @@ final class HousekeepingService
         $db->execute('DELETE FROM slot_locks WHERE expires_at <= NOW()');
         $db->execute('DELETE FROM rate_limits WHERE window_start < NOW() - INTERVAL 10 MINUTE');
         RememberMeService::purgeExpired();
+        // Shared calendar: add what is missing, remove what no longer belongs, retry failures.
+        try {
+            CalendarSyncService::reconcile();
+        } catch (\Throwable $e) {
+            error_log('Calendar sync failed: ' . $e->getMessage()); // never blocks the request
+        }
         return true;
     }
 }

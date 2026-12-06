@@ -100,7 +100,7 @@ GET /api/v1/approvals — one inbox of things waiting for MY decision
       "claimed_by": null,
       "claim_confirmed": false,
       "offering_id": null,
-      "created_at": "2026-12-05 20:19:04"
+      "created_at": "2026-12-06 14:07:31"
     }
   ],
   "meta": {}
@@ -145,7 +145,7 @@ GET /api/v1/approvals — one inbox of things waiting for MY decision
         "decided_at": null,
         "decision_note": null,
         "cancel_reason": null,
-        "created_at": "2026-12-05 20:19:04"
+        "created_at": "2026-12-06 14:07:31"
       },
       {
         "id": 2,
@@ -178,7 +178,7 @@ GET /api/v1/approvals — one inbox of things waiting for MY decision
         "decided_at": null,
         "decision_note": null,
         "cancel_reason": null,
-        "created_at": "2026-12-05 20:19:04"
+        "created_at": "2026-12-06 14:07:31"
       }
     ],
     "overwrite_requests": [],

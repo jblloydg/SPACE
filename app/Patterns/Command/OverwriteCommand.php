@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Patterns\Command;
 
+use App\Patterns\Observer\EventBus;
 use App\Core\Database;
 use App\Core\HttpException;
 use App\Domain\User;
@@ -114,8 +115,11 @@ final class OverwriteCommand implements Command
             'source' => $s['source'], 'target' => $s['target_type'], 'room_id' => $s['room_id'], 'date' => $s['date'],
             'reserved_by' => $s['reserved_by'] ?? null, 'previous' => $s['previous_overwrite_id'] ?? null,
         ], (int) $s['scheduled_by']);
+        // 6. Observer: shared calendar follows (old booking off, new booking on) after commit.
+        $o = $this->db->fetch('SELECT * FROM overwrites WHERE id = ?', [$this->id]);
+        EventBus::publish('reservation.changed', ['ids' => array_filter([$o['reservation_id'], $o['new_reservation_id']])]);
 
-        return $this->db->fetch('SELECT * FROM overwrites WHERE id = ?', [$this->id]);
+        return $o;
     }
 
     public function undo(User $by, ?string $note = null): array
@@ -174,6 +178,7 @@ final class OverwriteCommand implements Command
             "/overwrites/{$o['id']}"
         );
         AuditLogger::log(AuditLogger::OVERWRITE_UNDO, 'overwrite', (int) $o['id'], ['note' => $note]);
+        EventBus::publish('reservation.changed', ['ids' => array_filter([$o['reservation_id'], $o['new_reservation_id']])]);
 
         return $this->db->fetch('SELECT * FROM overwrites WHERE id = ?', [$o['id']]);
     }

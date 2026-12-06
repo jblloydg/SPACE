@@ -209,7 +209,7 @@ The first waiting person is promoted automatically ("Scheduled · name") when th
       "decided_at": null,
       "decision_note": null,
       "cancel_reason": null,
-      "created_at": "2026-12-05 20:19:04"
+      "created_at": "2026-12-06 14:07:31"
     }
   ],
   "meta": {

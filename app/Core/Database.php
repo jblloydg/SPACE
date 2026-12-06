@@ -34,6 +34,8 @@ final class Database
     private static ?Database $instance = null;
 
     private PDO $pdo;
+    /** @var list<callable> jobs waiting for the current transaction to commit */
+    private array $afterCommit = [];
 
     /** 2. Private constructor: only getInstance() may call it. */
     private function __construct()
@@ -138,10 +140,33 @@ final class Database
         try {
             $result = $work($this);
             $this->pdo->commit();
-            return $result;
         } catch (Throwable $e) {
             $this->pdo->rollBack();
+            $this->afterCommit = []; // nothing was saved, so nothing is announced
             throw $e;
+        }
+        $this->runAfterCommit();
+        return $result;
+    }
+
+    /**
+     * Run $job once the current transaction is saved (right away when there is
+     * none). Used for emails and calendar updates, so they never go out for
+     * changes that were rolled back and never hold a transaction open on a slow network.
+     */
+    public function afterCommit(callable $job): void
+    {
+        if ($this->pdo->inTransaction()) {
+            $this->afterCommit[] = $job;
+            return;
+        }
+        $job();
+    }
+
+    private function runAfterCommit(): void
+    {
+        while ($job = array_shift($this->afterCommit)) {
+            $job();
         }
     }
 }

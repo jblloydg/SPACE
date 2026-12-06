@@ -155,6 +155,17 @@ erDiagram
         datetime deleted_at
         datetime created_at
     }
+    calendar_events {
+        int id PK
+        enum source_type
+        int source_id
+        varchar event_id UK
+        char payload_hash
+        datetime synced_at
+        varchar last_error
+        timestamp created_at
+        timestamp updated_at
+    }
     enrollments {
         int id PK
         int student_id

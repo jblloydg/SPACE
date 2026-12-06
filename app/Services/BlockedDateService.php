@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Adapters\AdapterException;
+use App\Adapters\Adapters;
+use App\Patterns\Observer\EventBus;
 use App\Core\Database;
 use App\Core\HttpException;
 use App\Domain\User;
@@ -12,12 +15,40 @@ use App\Domain\User;
  * Holidays, admin blocks and class suspensions (CLAUDE.md §4.6).
  *
  * A SUSPENSION cancels the bookings it covers and notifies their holders and
- * the students of the classes that day. Holidays from Nager.Date are synced by
- * the leader's HolidayAdapter (INTEGRATION) into this same table (source NAGER);
- * booking keeps working when the API is down because the copy is local.
+ * the students of the classes that day. syncHolidays() copies public holidays
+ * from the HolidayAdapter (Nager.Date, or the fake list) into this same table
+ * (source NAGER); booking keeps working when the API is down because the copy is
+ * local, and admins add Eid'l Fitr/Adha and sudden proclamations by hand.
  */
 final class BlockedDateService
 {
+    /**
+     * Copy the year's public holidays into blocked_dates (type HOLIDAY, source NAGER).
+     * Existing rows are kept (same date + name); existing bookings are left alone
+     * (leader's decision Dec 5). 502 HOLIDAY_SERVICE_DOWN when the service cannot be reached.
+     */
+    public static function syncHolidays(User $user, int $year): array
+    {
+        try {
+            $list = Adapters::holidays()->holidays($year);
+        } catch (AdapterException $e) {
+            throw new HttpException(502, 'The holiday service could not be reached; add holidays by hand. Booking still works. (' . $e->getMessage() . ')', [], 'HOLIDAY_SERVICE_DOWN');
+        }
+        $db = Database::getInstance();
+        $added = [];
+        foreach ($list as $h) {
+            $id = $db->execute(
+                "INSERT IGNORE INTO blocked_dates (blocked_date, type, source, name, created_by) VALUES (?, 'HOLIDAY', 'NAGER', ?, ?)",
+                [$h['date'], mb_substr($h['name'], 0, 150), $user->id]
+            );
+            if ($id > 0) {
+                $added[] = $h;
+            }
+        }
+        AuditLogger::log(AuditLogger::BLOCKED_DATE, 'blocked_date', null, ['action' => 'sync', 'year' => $year, 'added' => count($added)]);
+        return ['year' => $year, 'found' => count($list), 'added' => count($added), 'already_there' => count($list) - count($added), 'holidays' => $added];
+    }
+
     public static function create(User $user, array $data): array
     {
         return Database::getInstance()->transaction(function (Database $db) use ($user, $data) {
@@ -62,6 +93,7 @@ final class BlockedDateService
         foreach ($rows as $r) {
             $db->execute("UPDATE reservations SET status = 'CANCELLED', cancelled_by = ?, cancel_reason = ? WHERE id = ?", [$user->id, 'Class suspension: ' . $b['name'], $r['id']]);
         }
+        EventBus::publish('reservation.changed', ['ids' => [...array_column($rows, 'id')]]);
         NotificationService::notifyMany(array_column($rows, 'requested_by'), 'SUSPENSION', 'Booking cancelled: ' . $b['name'],
             "Classes are suspended on {$b['blocked_date']}" . ($b['start_time'] ? ' from ' . substr($b['start_time'], 0, 5) : '') . '.');
 
@@ -110,7 +142,7 @@ final class BlockedDateService
         }
         NotificationService::notifyMany($people, 'SUSPENSION', 'Class suspension: ' . $b['name'],
             "No classes on {$b['blocked_date']}" . ($b['start_time'] ? ' from ' . substr($b['start_time'], 0, 5) : '') . '.');
-        // INTEGRATION: Observer -> MailAdapter (Brevo) emails the same people.
+        // The Observer emails the same people (NotificationService -> EmailNotificationObserver).
         return count($rows);
     }
 }

@@ -312,7 +312,7 @@ foreach ($nodes as $id => $node) {
 foreach ($classInfo as $c => $i) $nodes["class:$c"] = ['kind' => 'class', 'file' => $i['file'], 'tokens' => [], 'class' => $c, 'name' => $c];
 
 // ---- reachability
-$roots = ['file:public/index.php', 'file:database/migrate.php', 'file:database/import.php', 'file:docs/tools/generate_erd.php'];
+$roots = ['file:public/index.php', 'file:database/migrate.php', 'file:database/import.php', 'file:database/sync_holidays.php', 'file:docs/tools/generate_erd.php'];
 $reach = function (array $roots, array $allowed) use ($edges) {
     $seen = []; $via = []; $stack = $roots;
     foreach ($roots as $r) $seen[$r] = true;

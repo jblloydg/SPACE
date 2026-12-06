@@ -72,7 +72,7 @@ GET /api/v1/me/schedule  same, for the logged-in student
       "pre_elective_id": null,
       "pre_elective_code": null
     },
-    "csrf_token": "0303c55d0d48a6b20dc6e7f7c2c0e85ec66ad9c21d32b0a43897931dd8693b8d",
+    "csrf_token": "2d68cffaf36486c69bdce57eb796eda714b76c45665a925c8b8eb302902b0f91",
     "preferences": {
       "theme": "system",
       "view": "week",
@@ -93,7 +93,7 @@ GET /api/v1/me/schedule  same, for the logged-in student
 {
   "ok": true,
   "data": {
-    "payload": "SPACE-QR:OkEy13l-6_UQe5P_5T-0ypZqeNwZbD_g",
+    "payload": "SPACE-QR:0B_fITNMh_rcncPIxvidK1SgTWPK4PCt",
     "svg": null,
     "library": "not installed: draw the payload in the browser",
     "note": "Show this to your teacher (or class mayor) to be marked present. Reset it if someone copied it."

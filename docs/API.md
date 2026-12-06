@@ -8,7 +8,7 @@ Postman: [`docs/api/SPACE.postman_collection.json`](api/SPACE.postman_collection
 - Error: `{"ok": false, "error": {"code": "VALIDATION_FAILED", "message": "...", "fields": {"field": ["..."]}}}`
 - Codes: 200 OK, 201 Created, 204 No Content, 401 `UNAUTHENTICATED`, 403 `FORBIDDEN` / `CSRF_INVALID` / `SCOPE_MISSING`,
   404 `NOT_FOUND`, 405, 409 `CONFLICT` (+ specific codes such as `BOOKING_CONFLICT`), 422 `VALIDATION_FAILED`,
-  423 `LOCKED` (someone else holds the slot lock), 429 `RATE_LIMITED`.
+  423 `LOCKED` (someone else holds the slot lock), 429 `RATE_LIMITED`, 502 `HOLIDAY_SERVICE_DOWN` / `SHEETS_SERVICE_DOWN` / `MAIL_SERVICE_DOWN` (an outside service failed; nothing was changed).
 - **Auth:** a logged-in session (browser) **or** header `X-API-Key: space_…` (scoped keys made by the Admin).
 - **CSRF (session only):** call `GET /me` once, then send its `csrf_token` as header `X-CSRF-Token` on every POST/PUT/PATCH/DELETE. API-key requests skip CSRF.
 - Lists accept `?page=&per_page=` (max 100) and `?q=` search, plus the filters listed.
@@ -159,3 +159,17 @@ the affected bookings and notifies their owners.
 ## Notifications and API keys (BE-2)
 `GET /notifications`, `POST /notifications/read-all`, `POST /notifications/{id}/read`, `DELETE /notifications/{id}` — own only.
 `/api-keys` (Admin): `GET /api-keys/scopes`, list, create (secret shown once), `POST /api-keys/{id}/revoke`, DELETE.
+
+## Integrations, imports, exports (leader)
+| Method | Path | Who | What |
+|---|---|---|---|
+| GET | /config | anyone (no login) | Public page settings: reCAPTCHA site key (or null), app name, schedule grid |
+| GET | /integrations | Admin | Which driver each service uses (fake / real), calendar sync status, last errors |
+| POST | /integrations/test-email | Admin | Sends a test email to the admin |
+| POST | /integrations/calendar-sync | Admin | Pushes pending changes to the shared calendar; `{"full": true}` re-sends everything |
+| POST | /blocked-dates/sync | Admin | `{"year": 2027}` copies public holidays from Nager.Date into blocked dates (existing dates kept) |
+| POST | /imports/{type} | Admin | `type` = rooms or schedule. `{"source":"sheets","range"?}` (the configured Google Sheet) or `{"source":"csv","csv":"<file text>"}`; `"strict": true` stops on weekly clashes. All-or-nothing; 422 `IMPORT_ROW_INVALID` names the row |
+| GET | /exports/{report} | Program Head, Admin | `report` = daily, teaching-load, faculty-activity, room-usage, petition-demand. JSON preview; `?format=csv` downloads |
+| POST | /exports/{report} | Program Head, Admin | Writes the report to a new tab in Google Sheets; returns the link |
+
+Details and example responses: [`contracts/integrations.md`](api/contracts/integrations.md).

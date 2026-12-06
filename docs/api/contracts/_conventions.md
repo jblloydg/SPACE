@@ -4,6 +4,7 @@ Owner: BE-2 (router, middleware, API keys) · Status: **implemented** · Generat
 
 ## Base URL and auth
 - Base: `{APP_URL}/api/v1` (XAMPP: `http://localhost/SPACE/public/api/v1`; PHP dev server: `http://localhost:8000/api/v1`).
+- `GET /api/v1/config` is **public** (no login): app name, sign-in mode, reCAPTCHA site key, time grid.
 - **Browser pages** use the PHP session cookie (log in first) and send the CSRF token from `GET /me` (`data.csrf_token`) as header `X-CSRF-Token` on every POST/PUT/PATCH/DELETE.
 - **Other programs / Postman** send `X-API-Key: space_…`. Keys are created by the Admin (`POST /api-keys`), shown **once**, stored as a SHA-256 hash. Each key has scopes such as `rooms:read`, `reservations:write`, `reports:*` or `*`; a key acts as the admin who created it, limited to its scopes. API-key requests skip CSRF (no cookie is involved).
 - Rate limit: `api_rate_limit_per_minute` setting (default 120) per key or per user → `429 RATE_LIMITED`.
@@ -32,6 +33,7 @@ Error:
 | 422 | `VALIDATION_FAILED` | field errors in `error.fields` |
 | 423 | `LOCKED` | someone else holds the slot lock (`fields.lock` says who and for how long) |
 | 429 | `RATE_LIMITED` | too many requests |
+| 502 | `HOLIDAY_SERVICE_DOWN`, `SHEETS_SERVICE_DOWN`, `MAIL_SERVICE_DOWN` | an outside service could not be reached (the rest of SPACE keeps working) |
 | 500 | `SERVER_ERROR` | bug — details only in `storage/logs` |
 
 Specific 409 codes the front end can branch on:
@@ -54,6 +56,7 @@ Specific 409 codes the front end can branch on:
 | `ALREADY_SIGNED` / `CLOSED_FOR_SIGNING` / `PETITION_EXISTS` | petition rules |
 | `DUPLICATE_REQUEST` | the same join request is already pending |
 | `QR_MODE_OFF` | the teacher has not opened QR scanning |
+| `IMPORT_ROW_INVALID` (422) / `IMPORT_EMPTY` (422) | import row N is wrong (nothing saved) / no rows in the file or sheet |
 | `QR_UNKNOWN` (404) / `NOT_ENROLLED` (422) | scanned QR matches no account / the student is not in this class |
 | `NO_ROOM` / `NO_SECTION_CODE` | missing room for attendance / section code could not be built |
 

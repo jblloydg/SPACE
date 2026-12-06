@@ -13,11 +13,10 @@ use App\Core\Database;
  * number (§12). The token only works for attendance scanning; "reset" makes a
  * new one so a leaked screenshot stops working.
  *
- * Drawing the QR: chillerlan/php-qrcode (a PHP library, runs on our own
- * server; no third-party QR website ever sees the token). If the library is
- * not installed yet, the API returns the payload and the page can draw it with
- * a JavaScript QR library instead.
- * INTEGRATION: leader adds "chillerlan/php-qrcode" to composer.json (L-only file).
+ * Drawing the QR (decision Dec 6): the PAGE draws it from the "qr" text with a
+ * JavaScript QR library loaded from our own assets (no third-party QR website ever
+ * sees the token). If chillerlan/php-qrcode is ever installed, the API also
+ * returns a ready SVG; nothing depends on it.
  */
 final class QrService
 {

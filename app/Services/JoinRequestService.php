@@ -73,7 +73,19 @@ final class JoinRequestService
                 'message'      => $data['message'] ?? null,
             ]);
             AuditLogger::log(AuditLogger::JOIN_REQUEST, 'join_request', $id, ['type' => $data['request_type']] + array_filter($target));
-            return JoinRequest::find($id);
+            $request = JoinRequest::find($id);
+            // Tell the people who can confirm it: the section's adviser and mayor, and the teacher(s).
+            $deciders = $db->fetchAll(
+                'SELECT s.adviser_id, s.mayor_id, o.teacher_id FROM sections s LEFT JOIN offerings o ON o.section_id = s.id
+                  WHERE ' . ($target['section_id'] !== null ? 's.id = ?' : 'o.id = ?'),
+                [$target['section_id'] ?? $target['offering_id']]
+            );
+            $who = NameFormatter::lastFirst($student->row);
+            NotificationService::notifyMany(
+                array_diff(array_merge(array_column($deciders, 'adviser_id'), array_column($deciders, 'mayor_id'), array_column($deciders, 'teacher_id')), [$student->id]),
+                'JOIN_REQUEST', "Join request: $who", ($request['section_code'] ?? '') . ' ' . ($request['subject_code'] ?? '') . ' — waiting for confirmation.', "/join-requests/$id"
+            );
+            return $request;
         });
     }
 
@@ -128,6 +140,8 @@ final class JoinRequestService
                 'enrolled_in'  => array_map('intval', $offeringIds),
                 'confirmed_as' => self::actingAs($user, $request),
             ]);
+            NotificationService::notify((int) $request['student_id'], 'JOIN_CONFIRMED', 'You are in ' . $request['section_code'],
+                ($request['request_type'] === 'REGULAR' ? 'Your section' : ($request['subject_code'] ?? 'The subject')) . ' now shows on My Schedule.', '/me/schedule');
             return JoinRequest::find($id);
         });
     }
@@ -145,6 +159,8 @@ final class JoinRequestService
                 'note'       => $note,
                 'rejected_as' => self::actingAs($user, $request),
             ]);
+            NotificationService::notify((int) $request['student_id'], 'JOIN_REJECTED', 'Join request declined: ' . $request['section_code'],
+                $note ?: 'Ask your batch adviser if this is a mistake.', '/join-requests');
             return JoinRequest::find($id);
         });
     }
