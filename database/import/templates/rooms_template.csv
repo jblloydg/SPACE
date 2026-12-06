@@ -1,0 +1,3 @@
+code,name,building,floor,capacity,room_type,photo_files,notes
+RM-101,Room 101,IT Building,1,40,CLASSROOM,rm-101_front.jpg;rm-101_back.jpg,Has projector
+LAB-201,Computer Lab 1,IT Building,2,35,LABORATORY,lab-201.jpg,PCs not working

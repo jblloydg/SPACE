@@ -1,0 +1,473 @@
+erDiagram
+    users ||--o{ audit_logs : "actor_id"
+    pre_electives ||--o{ subjects : "pre_elective_id"
+    petitions ||--o{ petition_signatures : "petition_id"
+    users ||--o{ petition_signatures : "student_id"
+    users ||--o{ petitions : "claimed_by"
+    users ||--o{ petitions : "claim_confirmed_by"
+    users ||--o{ petitions : "created_by"
+    offerings ||--o{ petitions : "offering_id"
+    subjects ||--o{ petitions : "subject_id"
+    terms ||--o{ petitions : "term_id"
+    pre_electives ||--o{ student_profiles : "pre_elective_id"
+    users ||--o{ student_profiles : "user_id"
+    users ||--o{ remember_tokens : "user_id"
+    rooms ||--o{ room_photos : "room_id"
+    meeting_slots ||--o{ slot_releases : "meeting_slot_id"
+    users ||--o{ slot_releases : "released_by"
+    users ||--o{ attendance_sessions : "created_by"
+    offerings ||--o{ attendance_sessions : "offering_id"
+    rooms ||--o{ attendance_sessions : "room_id"
+    meeting_slots ||--o{ attendance_sessions : "meeting_slot_id"
+    users ||--o{ api_keys : "created_by"
+    users ||--o{ api_keys : "user_id"
+    users ||--o{ enrollments : "enrolled_by"
+    offerings ||--o{ enrollments : "offering_id"
+    users ||--o{ enrollments : "removed_by"
+    join_requests ||--o{ enrollments : "join_request_id"
+    users ||--o{ enrollments : "student_id"
+    users ||--o{ slot_changes : "created_by"
+    rooms ||--o{ slot_changes : "new_room_id"
+    attendance_sessions ||--o{ slot_changes : "attendance_session_id"
+    meeting_slots ||--o{ slot_changes : "meeting_slot_id"
+    users ||--o{ settings : "updated_by"
+    users ||--o{ notifications : "user_id"
+    reservations ||--o{ overwrites : "new_reservation_id"
+    overwrites ||--o{ overwrites : "previous_overwrite_id"
+    reservations ||--o{ overwrites : "reservation_id"
+    users ||--o{ overwrites : "reserved_by"
+    rooms ||--o{ overwrites : "room_id"
+    users ||--o{ overwrites : "scheduled_by"
+    attendance_sessions ||--o{ overwrites : "attendance_session_id"
+    meeting_slots ||--o{ overwrites : "meeting_slot_id"
+    users ||--o{ overwrites : "undone_by"
+    offerings ||--o{ meeting_slots : "offering_id"
+    rooms ||--o{ meeting_slots : "room_id"
+    users ||--o{ join_requests : "decided_by"
+    offerings ||--o{ join_requests : "offering_id"
+    sections ||--o{ join_requests : "section_id"
+    users ||--o{ join_requests : "student_id"
+    users ||--o{ reservations : "cancelled_by"
+    users ||--o{ reservations : "decided_by"
+    offerings ||--o{ reservations : "offering_id"
+    overwrites ||--o{ reservations : "on_overwrite_id"
+    rooms ||--o{ reservations : "room_id"
+    sections ||--o{ reservations : "section_id"
+    users ||--o{ reservations : "requested_by"
+    users ||--o{ announcements : "created_by"
+    users ||--o{ slot_locks : "locked_by"
+    users ||--o{ sections : "adviser_id"
+    users ||--o{ sections : "mayor_id"
+    pre_electives ||--o{ sections : "pre_elective_id"
+    terms ||--o{ sections : "term_id"
+    rooms ||--o{ blocked_dates : "room_id"
+    users ||--o{ blocked_dates : "created_by"
+    meeting_slots ||--o{ reservation_queue : "meeting_slot_id"
+    offerings ||--o{ reservation_queue : "offering_id"
+    reservations ||--o{ reservation_queue : "scheduled_reservation_id"
+    rooms ||--o{ reservation_queue : "room_id"
+    sections ||--o{ reservation_queue : "section_id"
+    users ||--o{ reservation_queue : "user_id"
+    users ||--o{ user_roles : "assigned_by"
+    roles ||--o{ user_roles : "role_id"
+    users ||--o{ user_roles : "user_id"
+    petition_signatures ||--o{ petition_availability : "signature_id"
+    users ||--o{ attendance_records : "marked_by"
+    attendance_sessions ||--o{ attendance_records : "session_id"
+    users ||--o{ attendance_records : "student_id"
+    users ||--o{ offerings : "assigned_by"
+    sections ||--o{ offerings : "section_id"
+    subjects ||--o{ offerings : "subject_id"
+    users ||--o{ offerings : "teacher_id"
+    announcements {
+        int id PK
+        varchar title
+        text body
+        enum audience
+        int created_by
+        datetime published_at
+        datetime expires_at
+        datetime deleted_at
+        datetime created_at
+        datetime updated_at
+    }
+    api_keys {
+        int id PK
+        int user_id
+        varchar name
+        char key_prefix
+        char key_hash UK
+        longtext scopes
+        datetime last_used_at
+        datetime expires_at
+        datetime revoked_at
+        int created_by
+        datetime created_at
+    }
+    attendance_records {
+        int id PK
+        int session_id
+        int student_id
+        enum status
+        enum method
+        varchar remarks
+        int marked_by
+        datetime marked_at
+    }
+    attendance_sessions {
+        int id PK
+        int offering_id
+        int meeting_slot_id
+        int room_id
+        varchar room_other
+        date session_date
+        time start_time
+        time end_time
+        varchar topic
+        enum status
+        enum qr_mode
+        datetime qr_opened_at
+        int created_by
+        datetime created_at
+        datetime updated_at
+    }
+    audit_logs {
+        bigint id PK
+        int actor_id
+        varchar action
+        varchar entity_type
+        int entity_id
+        longtext details
+        varchar ip_address
+        varchar user_agent
+        datetime created_at
+    }
+    blocked_dates {
+        int id PK
+        date blocked_date
+        enum type
+        enum source
+        varchar name
+        varchar note
+        int room_id
+        time start_time
+        int created_by
+        datetime deleted_at
+        datetime created_at
+    }
+    enrollments {
+        int id PK
+        int student_id
+        int offering_id
+        int join_request_id
+        enum status
+        int enrolled_by
+        datetime enrolled_at
+        int removed_by
+        datetime removed_at
+        varchar removal_reason
+    }
+    join_requests {
+        int id PK
+        int student_id
+        enum request_type
+        int section_id
+        int offering_id
+        enum status
+        varchar message
+        int decided_by
+        datetime decided_at
+        varchar decision_note
+        datetime created_at
+        datetime updated_at
+    }
+    meeting_slots {
+        int id PK
+        int offering_id
+        tinyint day_of_week
+        time start_time
+        time end_time
+        int room_id
+        enum slot_type
+        datetime created_at
+        datetime updated_at
+    }
+    notifications {
+        int id PK
+        int user_id
+        varchar type
+        varchar title
+        varchar body
+        varchar link
+        datetime read_at
+        datetime created_at
+    }
+    offerings {
+        int id PK
+        int section_id
+        int subject_id
+        int teacher_id
+        datetime claimed_at
+        int assigned_by
+        smallint capacity
+        datetime created_at
+        datetime updated_at
+    }
+    overwrites {
+        int id PK
+        enum target_type
+        enum source
+        int reservation_id
+        int meeting_slot_id
+        date overwrite_date
+        int room_id
+        time start_time
+        time end_time
+        int reserved_by
+        int scheduled_by
+        int new_reservation_id
+        int attendance_session_id
+        int previous_overwrite_id
+        varchar reason
+        enum status
+        int undone_by
+        datetime undone_at
+        varchar undo_note
+        datetime created_at
+    }
+    petitions {
+        int id PK
+        int term_id
+        int subject_id
+        enum kind
+        enum status
+        smallint min_required
+        int created_by
+        int claimed_by
+        int claim_confirmed_by
+        int offering_id
+        varchar status_note
+        datetime created_at
+        datetime updated_at
+    }
+    petition_availability {
+        int id PK
+        int signature_id
+        tinyint day_of_week
+        time start_time
+        time end_time
+    }
+    petition_signatures {
+        int id PK
+        int petition_id
+        int student_id
+        varchar note
+        datetime created_at
+    }
+    pre_electives {
+        int id PK
+        varchar code UK
+        varchar name
+        varchar description
+        tinyint is_active
+        datetime created_at
+        datetime updated_at
+    }
+    rate_limits {
+        varchar bucket PK
+        datetime window_start
+        int hits
+    }
+    remember_tokens {
+        int id PK
+        int user_id
+        char selector UK
+        char token_hash
+        varchar user_agent
+        varchar ip_address
+        datetime expires_at
+        datetime created_at
+        datetime last_used_at
+    }
+    reservations {
+        int id PK
+        int room_id
+        enum type
+        date reservation_date
+        time start_time
+        time end_time
+        int requested_by
+        varchar purpose
+        int offering_id
+        int section_id
+        enum source
+        int on_overwrite_id
+        enum status
+        int decided_by
+        datetime decided_at
+        varchar decision_note
+        int cancelled_by
+        varchar cancel_reason
+        datetime created_at
+        datetime updated_at
+        varchar active_slot UK
+    }
+    reservation_queue {
+        int id PK
+        int room_id
+        date queue_date
+        time start_time
+        time end_time
+        int user_id
+        enum type
+        varchar purpose
+        int offering_id
+        int section_id
+        int meeting_slot_id
+        enum status
+        int scheduled_reservation_id
+        datetime created_at
+        datetime updated_at
+    }
+    roles {
+        tinyint id PK
+        varchar code UK
+        varchar name
+        varchar description
+    }
+    rooms {
+        int id PK
+        varchar room_no UK
+        varchar code UK
+        varchar name
+        varchar building
+        tinyint floor
+        smallint capacity
+        enum room_type
+        tinyint is_active
+        varchar notes
+        datetime deleted_at
+        datetime created_at
+        datetime updated_at
+    }
+    room_photos {
+        int id PK
+        int room_id
+        varchar file_path
+        varchar caption
+        tinyint sort_order
+        datetime uploaded_at
+    }
+    sections {
+        int id PK
+        int term_id
+        tinyint year_level
+        int pre_elective_id
+        char letter
+        varchar code
+        int adviser_id
+        int mayor_id
+        datetime created_at
+        datetime updated_at
+    }
+    settings {
+        varchar setting_key PK
+        text setting_value
+        varchar description
+        int updated_by
+        datetime updated_at
+    }
+    slot_changes {
+        int id PK
+        int meeting_slot_id
+        date change_date
+        enum change_type
+        int new_room_id
+        varchar new_room_other
+        time new_start_time
+        time new_end_time
+        varchar meet_link
+        varchar reason
+        int attendance_session_id
+        int created_by
+        datetime created_at
+        datetime updated_at
+    }
+    slot_locks {
+        varchar lock_key PK
+        enum action
+        int locked_by
+        datetime expires_at
+        datetime created_at
+    }
+    slot_releases {
+        int id PK
+        int meeting_slot_id
+        date release_date
+        varchar reason
+        int released_by
+        datetime created_at
+    }
+    student_profiles {
+        int user_id PK
+        varchar student_id UK
+        tinyint year_level
+        int pre_elective_id
+        enum student_type
+        datetime created_at
+        datetime updated_at
+    }
+    subjects {
+        int id PK
+        varchar subject_no UK
+        varchar code UK
+        varchar title
+        text description
+        enum subject_type
+        decimal units
+        decimal lecture_hours
+        decimal lab_hours
+        tinyint year_level
+        enum semester
+        int pre_elective_id
+        tinyint is_active
+        datetime deleted_at
+        datetime created_at
+        datetime updated_at
+    }
+    terms {
+        int id PK
+        char school_year
+        enum semester
+        varchar label
+        date start_date
+        date end_date
+        tinyint is_active
+        tinyint active_marker UK
+        datetime created_at
+        datetime updated_at
+    }
+    users {
+        int id PK
+        varchar google_sub UK
+        varchar email UK
+        varchar last_name
+        varchar first_name
+        varchar middle_name
+        tinyint no_middle_name
+        varchar suffix
+        varchar avatar_url
+        enum status
+        datetime profile_completed_at
+        datetime last_login_at
+        datetime created_at
+        datetime updated_at
+        varchar qr_token UK
+        datetime qr_token_rotated_at
+    }
+    user_roles {
+        int user_id PK
+        tinyint role_id PK
+        int assigned_by
+        datetime assigned_at
+    }

@@ -1,0 +1,23 @@
+{
+    "name": "it-program/space",
+    "description": "SPACE — class schedule tracking, attendance, room reservation and petition class system",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "ext-json": "*",
+        "ext-curl": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "scripts": {
+        "migrate": "php database/migrate.php",
+        "migrate:fresh": "php database/migrate.php --fresh --seed",
+        "serve": "php -S localhost:8000 -t public public/index.php"
+    }
+}

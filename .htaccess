@@ -1,0 +1,4 @@
+# If the whole project folder sits in htdocs, block everything outside public/.
+# Browse to http://localhost/space/public/
+RewriteEngine On
+RewriteRule ^(?!public/) - [F,L]

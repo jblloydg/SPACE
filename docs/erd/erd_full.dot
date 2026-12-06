@@ -1,0 +1,510 @@
+digraph ERD {
+  graph [rankdir=LR, splines=true, overlap=false, nodesep=0.5, ranksep=1.1, fontname="Helvetica", bgcolor="white"];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [color="#5b6573", arrowsize=0.8, penwidth=1.1];
+  announcements [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>announcements</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="title">title</td><td align="left"><font color="#5b6573">varchar(150)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="body">body</td><td align="left"><font color="#5b6573">text</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="audience">audience</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="created_by">created_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="published_at">published_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="expires_at">expires_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="deleted_at">deleted_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  api_keys [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>api_keys</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="user_id">user_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="name">name</td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="key_prefix">key_prefix</td><td align="left"><font color="#5b6573">char(12)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="key_hash">key_hash</td><td align="left"><font color="#5b6573">char(64)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="scopes">scopes</td><td align="left"><font color="#5b6573">longtext</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="last_used_at">last_used_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="expires_at">expires_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="revoked_at">revoked_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="created_by">created_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  attendance_records [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>attendance_records</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="session_id">session_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="student_id">student_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="method">method</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="remarks">remarks<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="marked_by">marked_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="marked_at">marked_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  attendance_sessions [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>attendance_sessions</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="offering_id">offering_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="meeting_slot_id">meeting_slot_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="room_id">room_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="room_other">room_other<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="session_date">session_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="start_time">start_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="end_time">end_time<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="topic">topic<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="qr_mode">qr_mode</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="qr_opened_at">qr_opened_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="created_by">created_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  audit_logs [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>audit_logs</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">bigint(20)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="actor_id">actor_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="action">action</td><td align="left"><font color="#5b6573">varchar(50)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="entity_type">entity_type</td><td align="left"><font color="#5b6573">varchar(50)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="entity_id">entity_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="details">details<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">longtext</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="ip_address">ip_address<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(45)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="user_agent">user_agent<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  blocked_dates [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>blocked_dates</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="blocked_date">blocked_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="type">type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="source">source</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="name">name</td><td align="left"><font color="#5b6573">varchar(150)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="note">note<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="room_id">room_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="start_time">start_time<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="created_by">created_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="deleted_at">deleted_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  enrollments [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>enrollments</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="student_id">student_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="offering_id">offering_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="join_request_id">join_request_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="enrolled_by">enrolled_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="enrolled_at">enrolled_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="removed_by">removed_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="removed_at">removed_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="removal_reason">removal_reason<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+  </table>>];
+  join_requests [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>join_requests</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="student_id">student_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="request_type">request_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="section_id">section_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="offering_id">offering_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="message">message<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="decided_by">decided_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="decided_at">decided_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="decision_note">decision_note<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  meeting_slots [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>meeting_slots</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="offering_id">offering_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="day_of_week">day_of_week</td><td align="left"><font color="#5b6573">tinyint(3)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="start_time">start_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="end_time">end_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="room_id">room_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="slot_type">slot_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  notifications [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>notifications</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="user_id">user_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="type">type</td><td align="left"><font color="#5b6573">varchar(50)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="title">title</td><td align="left"><font color="#5b6573">varchar(150)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="body">body<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(500)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="link">link<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="read_at">read_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  offerings [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>offerings</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="section_id">section_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="subject_id">subject_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="teacher_id">teacher_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="claimed_at">claimed_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="assigned_by">assigned_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="capacity">capacity<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">smallint(5)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  overwrites [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>overwrites</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="target_type">target_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="source">source</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="reservation_id">reservation_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="meeting_slot_id">meeting_slot_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="overwrite_date">overwrite_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="room_id">room_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="start_time">start_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="end_time">end_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="reserved_by">reserved_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="scheduled_by">scheduled_by</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="new_reservation_id">new_reservation_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="attendance_session_id">attendance_session_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="previous_overwrite_id">previous_overwrite_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="reason">reason</td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="undone_by">undone_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="undone_at">undone_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="undo_note">undo_note<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  petitions [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>petitions</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="term_id">term_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="subject_id">subject_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="kind">kind</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="min_required">min_required</td><td align="left"><font color="#5b6573">smallint(5)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="created_by">created_by</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="claimed_by">claimed_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="claim_confirmed_by">claim_confirmed_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="offering_id">offering_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status_note">status_note<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  petition_availability [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>petition_availability</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="signature_id">signature_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="day_of_week">day_of_week</td><td align="left"><font color="#5b6573">tinyint(3)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="start_time">start_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="end_time">end_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+  </table>>];
+  petition_signatures [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>petition_signatures</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="petition_id">petition_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="student_id">student_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="note">note<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  pre_electives [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>pre_electives</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="code">code</td><td align="left"><font color="#5b6573">varchar(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="name">name</td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="description">description<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="is_active">is_active</td><td align="left"><font color="#5b6573">tinyint(1)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  rate_limits [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>rate_limits</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="bucket"><b>bucket</b></td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="window_start">window_start</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="hits">hits</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+  </table>>];
+  remember_tokens [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>remember_tokens</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="user_id">user_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="selector">selector</td><td align="left"><font color="#5b6573">char(24)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="token_hash">token_hash</td><td align="left"><font color="#5b6573">char(64)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="user_agent">user_agent<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="ip_address">ip_address<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(45)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="expires_at">expires_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="last_used_at">last_used_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  reservations [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>reservations</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="room_id">room_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="type">type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="reservation_date">reservation_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="start_time">start_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="end_time">end_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="requested_by">requested_by</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="purpose">purpose</td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="offering_id">offering_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="section_id">section_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="source">source</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="on_overwrite_id">on_overwrite_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="decided_by">decided_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="decided_at">decided_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="decision_note">decision_note<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="cancelled_by">cancelled_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="cancel_reason">cancel_reason<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="active_slot">active_slot<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(40)</font></td></tr>
+  </table>>];
+  reservation_queue [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>reservation_queue</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="room_id">room_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="queue_date">queue_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="start_time">start_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="end_time">end_time</td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="user_id">user_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="type">type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="purpose">purpose</td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="offering_id">offering_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="section_id">section_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="meeting_slot_id">meeting_slot_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="scheduled_reservation_id">scheduled_reservation_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime(3)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  roles [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>roles</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">tinyint(3)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="code">code</td><td align="left"><font color="#5b6573">varchar(30)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="name">name</td><td align="left"><font color="#5b6573">varchar(60)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="description">description<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+  </table>>];
+  rooms [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>rooms</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="room_no">room_no<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(12)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="code">code</td><td align="left"><font color="#5b6573">varchar(20)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="name">name</td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="building">building<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="floor">floor<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">tinyint(4)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="capacity">capacity<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">smallint(5)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="room_type">room_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="is_active">is_active</td><td align="left"><font color="#5b6573">tinyint(1)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="notes">notes<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="deleted_at">deleted_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  room_photos [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>room_photos</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="room_id">room_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="file_path">file_path</td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="caption">caption<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(150)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="sort_order">sort_order</td><td align="left"><font color="#5b6573">tinyint(3)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="uploaded_at">uploaded_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  sections [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>sections</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="term_id">term_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="year_level">year_level</td><td align="left"><font color="#5b6573">tinyint(3)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="pre_elective_id">pre_elective_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="letter">letter</td><td align="left"><font color="#5b6573">char(1)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="code">code</td><td align="left"><font color="#5b6573">varchar(20)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="adviser_id">adviser_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="mayor_id">mayor_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  settings [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>settings</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="setting_key"><b>setting_key</b></td><td align="left"><font color="#5b6573">varchar(64)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="setting_value">setting_value<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">text</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="description">description<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="updated_by">updated_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  slot_changes [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>slot_changes</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="meeting_slot_id">meeting_slot_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="change_date">change_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="change_type">change_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="new_room_id">new_room_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="new_room_other">new_room_other<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="new_start_time">new_start_time<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="new_end_time">new_end_time<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">time</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="meet_link">meet_link<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="reason">reason<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="attendance_session_id">attendance_session_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="created_by">created_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  slot_locks [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>slot_locks</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="lock_key"><b>lock_key</b></td><td align="left"><font color="#5b6573">varchar(64)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="action">action</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="locked_by">locked_by</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="expires_at">expires_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  slot_releases [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#fff7e0">
+    <tr><td colspan="3" bgcolor="#7a5c00"><font color="white"><b>slot_releases</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="meeting_slot_id">meeting_slot_id</td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="release_date">release_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="reason">reason<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="released_by">released_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  student_profiles [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>student_profiles</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK FK</font></td><td align="left" port="user_id"><b>user_id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="student_id">student_id</td><td align="left"><font color="#5b6573">varchar(30)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="year_level">year_level</td><td align="left"><font color="#5b6573">tinyint(3)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="pre_elective_id">pre_elective_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="student_type">student_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  subjects [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>subjects</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="subject_no">subject_no<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(12)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="code">code</td><td align="left"><font color="#5b6573">varchar(20)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="title">title</td><td align="left"><font color="#5b6573">varchar(150)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="description">description<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">text</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="subject_type">subject_type</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="units">units</td><td align="left"><font color="#5b6573">decimal(3,1)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="lecture_hours">lecture_hours</td><td align="left"><font color="#5b6573">decimal(3,1)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="lab_hours">lab_hours</td><td align="left"><font color="#5b6573">decimal(3,1)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="year_level">year_level<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">tinyint(3)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="semester">semester<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="pre_elective_id">pre_elective_id<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="is_active">is_active</td><td align="left"><font color="#5b6573">tinyint(1)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="deleted_at">deleted_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  terms [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>terms</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="school_year">school_year</td><td align="left"><font color="#5b6573">char(9)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="semester">semester</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="label">label<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(60)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="start_date">start_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="end_date">end_date</td><td align="left"><font color="#5b6573">date</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="is_active">is_active</td><td align="left"><font color="#5b6573">tinyint(1)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="active_marker">active_marker<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">tinyint(4)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  users [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>users</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK</font></td><td align="left" port="id"><b>id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="google_sub">google_sub<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="email">email</td><td align="left"><font color="#5b6573">varchar(255)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="last_name">last_name<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="first_name">first_name<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="middle_name">middle_name<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(100)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="no_middle_name">no_middle_name</td><td align="left"><font color="#5b6573">tinyint(1)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="suffix">suffix<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="avatar_url">avatar_url<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(500)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="status">status</td><td align="left"><font color="#5b6573">enum</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="profile_completed_at">profile_completed_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="last_login_at">last_login_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="created_at">created_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="updated_at">updated_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+    <tr><td align="left"><font color="#b42318">UQ</font></td><td align="left" port="qr_token">qr_token<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">varchar(64)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="qr_token_rotated_at">qr_token_rotated_at<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  user_roles [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3" bgcolor="#eef3fb">
+    <tr><td colspan="3" bgcolor="#1f4e9b"><font color="white"><b>user_roles</b></font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK FK</font></td><td align="left" port="user_id"><b>user_id</b></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">PK FK</font></td><td align="left" port="role_id"><b>role_id</b></td><td align="left"><font color="#5b6573">tinyint(3)</font></td></tr>
+    <tr><td align="left"><font color="#b42318">FK</font></td><td align="left" port="assigned_by">assigned_by<font color="#8a94a3">?</font></td><td align="left"><font color="#5b6573">int(10)</font></td></tr>
+    <tr><td align="left"> </td><td align="left" port="assigned_at">assigned_at</td><td align="left"><font color="#5b6573">datetime</font></td></tr>
+  </table>>];
+  audit_logs:actor_id -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  subjects:pre_elective_id -> pre_electives [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  petition_signatures:petition_id -> petitions [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  petition_signatures:student_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  petitions:claimed_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  petitions:claim_confirmed_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  petitions:created_by -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  petitions:offering_id -> offerings [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  petitions:subject_id -> subjects [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  petitions:term_id -> terms [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  student_profiles:pre_elective_id -> pre_electives [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  student_profiles:user_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  remember_tokens:user_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  room_photos:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  slot_releases:meeting_slot_id -> meeting_slots [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  slot_releases:released_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  attendance_sessions:created_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  attendance_sessions:offering_id -> offerings [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  attendance_sessions:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  attendance_sessions:meeting_slot_id -> meeting_slots [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  api_keys:created_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  api_keys:user_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  enrollments:enrolled_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  enrollments:offering_id -> offerings [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  enrollments:removed_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  enrollments:join_request_id -> join_requests [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  enrollments:student_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  slot_changes:created_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  slot_changes:new_room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  slot_changes:attendance_session_id -> attendance_sessions [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  slot_changes:meeting_slot_id -> meeting_slots [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  settings:updated_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  notifications:user_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  overwrites:new_reservation_id -> reservations [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  overwrites:previous_overwrite_id -> overwrites [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  overwrites:reservation_id -> reservations [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  overwrites:reserved_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  overwrites:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  overwrites:scheduled_by -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  overwrites:attendance_session_id -> attendance_sessions [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  overwrites:meeting_slot_id -> meeting_slots [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  overwrites:undone_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  meeting_slots:offering_id -> offerings [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  meeting_slots:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  join_requests:decided_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  join_requests:offering_id -> offerings [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  join_requests:section_id -> sections [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  join_requests:student_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  reservations:cancelled_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservations:decided_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservations:offering_id -> offerings [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservations:on_overwrite_id -> overwrites [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservations:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  reservations:section_id -> sections [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservations:requested_by -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  announcements:created_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  slot_locks:locked_by -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  sections:adviser_id -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  sections:mayor_id -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  sections:pre_elective_id -> pre_electives [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  sections:term_id -> terms [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  blocked_dates:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  blocked_dates:created_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservation_queue:meeting_slot_id -> meeting_slots [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservation_queue:offering_id -> offerings [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservation_queue:scheduled_reservation_id -> reservations [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservation_queue:room_id -> rooms [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  reservation_queue:section_id -> sections [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  reservation_queue:user_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  user_roles:assigned_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  user_roles:role_id -> roles [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  user_roles:user_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  petition_availability:signature_id -> petition_signatures [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  attendance_records:marked_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  attendance_records:session_id -> attendance_sessions [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  attendance_records:student_id -> users [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  offerings:assigned_by -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+  offerings:section_id -> sections [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  offerings:subject_id -> subjects [dir=both, arrowtail=crowodot, arrowhead=teetee];
+  offerings:teacher_id -> users [dir=both, arrowtail=crowodot, arrowhead=teeodot];
+}
