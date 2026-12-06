@@ -6,7 +6,12 @@ declare(strict_types=1);
  * Imports the data-gathering CSVs (see database/import/templates/README.md).
  *
  *   php database/import.php rooms    path/to/rooms.csv
- *   php database/import.php schedule path/to/schedule.csv
+ *   php database/import.php schedule path/to/schedule.csv [--strict]
+ *
+ * Each new weekly class gets the same check as the API (MeetingSlotService::
+ * assertWeeklyFree: room, teacher and section free every week). A clash is
+ * printed as a WARNING with its row number and still imported (a real master
+ * schedule can hold joint classes); with --strict a clash stops the import.
  *
  * Everything runs in ONE transaction: if any row is invalid, nothing is saved
  * and the row number is printed.
@@ -19,13 +24,18 @@ require __DIR__ . '/../app/autoload.php';
 
 use App\Core\Database;
 use App\Core\Env;
+use App\Core\HttpException;
+use App\Services\MeetingSlotService;
 use App\Services\SectionCodeGenerator;
 
 Env::load(__DIR__ . '/../.env');
+date_default_timezone_set(Env::get('APP_TIMEZONE', 'Asia/Manila')); // same clock as the web app (XAMPP's php.ini says Europe/Berlin)
 [$type, $file] = [$argv[1] ?? '', $argv[2] ?? ''];
+$strict = in_array('--strict', $argv, true);
 if (!in_array($type, ['rooms', 'schedule'], true) || !is_file($file)) {
-    exit("Usage: php database/import.php rooms|schedule file.csv\n");
+    exit("Usage: php database/import.php rooms|schedule file.csv [--strict]\n");
 }
+$warnings = [];
 
 function readCsv(string $file): array
 {
@@ -51,7 +61,7 @@ $db = Database::getInstance();
 $rows = readCsv($file);
 
 try {
-    $count = $db->transaction(function (Database $db) use ($type, $rows): int {
+    $count = $db->transaction(function (Database $db) use ($type, $rows, $strict, &$warnings): int {
         foreach ($rows as $i => $r) {
             $n = $i + 2; // +1 header, +1 human counting
             if ($type === 'rooms') {
@@ -120,6 +130,14 @@ try {
                 : ($db->fetchValue('SELECT id FROM rooms WHERE code = ?', [strtoupper($r['room_code'])]) ?: fail($n, "unknown room {$r['room_code']} — import rooms first"));
             $exists = $db->fetchValue('SELECT 1 FROM meeting_slots WHERE offering_id = ? AND day_of_week = ? AND start_time = ?', [$offeringId, $day, $r['start_time']]);
             if (!$exists) {
+                try {
+                    MeetingSlotService::assertWeeklyFree(
+                        ['offering_id' => $offeringId, 'day_of_week' => $day, 'start_time' => $r['start_time'], 'end_time' => $r['end_time'], 'room_id' => $roomId],
+                        (int) $term['id'], null
+                    );
+                } catch (HttpException $e) {
+                    $strict ? fail($n, 'clash: ' . $e->getMessage()) : $warnings[] = "Row $n: WARNING " . $e->getMessage();
+                }
                 $db->insert('INSERT INTO meeting_slots (offering_id, day_of_week, start_time, end_time, room_id, slot_type) VALUES (?, ?, ?, ?, ?, ?)',
                     [$offeringId, $day, $r['start_time'], $r['end_time'], $roomId, strtoupper($r['slot_type'] ?: 'LEC')]);
             }
@@ -129,7 +147,10 @@ try {
         $db->execute("UPDATE subjects SET subject_no = CONCAT('SUBJ-', LPAD(id, 4, '0')) WHERE subject_no IS NULL");
         return count($rows);
     });
-    echo "Imported $count $type row(s).\n";
+    foreach ($warnings as $w) {
+        echo "$w\n";
+    }
+    echo "Imported $count $type row(s)" . ($warnings ? ' with ' . count($warnings) . ' clash warning(s).' : '.') . "\n";
 } catch (Throwable $e) {
     fwrite(STDERR, 'Import failed, nothing saved. ' . $e->getMessage() . "\n");
     exit(1);

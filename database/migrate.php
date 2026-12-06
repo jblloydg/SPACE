@@ -24,6 +24,7 @@ require __DIR__ . '/../app/autoload.php';
 use App\Core\Env;
 
 Env::load(__DIR__ . '/../.env');
+date_default_timezone_set(Env::get('APP_TIMEZONE', 'Asia/Manila')); // same clock as the web app (XAMPP's php.ini says Europe/Berlin)
 
 $args   = array_slice($argv, 1);
 $fresh  = in_array('--fresh', $args, true);

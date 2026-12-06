@@ -34,9 +34,16 @@ final class AuthController extends Controller
     /** GET /auth/google?remember=1 -> redirect to Google. */
     public function redirectToGoogle(): void
     {
-        $service = new LoginService(new GoogleAuthAdapter());
-        header('Location: ' . $service->begin((bool) $this->request->query('remember')));
-        http_response_code(302);
+        try {
+            $service = new LoginService(new GoogleAuthAdapter());
+            header('Location: ' . $service->begin((bool) $this->request->query('remember')));
+            http_response_code(302);
+        } catch (HttpException $e) {
+            // e.g. Google not configured on this machine: back to the login page with
+            // the reason, like the callback does, instead of an error page.
+            Session::flash('error', $e->getMessage());
+            Response::redirect('/login');
+        }
     }
 
     /** GET /auth/google/callback?code=...&state=... */

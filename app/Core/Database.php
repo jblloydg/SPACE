@@ -50,7 +50,9 @@ final class Database
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       // rows as ['column' => value]
             PDO::ATTR_EMULATE_PREPARES   => false,                  // use REAL server-side prepared statements
         ]);
-        $this->pdo->exec("SET time_zone = '+08:00'"); // Asia/Manila
+        // MySQL's "now" must match PHP's (APP_TIMEZONE, default Asia/Manila), or CURDATE()
+        // and date('Y-m-d') disagree around midnight. The offset follows PHP's zone.
+        $this->pdo->exec("SET time_zone = '" . (new \DateTimeImmutable())->format('P') . "'");
     }
 
     /** 3. Global access point. Creates the object on first use (lazy). */

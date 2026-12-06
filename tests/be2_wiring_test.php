@@ -147,9 +147,21 @@ check('approving after the start time -> 409 TOO_LATE', $res[0] === 409 && code(
 $inbox = expect('approvals inbox', $head->call('GET', '/api/v1/approvals'), 200);
 check('past requests are not in the inbox', !in_array($oldId, array_column($inbox['reservations'] ?? [], 'id'), true));
 
+echo "\n[Section clash, cancelling pending / closed bookings]\n";
+$res = $f2->call('POST', '/api/v1/reservations', ['room_id' => 5, 'type' => 'MAKEUP', 'date' => '2026-12-07', 'start_time' => '08:00', 'end_time' => '09:00', 'purpose' => 'Make-up', 'offering_id' => 3]);
+$checks = array_column($res[1]['error']['fields']['conflicts'] ?? [], 'check');
+check('make-up while the section has another class -> 409 (SECTION)', $res[0] === 409 && in_array('SECTION', $checks, true), json_encode($checks));
+$pend = expect('Faculty One asks for a defense (PENDING)', $f1->call('POST', '/api/v1/reservations', ['room_id' => 4, 'type' => 'DEFENSE', 'date' => '2026-12-18', 'start_time' => '08:00', 'end_time' => '09:00', 'purpose' => 'Defense X']), 201);
+$c = expect('cancel the pending request', $f1->call('POST', "/api/v1/reservations/{$pend['id']}/cancel", []), 200);
+check('a PENDING request can be cancelled', ($c['status'] ?? '') === 'CANCELLED');
+$res = $f1->call('POST', "/api/v1/reservations/{$pend['id']}/cancel", []);
+check('cancelling it again -> 409 (already closed)', $res[0] === 409, substr((string) $res[2], 0, 160));
+
 echo "\n[Overwrite a PENDING request, then undo]\n";
 $p = expect('Faculty One asks for a special class (PENDING)', $f1->call('POST', '/api/v1/reservations', ['room_id' => 5, 'type' => 'SPECIAL', 'date' => '2026-12-15', 'start_time' => '09:00', 'end_time' => '10:00', 'purpose' => 'Special', 'offering_id' => 1]), 201);
 $ow = expect('Faculty Two overwrites it', $f2->call('POST', "/api/v1/reservations/{$p['id']}/overwrite", ['reason' => 'urgent', 'type' => 'DEFENSE']), 201);
+$res = $s1->call('GET', "/api/v1/overwrites/{$ow['id']}");
+check('a student who is not part of it cannot open the overwrite (403)', $res[0] === 403, (string) $res[0]);
 expect('Faculty One (Reserved) undoes', $f1->call('POST', "/api/v1/overwrites/{$ow['id']}/undo", []), 200);
 $back = expect('the request', $f1->call('GET', "/api/v1/reservations/{$p['id']}"), 200);
 check('undo returns it as PENDING (never skips the approval)', ($back['status'] ?? '') === 'PENDING', $back['status'] ?? '');
@@ -257,6 +269,31 @@ $pdo->exec("INSERT INTO slot_locks (lock_key, action, locked_by, expires_at) VAL
 $f1->call('GET', '/api/v1/me');
 check('past APPROVED booking -> COMPLETED', $one('SELECT status FROM reservations WHERE id = ?', [$past]) === 'COMPLETED');
 check('expired lock deleted', $one("SELECT COUNT(*) FROM slot_locks WHERE lock_key = 'room:5:2000-01-01'") === '0' || $one("SELECT COUNT(*) FROM slot_locks WHERE lock_key = 'room:5:2000-01-01'") === 0);
+
+echo "\n[Petition lifecycle through every State]\n";
+expect('student3 signs (3rd of 3)', $s3->call('POST', '/api/v1/petitions/1/sign', ['availability' => [['day_of_week' => 2, 'start_time' => '13:00', 'end_time' => '16:00']]]), 200);
+check('-> THRESHOLD_REACHED', $one('SELECT status FROM petitions WHERE id = 1') === 'THRESHOLD_REACHED');
+expect('the mayor signs too (still open for signing)', $mayor->call('POST', '/api/v1/petitions/1/sign', ['availability' => [['day_of_week' => 2, 'start_time' => '13:00', 'end_time' => '16:00']]]), 200);
+check('stays THRESHOLD_REACHED, Program Head told only once', $one('SELECT status FROM petitions WHERE id = 1') === 'THRESHOLD_REACHED'
+    && (int) $one("SELECT COUNT(*) FROM notifications WHERE user_id = 2 AND type = 'PETITION_THRESHOLD'") === 1);
+expect('student1 withdraws (3 left)', $s1->call('DELETE', '/api/v1/petitions/1/sign'), 200);
+expect('student3 withdraws (2 left)', $s3->call('DELETE', '/api/v1/petitions/1/sign'), 200);
+check('below the minimum -> back to OPEN', $one('SELECT status FROM petitions WHERE id = 1') === 'OPEN');
+expect('student3 signs again', $s3->call('POST', '/api/v1/petitions/1/sign', ['availability' => [['day_of_week' => 2, 'start_time' => '13:00', 'end_time' => '16:00']]]), 200);
+$res = $head->call('POST', '/api/v1/petitions/1/confirm-claim', ['accept' => true]);
+check('confirming before anyone claimed -> 409 NOT_CLAIMED', $res[0] === 409 && code($res) === 'NOT_CLAIMED', substr((string) $res[2], 0, 160));
+$res = $f2->call('POST', '/api/v1/petitions/1/claim', []);
+check('claiming before it is opened -> 409 INVALID_STATUS_CHANGE (State refuses)', $res[0] === 409 && code($res) === 'INVALID_STATUS_CHANGE', substr((string) $res[2], 0, 160));
+expect('Program Head opens it', $head->call('POST', '/api/v1/petitions/1/open', []), 200);
+$res = $s1->call('POST', '/api/v1/petitions/1/sign', ['availability' => [['day_of_week' => 2, 'start_time' => '13:00', 'end_time' => '16:00']]]);
+check('signing an opened petition -> 409 CLOSED_FOR_SIGNING', $res[0] === 409 && code($res) === 'CLOSED_FOR_SIGNING', substr((string) $res[2], 0, 160));
+expect('Faculty Two claims it', $f2->call('POST', '/api/v1/petitions/1/claim', []), 200);
+expect('Program Head confirms the claim', $head->call('POST', '/api/v1/petitions/1/confirm-claim', ['accept' => true]), 200);
+expect('Program Head schedules it (weekly check passes)', $head->call('POST', '/api/v1/petitions/1/schedule', ['room_id' => 5, 'day_of_week' => 2, 'start_time' => '14:00', 'end_time' => '15:30']), 200);
+$res = $head->call('POST', '/api/v1/petitions/1/cancel', ['note' => 'x']);
+check('a scheduled petition cannot be cancelled (close it instead) -> 409', $res[0] === 409, substr((string) $res[2], 0, 160));
+expect('Program Head closes it', $head->call('POST', '/api/v1/petitions/1/close', []), 200);
+check('-> CLOSED', $one('SELECT status FROM petitions WHERE id = 1') === 'CLOSED');
 
 echo "\n[Admin switch: do defense / special / org bookings need approval?]\n";
 $t = $f1->call('GET', '/api/v1/reservations/types');

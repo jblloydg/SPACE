@@ -336,14 +336,20 @@ final class PetitionService
         }
     }
 
-    /** OPEN -> THRESHOLD_REACHED once enough students signed (Program Head notified). */
+    /** Enough students signed -> the current State moves on (OPEN -> THRESHOLD_REACHED; Program Head notified once). */
     private static function checkThreshold(Database $db, int $id): void
     {
         $p = self::find($id);
-        if ($p['status'] === 'OPEN' && self::count($id) >= (int) $p['min_required']) {
-            $db->execute('UPDATE petitions SET status = ? WHERE id = ?', [PetitionState::for('OPEN')->reachThreshold(), $id]);
-            NotificationService::notifyMany(self::managerIds(), 'PETITION_THRESHOLD', "Petition {$p['subject_code']} reached {$p['min_required']} petitioners", 'You can open the class now.', "/petitions/$id");
+        if (self::count($id) < (int) $p['min_required']) {
+            return;
         }
+        // Ask the current State (OPEN -> THRESHOLD_REACHED; already THRESHOLD_REACHED -> stays).
+        $new = PetitionState::for($p['status'])->reachThreshold();
+        if ($new === $p['status']) {
+            return; // already there: no second notification
+        }
+        $db->execute('UPDATE petitions SET status = ? WHERE id = ?', [$new, $id]);
+        NotificationService::notifyMany(self::managerIds(), 'PETITION_THRESHOLD', "Petition {$p['subject_code']} reached {$p['min_required']} petitioners", 'You can open the class now.', "/petitions/$id");
     }
 
     /** Runs a simple state move ($method on the State object) and stores the result. */

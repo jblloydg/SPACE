@@ -160,3 +160,17 @@ Test: `tests/be2_scheduling_test.php` fires parallel requests and checks exactly
 - **Reports:** daily who-is-teaching (online/no-class), faculty activity per month, teaching load with student counts,
   room usage — all with chart-ready `series`.
 - **Delete = hide** (`deleted_at`) for rooms, subjects, blocked dates, announcements.
+
+---
+
+## 11. How we know every function is connected (and runs)
+
+- **Static proof** — `tests/tools/callgraph.php` builds a call graph from the real entry points
+  (`public/index.php` → `config/routes.php` → every route → controller → services / patterns / models)
+  and the CLI scripts. Result: 724 functions, 173 routes, **0 unreachable**, 0 calls to missing functions.
+- **Run-time proof** — with code coverage (pcov), the five test suites + a 7,272-call sweep of every route ×
+  every role × bad input ran **717 of 724 functions (99%)**. The 7 that did not run are explained in
+  `docs/WIRING.md` (a real Google login, constant-only helpers, Singleton guards).
+- **The map** — `docs/WIRING.md` lists every route with the services/patterns it calls and the tables it reaches.
+- **The State diagrams as a test** — `tests/state_machine_test.php` prints every state × every action
+  (next status or refused), for reservations and petitions.
